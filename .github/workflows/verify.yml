@@ -26,7 +26,7 @@ jobs:
       - name: Check committed Studio build
         run: git diff --exit-code -- dist
       - name: Package the playable game
-        run: zip -qr Morning-Counter-Ready.zip simverse.game.json dist README.md docs/RELEASE-V2.md docs/ASSET-PROVENANCE.md docs/verification
+        run: zip -qr Morning-Counter-Ready.zip simverse.game.json dist README.md docs
       - uses: actions/upload-artifact@v4
         with:
           name: Morning-Counter-Ready

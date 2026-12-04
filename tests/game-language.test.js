@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MorningSimulation } from '../src/simulation.js';
 import { drawHUD } from '../src/hud.js';
-import { gameMenu, gameAriaLabel, hostedNotice, phaseLabel } from '../src/game-copy.js';
+import { gameMenu, gameAriaLabel, gameServiceStatus, hostedNotice, phaseLabel } from '../src/game-copy.js';
 import { fitCanvasToBox } from '../src/viewport.js';
 
 function captureText(state) {
@@ -21,7 +21,7 @@ test('captured HUD never inherits Thai simulation recipe, customer, or phase lab
   const checked = new Set();
   const verify = () => {
     const state = simulation.state;
-    const key = `${state.index}/${state.phase.id}/${state.ticket.side}/${state.status}`;
+    const key = `${state.index}/${state.phase.id}/${state.ticket.side}/${state.status}/${state.service?.index}/${state.service?.phase.id}`;
     if (checked.has(key)) return;
     checked.add(key);
     const text = captureText(state);
@@ -53,8 +53,29 @@ test('international recipe copy covers three real recipes and all new actions', 
   }
   assert.equal(phaseLabel('oil_pan'), 'Oil the cooking surface');
   assert.equal(phaseLabel('server_return'), 'Return to the counter');
+  assert.equal(phaseLabel('waiting_service'), 'Finishing service');
   assert.doesNotMatch(hostedNotice('แตะเปิดเสียงก่อนเริ่มกะ'), /[\u0e00-\u0e7f]/);
   assert.doesNotMatch(hostedNotice('ข้อผิดพลาดที่ไม่ได้ระบุ'), /[\u0e00-\u0e7f]/);
+});
+
+test('the service cue names the outgoing table without replacing the next chef order', () => {
+  const simulation=new MorningSimulation();simulation.launch();
+  for(let i=0;i<10000&&!(simulation.state.index===1&&simulation.state.service?.index===0&&simulation.state.currentOrder.acceptedAt!==null);i++)simulation.update(.03);
+  const state=simulation.state;
+  assert.equal(state.index,1);assert.equal(state.service.index,0);
+  assert.match(gameServiceStatus(state),/table 01/i);
+  assert.ok(captureText(state).includes('Golden grilled cheese'));
+  assert.match(gameAriaLabel(state),/table 01/i);
+});
+
+test('the final timer says served at actual table contact and waiting remains accurate after expiry', () => {
+  const simulation=new MorningSimulation();simulation.launch();
+  for(let i=0;i<20000&&!(simulation.state.index===2&&simulation.state.food.plateLocation==='customer'&&simulation.state.currentOrder.deliveredAt===null);i++)simulation.update(.02);
+  assert.equal(simulation.state.currentOrder.deliveredAt,null);assert.equal(simulation.state.food.plateLocation,'customer');
+  const labels=captureText(simulation.state);assert.ok(labels.includes('Served'));assert.ok(!labels.includes('On the pass'));
+  const failed=new MorningSimulation({serviceDurationScale:12});failed.launch();
+  for(let i=0;i<10000&&failed.state.phase.id!=='waiting_service';i++)failed.update(.1);
+  assert.equal(failed.state.currentOrder.outcome,'expired');assert.ok(captureText(failed.state).includes('Finishing service'));
 });
 
 test('capture bounds never exceed the available portrait, tablet, desktop or landscape viewport', () => {

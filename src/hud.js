@@ -1,4 +1,4 @@
-import { gameMenu, customerName, gameStatus } from './game-copy.js';
+import { gameMenu, customerName, gameStatus, gameServiceStatus } from './game-copy.js';
 
 const sans = '"Noto Sans Thai", sans-serif';
 const serif = '"Cormorant Garamond", Georgia, serif';
@@ -54,7 +54,7 @@ export function drawHUD(c,state,{width,height,recording=false,soundReady=false}=
     if(!ready){
       const ty=reading&&short?7:61,th=reading&&short?47:53;
       rounded(c,tx,ty,tw,th,8,'rgba(246,241,219,.95)');text(c,formatTime(order.timer),tx+tw/2,ty+(reading&&short?22:25),24,state.timerWarning?'#a66f2c':'#344d36',serif,'center','600');
-      text(c,order.outcome==='success'?'On the pass':order.outcome==='expired'?'Time is up':'Time left',tx+tw/2,ty+th-(reading&&short?5:9),10,'#7b8168',sans,'center');
+      text(c,order.status==='delivered'||state.food.plateLocation==='customer'?'Served':state.food.plateLocation==='server'?'With the server':order.outcome==='success'?'On the pass':order.outcome==='expired'?'Time is up':'Time left',tx+tw/2,ty+th-(reading&&short?5:9),10,'#7b8168',sans,'center');
     }
   }
   const bottom=c.createLinearGradient(0,h-170,0,h);bottom.addColorStop(0,'rgba(27,42,30,0)');bottom.addColorStop(1,'rgba(27,42,30,.70)');c.fillStyle=bottom;c.fillRect(0,h-170,w,170);
@@ -68,6 +68,8 @@ export function drawHUD(c,state,{width,height,recording=false,soundReady=false}=
   }
   text(c,'slowly made, warmly served',w/2,h-13,9,'#e4ddc4',serif,'center');
   if(!ready&&!reading&&!['closing','complete'].includes(state.status)){
+    const service=gameServiceStatus(state);
+    if(service)text(c,service,pad,h-130,10,'#f4e5bf',sans,'left','500');
     const cook=order.menu==='egg'?state.food.eggDoneness:(state.food.toastSides[0]+state.food.toastSides[1])/2;
     if(cook>.03&&state.food.plateLocation==='board'){
       const x=pad,y=h-108;rounded(c,x,y,96,3,2,'rgba(255,249,221,.25)');rounded(c,x,y,96*clamp(cook),3,2,cook>1.1?'#be8852':'#e9d5a3');text(c,cook<.35?'Cooking gently':cook<.75?'Turning golden':cook<=1.1?'Just golden':'Getting too dark',x,y-7,9,'#fcf2d7');

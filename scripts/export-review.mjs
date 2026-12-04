@@ -1,10 +1,10 @@
-/** Export the live, posed v2 Three.js graph for independent offline inspection. */
+/** Export the live Three.js graph, including simultaneous chef/service poses. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { MorningSimulation } from '../src/simulation.js';
+import { MorningSimulation, serviceStateForOrder } from '../src/simulation.js';
 
 const require=createRequire(import.meta.url);
 const nativeRoot=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES;
@@ -23,12 +23,17 @@ const selections=value('--shots','ready,egg:oil_pan:0.57,egg:transfer_egg:0.45,e
 const all=[];
 for(const selected of selections){
  const [menu,phase,progressText]=selected.split(':'),progress=Number(progressText||0);
- const sim=new MorningSimulation({seed:29});
+ const sim=new MorningSimulation({seed:Number(value('--seed','29')),serviceDurationScale:Number(value('--service-scale','1'))});
+ const selectedState=()=>{
+  if(sim.state.currentOrder.menu===menu&&sim.state.phase.id===phase)return sim.state;
+  const job=sim.state.services.find(job=>sim.state.orders[job.index].menu===menu&&job.phase.id===phase);
+  return job?serviceStateForOrder(sim.state,job.index):null;
+ };
  if(selected!=='ready'){
   sim.launch();let guard=0;
-  while(!(sim.state.currentOrder.menu===menu&&sim.state.phase.id===phase)&&sim.state.status!=='complete'&&guard++<40000)sim.update(1/60);
-  if(sim.state.status==='complete')throw new Error(`Shot not found: ${selected}`);
-  const remaining=sim.state.phase.duration*progress-sim.state.phase.elapsed;if(remaining>0)sim.update(remaining);
+  while(!selectedState()&&sim.state.status!=='complete'&&guard++<100000)sim.update(1/60);
+  if(!selectedState())throw new Error(`Shot not found: ${selected}`);
+  const current=selectedState(),remaining=current.phase.duration*progress-current.phase.elapsed;if(remaining>0)sim.update(remaining);
  }
  const stage=createKitchenStage({aspect:size[0]/size[1]});const pose=stage.update(sim.state,1,{snap:true});
  const view=value('--view','chef');
@@ -53,7 +58,7 @@ for(const selected of selections){
  for(let i=0;i<3;i++){points['table'+(i+1)]=project(stage.world.plateAtTable(i));points['seat'+(i+1)]=project([stage.world.layout.tables[i][0],1.29,stage.world.layout.tables[i][2]-1.02]);}
  const radius=(p,r)=>{const a=project(p),x=project(p.clone().add(new THREE.Vector3(r,0,0))),z=project(p.clone().add(new THREE.Vector3(0,0,r)));return[Math.abs(x[0]-a[0]),Math.abs(z[1]-a[1])];};
  const projection={schemaVersion:2,image:`assets/kitchen-${ratio}.webp`,width:size[0],height:size[1],drawPlateDynamically:true,points,panRadius:radius(stage.kitchen.anchors.pan,.14),plateRadius:radius(stage.kitchen.anchors.plate,.129),grillRadius:radius(stage.kitchen.anchors.grill,.15)};
- const entry={name,file:destination,width:size[0],height:size[1],state:{time:sim.state.time,menu:sim.state.currentOrder.menu,phase:sim.state.phase.id,progress:sim.state.phase.progress,score:sim.state.score},camera:{position:stage.camera.position.toArray(),target:pose.cameraTarget.toArray(),fov:stage.camera.fov},projection,diagnostics:stage.diagnostics()};
+ const entry={name,file:destination,width:size[0],height:size[1],state:{time:sim.state.time,menu:sim.state.currentOrder.menu,phase:sim.state.phase.id,progress:sim.state.phase.progress,score:sim.state.score,service:sim.state.service?{menu:sim.state.orders[sim.state.service.index].menu,phase:sim.state.service.phase.id,progress:sim.state.service.phase.progress}:null},camera:{position:stage.camera.position.toArray(),target:pose.cameraTarget.toArray(),fov:stage.camera.fov},projection,diagnostics:stage.diagnostics()};
  projection.camera=entry.camera;
  await fs.writeFile(path.join(out,name+'.json'),JSON.stringify(entry,null,2)+'\n');all.push(entry);console.log(JSON.stringify({name,bytes:glb.byteLength,phase:entry.state.phase}));
 }

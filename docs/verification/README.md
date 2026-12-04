@@ -1,3 +1,5 @@
+> Latest release evidence: [Morning Counter 2.1 results](V21-RESULTS.md). The records below are historical.
+
 # Verification records
 
 ## Current v2 verification

@@ -25,10 +25,13 @@ export const MENU = Object.freeze({
 const EPS = 1e-9;
 const CLAMP = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const CUSTOMER_NAMES = ['คุณนที', 'คุณมะลิ', 'คุณอรุณ'];
+// Full standing/reverse-walk/exit bounds for the three physical guest routes.
+// Failure recovery reserves the entrance until the outgoing guest is outside.
+const CUSTOMER_EXIT_CLEARANCE = Object.freeze([9.6, 10.9, 13.3]);
 const DEFAULTS = Object.freeze({
   seed: 29, difficulty: 'standard', orderCount: 3, target: 240,
   deadlineScale: 1, heatMultiplier: 1, gripBlocked: false, pathBlocked: false,
-  closingDuration: 3,
+  closingDuration: 3, serviceDurationScale: 1,
 });
 
 function hashSeed(seed) {
@@ -88,7 +91,7 @@ function orderPhases(order) {
     p('butter_pan', 'หยิบเนยจากถาดแล้ววางลงกระทะ', 4, [at(.58, 'butter_contact')]),
   ];
   if (order.menu === 'egg') {
-    list.push(p('crack_egg', 'หยิบไข่ ตอก และแยกเปลือกเหนือกระทะ', 5, [at(.32, 'egg_cracked'), at(.66, 'egg_contact')]));
+    list.push(p('crack_egg', 'หยิบไข่ ตอก และแยกเปลือกเหนือกระทะ', 4.4, [at(.38, 'egg_cracked'), at(.62, 'egg_contact')]));
   }
   if (order.menu === 'cheese') {
     list.push(p('assemble_cheese', 'หยิบขนมปังและชีสมาประกบ', 5, [at(.90, 'cheese_assembled')]));
@@ -121,16 +124,39 @@ function orderPhases(order) {
     p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', 6.2, [at(.28, 'salt_contact'), at(.50, 'pepper_contact'), ...(order.menu === 'tomato' ? [.67,.75,.83].map((f,i) => at(f,'basil_placed',{leaf:i+1})) : []), at(.90, 'garnish_contact')]),
     p('lift_plate', 'สอดนิ้วรองจานแล้วยก', 2.4, [at(.62, 'plate_lifted')]),
     p('serve_plate', 'ก้าวไปวางจานที่โต๊ะส่ง', 3.8, [at(.2, 'footstep'), at(.68, 'plate_table_contact'), at(.86, 'chef_released_plate')]),
-    p('server_pickup', 'พนักงานเข้ารับจานหลังเชฟปล่อย', 3.6, [at(.16, 'footstep'), at(.52, 'server_plate_contact'), at(.76, 'server_plate_lifted')]),
+    p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 3.2, [at(.6, 'cleanup_complete')]),
   );
+  return list;
+}
+
+/** One server follows its own queue while the chef continues cooking. */
+function servicePhases(order, durationScale = 1) {
+  const p = (id, label, duration, events = []) => phase(id, label, duration * order.workingPace * durationScale, events);
+  const list = [p('server_pickup', 'พนักงานเข้ารับจานหลังเชฟปล่อย', 3.6, [at(.16, 'footstep'), at(.52, 'server_plate_contact'), at(.76, 'server_plate_lifted')])];
   if (order.pathWillBlock) list.push(p('server_reroute', 'พนักงานปรับเส้นทางไปโต๊ะเดิม', 2, [at(.08, 'route_blocked'), at(.7, 'route_replanned')]));
   list.push(
     p('server_walk', 'พนักงานเดินตามทางเดินไปโต๊ะลูกค้า', [6.0,6.4,8.7][order.index], [.08,.22,.36,.50,.64,.78,.92].map(f => at(f, 'footstep'))),
     p('customer_receive', 'วางจานบนโต๊ะให้ลูกค้า', 3.2, [at(.54, 'customer_plate_contact'), at(.78, 'order_delivered')]),
     p('server_return', 'พนักงานกลับตามทางเดินมารอที่เคาน์เตอร์', 7, [.1,.3,.5,.7,.9].map(f=>at(f,'footstep'))),
-    p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 3.2, [at(.6, 'cleanup_complete')]),
   );
   return list;
+}
+
+/** Read-only state-shaped delivery views for world/plate renderers. The live chef
+ * state is never swapped during server events, so its camera and HUD stay put. */
+export function serviceStateForOrder(state, index) {
+  if (state.serviceView && state.index === index) return state;
+  const order = state.orders[index];
+  const job = state.services?.find(service => service.index === index);
+  if (!order || !job) return null;
+  return { ...state, serviceView: true, index, currentOrder: order,
+    food: job.food, phase: job.phase, service: job,
+    ticket: { visible: false, clipped: false, side: 'front' },
+  };
+}
+export function activeServiceState(state) {
+  if (state.serviceView) return state;
+  return state.service ? serviceStateForOrder(state, state.service.index) : null;
 }
 
 export class MorningSimulation {
@@ -149,12 +175,17 @@ export class MorningSimulation {
     this.config.deadlineScale = Math.max(.001, Number(this.config.deadlineScale) || 1);
     this.config.heatMultiplier = CLAMP(Number(this.config.heatMultiplier) || 1, .05, 3);
     this.config.closingDuration = Math.max(3, Number(this.config.closingDuration) || 3);
+    // Optional stress-test scale; creator controls leave the single server at 1×.
+    this.config.serviceDurationScale = CLAMP(Number(this.config.serviceDurationScale) || 1, .1, 30);
     if (!['calm', 'standard', 'rush'].includes(this.config.difficulty)) this.config.difficulty = 'standard';
     if (overrides.orderCount != null && overrides.target == null) this.config.target = 80 * this.config.orderCount;
     this.config.target = CLAMP(Number(this.config.target) || 240, 1, 100 * this.config.orderCount);
     this._run++;
     this._generation++;
     this._sequence = 0;
+    this._servicePlans = new Map();
+    this._chefFinished = false;
+    this._blockedPhase = null;
     this._started = false;
     this._resumeStatus = 'running';
     const random = randomGenerator(this.config.seed);
@@ -167,22 +198,23 @@ export class MorningSimulation {
         customerId: `customer-${index + 1}`, customerName: CUSTOMER_NAMES[index],
         plateId: `plate-${index + 1}`, table: index + 1, index, menu, recipe: MENU[menu],
         status: 'queued', outcome: null, timeLimit, timer: timeLimit, remaining: timeLimit,
-        acceptedAt: null, expiresAt: null, handoffAt: null, deliveredAt: null,
+        acceptedAt: null, expiresAt: null, expiredAt: null, customerClearAt: null, handoffAt: null, deliveredAt: null,
         score: 0, scoreBreakdown: { completion: 0, cooking: 0, plating: 0 },
         workingPace: difficulty === 'calm' ? .98 : difficulty === 'rush' ? .94 + paceRoll * .16 : .97 + paceRoll * .08,
         heatSetting: (.72 + (heatRoll - .5) * (difficulty === 'calm' ? .025 : difficulty === 'rush' ? .22 : .09)) * this.config.heatMultiplier,
         placementError: difficulty === 'calm' ? .006 + placementRoll * .008 : difficulty === 'rush' ? .015 + placementRoll * .055 : .007 + placementRoll * .025,
         gripWillBlock: Boolean(this.config.gripBlocked), pathWillBlock: Boolean(this.config.pathBlocked),
         gripRetries: 0, routeRetries: 0, chefReleased: false, serverHolding: false,
-        finalFood: null,
+        finalFood: null, food: freshFood(),
       };
     });
     this.state = {
       seed: this.config.seed, difficulty, run: this._run, status: 'ready', time: 0, elapsed: 0,
       score: 0, target: this.config.target, maxScore: orders.length * 100,
-      index: 0, orders, currentOrder: orders[0], food: freshFood(),
+      index: 0, orders, currentOrder: orders[0], food: orders[0].food,
       phase: null, visual: {}, ticket: { visible: false, clipped: false, side: 'front' },
-      chef: { station: 'stove', holding: null },
+      chef: { station: 'stove', holding: null, finished: false },
+      services: [], service: null, pass: { orderId: null },
       server: { state: 'waiting', orderId: null, carryingOrderId: null, route: 'direct', progress: 0 },
       customers: orders.map(o => ({ id: o.customerId, table: o.table, name: o.customerName, status: 'queued' })),
       events: [], lastEvent: null, lastMessage: 'พร้อมเปิดร้าน',
@@ -214,58 +246,84 @@ export class MorningSimulation {
     return true;
   }
 
-  /** Advance to every contact/deadline boundary, so large dt cannot skip events. */
+  /** Advance both lanes to every contact/deadline boundary; dt cannot skip work. */
   update(dt) {
     if (this._updating || !Number.isFinite(dt) || dt <= 0 || !['running', 'closing'].includes(this.state.status)) return this.state;
     this._updating = true;
     const generation = this._generation;
+    const active = () => generation === this._generation && ['running', 'closing'].includes(this.state.status);
     let remaining = dt;
     let iterations = 0;
     try {
-      while (remaining > EPS && ['running', 'closing'].includes(this.state.status) && generation === this._generation) {
+      while (remaining > EPS && active()) {
         if (++iterations > 4096) throw new Error('Simulation exceeded its bounded transition budget.');
-        const current = this.state.currentOrder;
-        const spec = this._phaseSpec;
-        const elapsed = this.state.phase.elapsed;
+        this._settleLanes();
+        if (!active()) break;
+        const s = this.state, current = s.currentOrder;
+        const spec = this._phaseSpec, chefPhase = s.phase;
+        const waiting = ['wait_for_pass', 'waiting_service'].includes(spec.id);
         const nextEvent = spec.events[this._eventIndex];
         const eventAt = nextEvent ? nextEvent.fraction * spec.duration : Infinity;
-        const untilEvent = Math.max(0, eventAt - elapsed);
-        const untilEnd = Math.max(0, spec.duration - elapsed);
+        const untilEvent = Math.max(0, eventAt - chefPhase.elapsed);
+        const untilEnd = waiting ? Infinity : Math.max(0, spec.duration - chefPhase.elapsed);
+        const service = s.service;
+        const servicePlan = service && this._servicePlans.get(service.orderId);
+        const serviceSpec = servicePlan && servicePlan.phases[servicePlan.index];
+        const servicePhase = service?.phase;
+        const serviceEvent = serviceSpec?.events[servicePlan.eventIndex];
+        const serviceEventAt = serviceEvent ? serviceEvent.fraction * serviceSpec.duration : Infinity;
+        const untilServiceEvent = servicePhase ? Math.max(0, serviceEventAt - servicePhase.elapsed) : Infinity;
+        const untilServiceEnd = servicePhase ? Math.max(0, serviceSpec.duration - servicePhase.elapsed) : Infinity;
         const ticking = current && current.acceptedAt !== null && current.handoffAt === null && !current.outcome;
         const untilDeadline = ticking ? Math.max(0, current.timer) : Infinity;
         const untilWarning = ticking && !current.warned && current.timer > 15 ? current.timer - 15 : Infinity;
-        const step = Math.min(remaining, untilEvent, untilEnd, untilDeadline, untilWarning);
+        const step = Math.min(remaining, untilEvent, untilEnd, untilServiceEvent, untilServiceEnd, untilDeadline, untilWarning);
         let handledBoundary = false;
         if (step > EPS) {
           this._integrate(step);
-          this.state.time += step;
-          this.state.elapsed = this.state.time;
-          this.state.phase.elapsed += step;
+          s.time += step; s.elapsed = s.time;
+          chefPhase.elapsed += step;
+          if (servicePhase) servicePhase.elapsed += step;
           remaining -= step;
-          if (ticking) current.timer = current.remaining = Math.max(0, current.expiresAt - this.state.time);
+          if (ticking) current.timer = current.remaining = Math.max(0, current.expiresAt - s.time);
           this._visual();
         }
+        // Expiration wins an exact tie with the chef's handoff. The independent
+        // server still processes its own contacts at that same instant.
         if (ticking && current.timer <= EPS) {
+          handledBoundary = true;
           this._expireOrder();
-          continue;
+          if (!active()) break;
         }
-        if (ticking && !current.warned && current.timer <= 15 + EPS) {
+        if (ticking && !current.outcome && !current.warned && current.timer <= 15 + EPS) {
           handledBoundary = true;
           current.warned = true;
           this._emit('order_time_warning', { remaining: current.timer });
-          if (generation !== this._generation || !['running', 'closing'].includes(this.state.status)) break;
+          if (!active()) break;
         }
-        if (nextEvent && this.state.phase.elapsed >= eventAt - EPS) {
+        if (nextEvent && spec === this._phaseSpec && chefPhase.elapsed >= eventAt - EPS) {
           handledBoundary = true;
           this._eventIndex++;
           this._contact(nextEvent.type, nextEvent.detail);
-          if (generation !== this._generation || !['running', 'closing'].includes(this.state.status)) break;
+          if (!active()) break;
         }
-        if (this.state.phase.elapsed >= spec.duration - EPS && spec === this._phaseSpec) {
+        if (serviceEvent && s.service === service && service.phase === servicePhase && servicePhase.elapsed >= serviceEventAt - EPS) {
+          handledBoundary = true;
+          servicePlan.eventIndex++;
+          this._serviceContact(service, serviceEvent.type, serviceEvent.detail);
+          if (!active()) break;
+        }
+        if (!waiting && spec === this._phaseSpec && chefPhase.elapsed >= spec.duration - EPS) {
           handledBoundary = true;
           this._advancePhase();
-          if (generation !== this._generation) break;
+          if (!active()) break;
         }
+        if (service && s.service === service && service.phase === servicePhase && servicePhase.elapsed >= serviceSpec.duration - EPS) {
+          handledBoundary = true;
+          this._advanceService(service);
+          if (!active()) break;
+        }
+        this._settleLanes();
         if (step <= EPS && !handledBoundary) break;
       }
       if (generation === this._generation) this._visual();
@@ -276,32 +334,36 @@ export class MorningSimulation {
   }
 
   _integrate(dt) {
-    const food = this.state.food;
-    const order = this.state.currentOrder;
-    const oldHeat = food.heat;
-    const decay = Math.exp(-dt / 4);
-    const heatDose = food.heatTarget * dt + (oldHeat - food.heatTarget) * 4 * (1 - decay);
-    food.heat = CLAMP(food.heatTarget + (oldHeat - food.heatTarget) * decay, 0, 2);
-    if (food.butter > 0) {
-      const melted = Math.min(food.butter, heatDose * .18);
-      food.butter -= melted;
-      food.butterFilm = CLAMP(food.butterFilm + melted);
+    // Food belongs to its order for its entire lifetime, including service.
+    // The scored finalFood snapshot is never changed by cooling or delivery.
+    for (const order of this.state.orders) {
+      const food = order.food;
+      const oldHeat = food.heat;
+      const decay = Math.exp(-dt / 4);
+      const heatDose = food.heatTarget * dt + (oldHeat - food.heatTarget) * 4 * (1 - decay);
+      food.heat = CLAMP(food.heatTarget + (oldHeat - food.heatTarget) * decay, 0, 2);
+      if (food.butter > 0) {
+        const melted = Math.min(food.butter, heatDose * .18);
+        food.butter -= melted;
+        food.butterFilm = CLAMP(food.butterFilm + melted);
+      }
+      if (food.eggLocation === 'pan') {
+        food.eggDose += heatDose;
+        food.eggDoneness = CLAMP(food.eggDose / 26, 0, 1.8);
+      }
+      if (food.toastOnHeat) {
+        food.toastDose[food.toastSide] += heatDose;
+        food.toastSides[food.toastSide] = CLAMP(food.toastDose[food.toastSide] / 10.4, 0, 1.8);
+        if (order.menu === 'cheese') food.cheeseMelt = CLAMP(food.cheeseMelt + heatDose / 17, 0, 1.5);
+      }
+      const moisture = food.eggLocation === 'pan' ? .44 + .5 * (1 - CLAMP(food.eggDoneness)) : food.toastOnHeat ? .36 : food.butterFilm > 0 ? .13 : 0;
+      food.sizzle = CLAMP(food.heat * moisture);
     }
-    if (food.eggLocation === 'pan') {
-      food.eggDose += heatDose;
-      food.eggDoneness = CLAMP(food.eggDose / 26, 0, 1.8);
-    }
-    if (food.toastOnHeat) {
-      food.toastDose[food.toastSide] += heatDose;
-      food.toastSides[food.toastSide] = CLAMP(food.toastDose[food.toastSide] / 10.4, 0, 1.8);
-      if (order.menu === 'cheese') food.cheeseMelt = CLAMP(food.cheeseMelt + heatDose / 17, 0, 1.5);
-    }
-    const moisture = food.eggLocation === 'pan' ? .44 + .5 * (1 - CLAMP(food.eggDoneness)) : food.toastOnHeat ? .36 : food.butterFilm > 0 ? .13 : 0;
-    food.sizzle = CLAMP(food.heat * moisture);
   }
 
   _contact(type, detail = {}) {
     const s = this.state, o = s.currentOrder, f = s.food;
+    const generation = this._generation;
     const customer = s.customers[o.index];
     switch (type) {
       case 'order_accepted':
@@ -339,6 +401,8 @@ export class MorningSimulation {
       case 'plate_table_contact':
         if (o.outcome || o.handoffAt !== null) return this._duplicate(type);
         if (!(o.timer > 0) || !f.plated) return this._expireOrder();
+        if (s.pass.orderId !== null) throw new Error('The service pass can hold only one plate.');
+        s.pass.orderId = o.id;
         o.handoffAt = s.time; o.status = 'at_pass'; o.outcome = 'success';
         o.scoreBreakdown = scoreQuality(o, f);
         o.score = o.scoreBreakdown.completion + o.scoreBreakdown.cooking + o.scoreBreakdown.plating;
@@ -346,30 +410,14 @@ export class MorningSimulation {
         s.reachedTarget = s.score >= s.target; f.plateLocation = 'pass'; f.heatTarget = 0;
         detail = { ...detail, score: o.score, components: { ...o.scoreBreakdown }, plateId: o.plateId };
         break;
-      case 'chef_released_plate': o.chefReleased = true; s.chef.holding = null; break;
-      case 'server_plate_contact':
-        if (!o.chefReleased || o.handoffAt === null) throw new Error('Server touched a plate before supported release.');
-        s.server.orderId = o.id; break;
-      case 'server_plate_lifted':
-        if (!o.chefReleased || o.handoffAt === null) throw new Error('Server lifted an unsupported plate.');
-        o.serverHolding = true; f.plateLocation = 'server';
-        s.server.state = 'carrying'; s.server.carryingOrderId = o.id; break;
-      case 'route_blocked': s.server.state = 'rerouting'; break;
-      case 'route_replanned':
-        o.routeRetries++; s.diagnostics.routeRetries++; s.server.route = 'around-chair'; s.server.state = 'carrying'; break;
-      case 'customer_plate_contact':
-        if (s.server.carryingOrderId !== o.id) throw new Error('A plate reached the wrong customer.');
-        f.plateLocation = 'customer'; break;
-      case 'order_delivered':
-        if (o.deliveredAt !== null) return this._duplicate(type);
-        if (o.outcome !== 'success' || f.plateLocation !== 'customer') throw new Error('Delivery requires a successfully handed-off plate.');
-        o.deliveredAt = s.time; o.status = 'delivered'; o.serverHolding = false;
-        customer.status = 'served'; s.server.state = 'waiting'; s.server.carryingOrderId = null;
-        detail = { ...detail, customerId: o.customerId, table: o.table, plateId: o.plateId, score: o.score }; break;
+      case 'chef_released_plate':
+        o.chefReleased = true; s.chef.holding = null;
+        this._enqueueService(o); break;
       case 'cleanup_complete': s.ticket.visible = false; s.ticket.clipped = false; f.heatTarget = 0; break;
     }
     this._visual();
     this._emit(type, detail);
+    if (generation === this._generation && this.state.status === 'running') this._settleLanes();
   }
 
   _duplicate(type) {
@@ -381,13 +429,17 @@ export class MorningSimulation {
     const o = this.state.currentOrder;
     if (o.outcome) return;
     o.outcome = 'expired'; o.status = 'expired'; o.timer = o.remaining = 0;
+    o.expiredAt = this.state.time;
+    const clearanceDuration = CUSTOMER_EXIT_CLEARANCE[o.index];
+    o.customerClearAt = o.expiredAt + clearanceDuration;
     o.score = 0; o.finalFood = JSON.parse(JSON.stringify(this.state.food));
     this.state.diagnostics.expired++;
     this.state.food.heatTarget = 0; this.state.food.toastOnHeat = false;
     this.state.chef.holding = null; this.state.customers[o.index].status = 'left';
     // Install cleanup before notifying subscribers; a subscriber can safely reset.
-    this._phases = [phase('cleanup', 'เก็บจานที่หมดเวลา แล้วเริ่มออเดอร์ใหม่', 2.2, [at(.65, 'cleanup_complete')])];
+    this._phases = [phase('cleanup', 'เก็บจานและรอให้ลูกค้าออกก่อนรับคนถัดไป', clearanceDuration, [at(2.2 / clearanceDuration, 'cleanup_complete')])];
     this._phaseIndex = 0;
+    this._blockedPhase = null;
     this._enterPhase(this._phases[0], true);
     this._emit('order_expired', { score: 0 });
   }
@@ -397,47 +449,151 @@ export class MorningSimulation {
     this.state.phase = { id: spec.id, label: spec.label, duration: spec.duration, elapsed: 0, progress: 0, frame: 1 };
     this.state.lastMessage = spec.label;
     if (spec.id === 'arrival') this.state.customers[this.state.index].status = 'ordering';
-    if (spec.id === 'server_pickup') this.state.server.state = 'approaching';
-    if (spec.id === 'server_walk') this.state.server.state = 'carrying';
-    if (spec.id === 'server_return') this.state.server.state = 'returning';
-    if (spec.id === 'cleanup') this.state.server.state = 'waiting';
     this._visual();
     if (!silent) this._emit('phase_changed', { next: spec.id });
   }
 
   _advancePhase() {
-    if (this.state.phase.id === 'closing') {
-      this.state.status = 'complete'; this.state.completedAt = this.state.time;
-      this.state.phase.progress = 1;
-      this._emit('shift_complete', { score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget });
+    const s = this.state;
+    if (s.phase.id === 'closing') {
+      s.status = 'complete'; s.completedAt = s.time;
+      s.phase.progress = 1;
+      this._emit('shift_complete', { score: s.score, target: s.target, reachedTarget: s.reachedTarget });
       return;
     }
     this._phaseIndex++;
-    if (this._phaseIndex < this._phases.length) { this._enterPhase(this._phases[this._phaseIndex]); return; }
-    const unfinished = this.state.orders.some(o => !o.outcome || (o.outcome === 'success' && o.deliveredAt === null));
-    if (this.state.index + 1 < this.state.orders.length) {
-      // The next customer only advances after the preceding slot's cleanup.
-      this.state.index++;
-      this.state.currentOrder = this.state.orders[this.state.index];
-      this.state.food = freshFood();
-      this.state.ticket = { visible: false, clipped: false, side: 'front' };
-      this.state.server = { state: 'waiting', orderId: null, carryingOrderId: null, route: 'direct', progress: 0 };
-      this._phases = orderPhases(this.state.currentOrder); this._phaseIndex = 0;
+    if (this._phaseIndex < this._phases.length) {
+      const next = this._phases[this._phaseIndex];
+      // Keep the finished dish on its board until the single pass is clear.
+      // Its deadline keeps running during this wait, just as during cooking.
+      if (next.id === 'lift_plate' && s.pass.orderId !== null) {
+        this._blockedPhase = next;
+        this._enterPhase(phase('wait_for_pass', 'Waiting for the service pass', 1));
+      } else this._enterPhase(next);
+      return;
+    }
+    if (s.index + 1 < s.orders.length) {
+      s.index++;
+      s.currentOrder = s.orders[s.index];
+      s.food = s.currentOrder.food;
+      s.ticket = { visible: false, clipped: false, side: 'front' };
+      s.chef.holding = null;
+      this._phases = orderPhases(s.currentOrder); this._phaseIndex = 0;
       this._enterPhase(this._phases[0]);
     } else {
-      if (unfinished) throw new Error('Closing attempted before every successful plate reached its customer.');
-      const generation = this._generation;
-      this.state.status = 'closing'; this._resumeStatus = 'closing'; this.state.closingStartedAt = this.state.time;
-      this.state.reachedTarget = this.state.score >= this.state.target;
-      this._enterPhase(phase('closing', this.state.reachedTarget ? 'จบกะแล้ว · ถึงเป้าหมายวันนี้' : 'จบกะแล้ว · พรุ่งนี้เริ่มใหม่ได้', this.config.closingDuration));
-      if (generation === this._generation) this._emit('shift_closing', { score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget });
+      this._chefFinished = true; s.chef.finished = true;
+      this._enterPhase(phase('waiting_service', 'The kitchen is ready · finishing service', 1));
     }
+  }
+
+  _enqueueService(order) {
+    if (this.state.services.some(job => job.orderId === order.id)) throw new Error('An order cannot enter service twice.');
+    if (order.outcome !== 'success' || this.state.pass.orderId !== order.id || !order.chefReleased) throw new Error('Service requires a supported, released plate on the pass.');
+    const job = {
+      orderId: order.id, index: order.index, plateId: order.plateId,
+      food: order.food, status: 'queued', queuedAt: this.state.time,
+      startedAt: null, completedAt: null,
+      phase: { id: 'server_queue', label: 'Waiting on the service pass', duration: 1, elapsed: 0, progress: 0, frame: 1 },
+    };
+    this.state.services.push(job);
+    this._servicePlans.set(order.id, { phases: servicePhases(order, this.config.serviceDurationScale), index: 0, eventIndex: 0 });
+  }
+
+  _startNextService() {
+    const s = this.state;
+    if (s.service || s.status !== 'running') return;
+    const job = s.services.find(candidate => candidate.status === 'queued');
+    if (!job) return;
+    const plan = this._servicePlans.get(job.orderId);
+    job.status = 'active'; job.startedAt = s.time; s.service = job;
+    s.server.orderId = job.orderId; s.server.carryingOrderId = null; s.server.route = 'direct';
+    this._enterServicePhase(job, plan.phases[0]);
+  }
+
+  _enterServicePhase(job, spec) {
+    const plan = this._servicePlans.get(job.orderId);
+    plan.eventIndex = 0;
+    job.phase = { id: spec.id, label: spec.label, duration: spec.duration, elapsed: 0, progress: 0, frame: 1 };
+    const server = this.state.server;
+    if (spec.id === 'server_pickup') server.state = 'approaching';
+    if (spec.id === 'server_reroute') server.state = 'rerouting';
+    if (spec.id === 'server_walk') server.state = 'carrying';
+    if (spec.id === 'customer_receive') server.state = 'placing';
+    if (spec.id === 'server_return') server.state = 'returning';
+    this._visual();
+    this._emit('service_phase_changed', { next: spec.id }, { order: this.state.orders[job.index], phase: spec.id, lane: 'service' });
+  }
+
+  _serviceContact(job, type, detail = {}) {
+    const s = this.state, o = s.orders[job.index], f = job.food;
+    const context = { order: o, phase: job.phase.id, lane: 'service' };
+    switch (type) {
+      case 'server_plate_contact':
+        if (!o.chefReleased || o.handoffAt === null || s.pass.orderId !== o.id) throw new Error('Server touched a plate before supported release.');
+        s.server.orderId = o.id; break;
+      case 'server_plate_lifted':
+        if (!o.chefReleased || o.handoffAt === null || s.pass.orderId !== o.id || s.server.carryingOrderId !== null) throw new Error('Server lifted an unsupported plate.');
+        o.serverHolding = true; f.plateLocation = 'server'; s.pass.orderId = null;
+        s.server.state = 'carrying'; s.server.carryingOrderId = o.id; break;
+      case 'route_blocked': s.server.state = 'rerouting'; break;
+      case 'route_replanned':
+        o.routeRetries++; s.diagnostics.routeRetries++; s.server.route = 'around-chair'; s.server.state = 'carrying'; break;
+      case 'customer_plate_contact':
+        if (s.server.carryingOrderId !== o.id) throw new Error('A plate reached the wrong customer.');
+        f.plateLocation = 'customer'; break;
+      case 'order_delivered':
+        if (o.deliveredAt !== null) {
+          s.diagnostics.duplicateActions++;
+          this._emit('duplicate_action_prevented', { action: type }, context); return;
+        }
+        if (o.outcome !== 'success' || f.plateLocation !== 'customer') throw new Error('Delivery requires a successfully handed-off plate.');
+        o.deliveredAt = s.time; o.status = 'delivered'; o.serverHolding = false;
+        s.customers[o.index].status = 'served'; s.server.state = 'placing'; s.server.carryingOrderId = null;
+        detail = { ...detail, customerId: o.customerId, table: o.table, plateId: o.plateId, score: o.score }; break;
+    }
+    this._visual();
+    this._emit(type, detail, context);
+  }
+
+  _advanceService(job) {
+    const s = this.state, plan = this._servicePlans.get(job.orderId);
+    plan.index++;
+    if (plan.index < plan.phases.length) {
+      this._enterServicePhase(job, plan.phases[plan.index]);
+      return;
+    }
+    job.status = 'complete'; job.completedAt = s.time;
+    job.phase = { id: 'service_complete', label: 'Service complete', duration: 1, elapsed: 1, progress: 1, frame: 1 };
+    s.service = null;
+    s.server.state = 'waiting'; s.server.orderId = null; s.server.carryingOrderId = null; s.server.progress = 0;
+    this._visual();
+    this._emit('service_complete', { plateId: job.plateId }, { order: s.orders[job.index], phase: 'service_complete', lane: 'service' });
+  }
+
+  _settleLanes() {
+    const generation = this._generation;
+    const running = () => generation === this._generation && this.state.status === 'running';
+    if (!running()) return;
+    this._startNextService();
+    if (!running()) return;
+    if (this._blockedPhase && this.state.pass.orderId === null) {
+      const next = this._blockedPhase; this._blockedPhase = null;
+      this._enterPhase(next);
+      if (!running()) return;
+    }
+    const s = this.state;
+    if (!this._chefFinished || s.service || s.pass.orderId !== null || s.services.some(job => job.status !== 'complete')) return;
+    if (s.orders.some(order => !order.outcome || (order.outcome === 'success' && order.deliveredAt === null))) throw new Error('Closing attempted before every successful plate reached its customer.');
+    s.status = 'closing'; this._resumeStatus = 'closing'; s.closingStartedAt = s.time;
+    s.reachedTarget = s.score >= s.target;
+    this._enterPhase(phase('closing', s.reachedTarget ? 'จบกะแล้ว · ถึงเป้าหมายวันนี้' : 'จบกะแล้ว · พรุ่งนี้เริ่มใหม่ได้', this.config.closingDuration));
+    if (generation === this._generation) this._emit('shift_closing', { score: s.score, target: s.target, reachedTarget: s.reachedTarget });
   }
 
   _visual() {
     const s = this.state;
     if (!s.phase) return;
-    const id = s.phase.id, p = CLAMP(s.phase.elapsed / s.phase.duration);
+    const id = s.phase.id, p = ['wait_for_pass', 'waiting_service'].includes(s.phase.id) ? 0 : CLAMP(s.phase.elapsed / s.phase.duration);
     s.phase.progress = p; s.phase.frame = Math.floor(s.phase.elapsed * 24) + 1;
     let focus = 'pan', leftPose = 'rest', rightPose = 'rest', tool = null, station = 'stove';
     if (['arrival', 'accept_order'].includes(id)) { focus = 'customer'; rightPose = id === 'accept_order' ? 'pinch' : 'rest'; }
@@ -449,20 +605,28 @@ export class MorningSimulation {
     if (['slice_tomato', 'cut_cheese'].includes(id)) { focus = 'board'; leftPose = 'pinch'; rightPose = 'handle'; tool = 'knife'; }
     if (['garnish', 'toast_plate', 'assemble_tomato'].includes(id)) focus = 'plate';
     if (['lift_plate', 'serve_plate'].includes(id)) { focus = 'plate'; rightPose = 'support'; leftPose = 'support'; station = id === 'serve_plate' ? 'pass' : 'plating'; }
-    if (['server_pickup', 'server_reroute', 'server_walk', 'customer_receive', 'server_return'].includes(id)) { focus = ['server_walk', 'customer_receive', 'server_return'].includes(id) ? 'customer' : 'pass'; station = 'pass'; }
+    if (id === 'wait_for_pass') { focus = 'plate'; station = 'plating'; }
+    if (id === 'waiting_service') { focus = 'pan'; station = 'stove'; }
     if (id === 'closing') focus = 'overview';
     s.visual = { focus, station, tool, leftPose, rightPose, hands: { leftPose, rightPose }, ticketSide: s.ticket.side, frame: s.phase.frame, progress: p };
     s.chef.station = station;
-    s.server.progress = ['server_walk', 'server_pickup', 'server_reroute', 'customer_receive', 'server_return'].includes(id) ? p : 0;
+    if (s.service) {
+      const servicePhase = s.service.phase;
+      servicePhase.progress = CLAMP(servicePhase.elapsed / servicePhase.duration);
+      servicePhase.frame = Math.floor(servicePhase.elapsed * 24) + 1;
+      s.server.progress = servicePhase.progress;
+    } else s.server.progress = 0;
     // A stable, non-blinking warning state is used by both 2D HUD and ticket.
     s.timerWarning = Boolean(s.currentOrder?.acceptedAt !== null && s.currentOrder?.timer <= 15 && !s.currentOrder?.outcome);
   }
 
-  _emit(type, detail = {}) {
+  _emit(type, detail = {}, context = null) {
+    const order = context?.order || this.state.currentOrder;
     const event = {
       type, time: this.state.time, sequence: ++this._sequence, run: this._run,
-      orderId: this.state.currentOrder?.id || null, menu: this.state.currentOrder?.menu || null,
-      phase: this.state.phase?.id || null, detail,
+      orderId: order?.id || null, menu: order?.menu || null,
+      phase: context?.phase || this.state.phase?.id || null, detail,
+      ...(context?.lane ? { lane: context.lane } : {}),
     };
     this.state.events.push(event);
     if (this.state.events.length > 512) this.state.events.shift();
@@ -482,7 +646,8 @@ export class MorningSimulation {
       status: this.state.status, elapsed: this.state.time,
       score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget,
       closingStartedAt: this.state.closingStartedAt, completedAt: this.state.completedAt,
-      orders: this.state.orders, diagnostics: this.state.diagnostics, events: this.state.events,
+      orders: this.state.orders, services: this.state.services, pass: this.state.pass,
+      diagnostics: this.state.diagnostics, events: this.state.events,
     }));
   }
 }

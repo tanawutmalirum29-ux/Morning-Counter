@@ -59,7 +59,7 @@ function tag(group, text, sub, position, size = [.068, .05], background, ink) {
   o.castShadow = false; return o;
 }
 function seeded(seed = 19) { let x = seed; return () => { x = Math.imul(1664525, x) + 1013904223; return (x >>> 0) / 4294967296; }; }
-function moveArc(a, b, t, height = .09) { const p = lerp(a, b, t); p.y += Math.sin(clamp(t) * Math.PI) * height; return p; }
+function moveArc(a, b, t, height = .09) { const eased = smooth(t), p = a.clone().lerp(b, eased); p.y += Math.sin(eased * Math.PI) * height; return p; }
 function setTransform(o, position, quaternion = IDENTITY) { o.position.copy(position); o.quaternion.copy(quaternion); o.scale.set(1, 1, 1); }
 
 // The fixed pantry fittings share materials and draw calls. Moving stock and
@@ -110,8 +110,11 @@ function halfGeometry(source, side) {
 }
 
 /** A deformable hand: wrist, four three-joint fingers and an opposed thumb. */
-function createHand(side) {
-  const root = new THREE.Group(); root.name = side < 0 ? 'Chef left hand · skinned' : 'Chef right hand · skinned';
+function createHand(armSide) {
+  // The canonical fingers point along +Z; wrists turn them toward the worktop
+  // (-Z). Mirror the local rig so thumbs remain on the inside of both hands.
+  const side = -armSide;
+  const root = new THREE.Group(); root.name = armSide < 0 ? 'Chef left hand · skinned' : 'Chef right hand · skinned';
   const skin = new THREE.MeshPhysicalMaterial({ color: '#b98768', roughness: .59, metalness: 0, clearcoat: .045 });
   const nails = mat('#ceaa92', .42);
   const bones = [], parts = [], fingerJoints = [];
@@ -157,10 +160,10 @@ function createHand(side) {
   root.userData.pose = (kind = 'rest', amount = 1) => {
     const curls = kind === 'grip' ? [.90, 1.18, 1.22, 1.20] : kind === 'pinch' ? [.60, .34, .39, .46] : kind === 'support' ? [.12, .16, .20, .24] : [.10, .16, .22, .27];
     fingerJoints.forEach((chain, i) => chain.forEach((bone, j) => { bone.rotation.x = curls[i] * amount * (j === 0 ? .67 : .95); if (!j) bone.rotation.y = (i - 1.4) * .022 * side; }));
-    thumb.rotation.y = side * (kind === 'grip' ? -.39 : kind === 'pinch' ? -.43 : -.92);
-    thumb.rotation.x = kind === 'grip' ? .60 : kind === 'pinch' ? .61 : .14;
-    thumb.rotation.z = side * (kind === 'support' ? -.25 : .13);
-    thumbTip.rotation.x = kind === 'grip' ? .82 : kind === 'pinch' ? .78 : .12;
+    thumb.rotation.y = side * THREE.MathUtils.lerp(-.92, kind === 'grip' ? -.39 : kind === 'pinch' ? -.43 : -.92, amount);
+    thumb.rotation.x = THREE.MathUtils.lerp(.14, kind === 'grip' ? .60 : kind === 'pinch' ? .61 : .14, amount);
+    thumb.rotation.z = side * THREE.MathUtils.lerp(.13, kind === 'support' ? -.25 : .13, amount);
+    thumbTip.rotation.x = THREE.MathUtils.lerp(.12, kind === 'grip' ? .82 : kind === 'pinch' ? .78 : .12, amount);
   };
   root.userData.pose(); root.userData.skeleton = hand.skeleton; return root;
 }
@@ -227,7 +230,13 @@ function makeBread(seed) {
   const pores = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 7), poreMaterial, 42); pores.castShadow = false; group.add(pores);
   const m = new THREE.Matrix4(), q = qEuler(-Math.PI / 2);
   for (let i = 0; i < 42; i++) { const x = (random() - .5) * .082, z = (random() - .5) * .088, r = .0007 + random() ** 2 * .0024; m.compose(V(x, .0225, z), q, V(r, r * (.5 + random()), r)); pores.setMatrixAt(i, m); }
-  group.userData.setDoneness = (front = 0, back = 0) => { crumb.color.copy(new THREE.Color('#e5cc92')).lerp(new THREE.Color('#a86c2e'), clamp(back / 1.4)); underside.color.copy(new THREE.Color('#dec48a')).lerp(new THREE.Color('#8b5425'), clamp(front / 1.4)); crust.color.copy(new THREE.Color('#b47832')).lerp(new THREE.Color('#67401e'), clamp((front + back) / 3)); };
+  const crumbRaw = new THREE.Color('#e5cc92'), crumbToast = new THREE.Color('#a86c2e'), undersideRaw = new THREE.Color('#dec48a'), undersideToast = new THREE.Color('#8b5425'), crustRaw = new THREE.Color('#b47832'), crustToast = new THREE.Color('#67401e');
+  let lastFront = NaN, lastBack = NaN;
+  group.userData.setDoneness = (front = 0, back = 0) => {
+    if (front === lastFront && back === lastBack) return;
+    lastFront = front; lastBack = back;
+    crumb.color.copy(crumbRaw).lerp(crumbToast, clamp(back / 1.4)); underside.color.copy(undersideRaw).lerp(undersideToast, clamp(front / 1.4)); crust.color.copy(crustRaw).lerp(crustToast, clamp((front + back) / 3));
+  };
   return group;
 }
 function makeEgg() {
@@ -241,12 +250,30 @@ function makeEgg() {
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geo.setIndex(indices); geo.computeVertexNormals();
   const whiteMat = new THREE.MeshPhysicalMaterial({ color: '#fff6d6', roughness: .45, metalness: 0, vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 1, clearcoat: .18 });
-  const white = mesh(geo, whiteMat, null, group);
+  const white = mesh(geo, whiteMat, null, group); white.name = 'Continuous egg white';
   const yolkMat = new THREE.MeshPhysicalMaterial({ color: '#e9a31b', roughness: .24, clearcoat: .38, clearcoatRoughness: .25 });
   ellipsoid(.023, [1, .53, 1.03], yolkMat, [.010, .016, -.004], group, 30);
   const freckle = new THREE.InstancedMesh(new THREE.SphereGeometry(.0012, 6, 4), mat('#c59b4e', .8), 14); group.add(freckle);
   const matrix = new THREE.Matrix4(); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; matrix.compose(V(Math.cos(a) * .064, .002, Math.sin(a) * .052), IDENTITY, V(1.2, .35, .8)); freckle.setMatrixAt(i, matrix); }
-  group.userData.setDoneness = n => { const done = clamp(n); whiteMat.opacity = .42 + done * .58; whiteMat.roughness = .25 + done * .22; const c = geo.attributes.color; for (let r = 0; r <= rings; r++) for (let i = 0; i <= segments; i++) { const edge = Math.max(0, r / rings - .80) / .2 * clamp(n - .35); c.setXYZ(r * (segments + 1) + i, 1 - edge * .24, .98 - edge * .42, .83 - edge * .52); } c.needsUpdate = true; freckle.visible = n > .55; yolkMat.color.set(n > 1.15 ? '#d98d18' : '#efab22'); };
+  let lastDoneness = NaN, lastBrowning = NaN;
+  group.userData.setDoneness = (n = 0) => {
+    if (n === lastDoneness) return;
+    lastDoneness = n;
+    const done = clamp(n), browning = clamp(n - .35);
+    whiteMat.opacity = .42 + done * .58; whiteMat.roughness = .25 + done * .22;
+    // Raw albumen does not change its vertex colors. Avoid uploading a 585-
+    // vertex color buffer during every pickup frame, idle view, or pause.
+    if (browning !== lastBrowning) {
+      lastBrowning = browning;
+      const c = geo.attributes.color;
+      for (let r = 0; r <= rings; r++) {
+        const edge = Math.max(0, r / rings - .80) / .2 * browning;
+        for (let i = 0; i <= segments; i++) c.setXYZ(r * (segments + 1) + i, 1 - edge * .24, .98 - edge * .42, .83 - edge * .52);
+      }
+      c.needsUpdate = true;
+    }
+    freckle.visible = n > .55; yolkMat.color.set(n > 1.15 ? '#d98d18' : '#efab22');
+  };
   return group;
 }
 function makeTomatoSlice(index) {
@@ -390,6 +417,12 @@ export function createChefKitchen() {
   const oilFilm = mesh(new THREE.CircleGeometry(.088, 48), mat('#c7aa45', .18, { transparent: true, opacity: .19, metalness: .12, depthWrite: false }), anchors.pan.clone().add(V(0, -.0029, 0)), movableGroup); oilFilm.rotation.x = -Math.PI / 2;
   const oilStream = cylinder(.0015, .0021, 1, mat('#d7c44b', .18, { transparent: true, opacity: .78 }), null, movableGroup, 10);
   const grains = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.0011, 0), mat('#e9ddc3', .76, { vertexColors: true }), 28); grains.name = 'Falling salt and pepper'; movableGroup.add(grains); grains.castShadow = false;
+  const grainColors = { salt: new THREE.Color('#ece4cb'), pepper: new THREE.Color('#4a3825') };
+  let grainColorMode = 'salt';
+  // Allocate instance colors before startup shader warmup; the first pinch of
+  // salt must not introduce a new instancing shader variant during play.
+  for (let i = 0; i < grains.count; i++) grains.setColorAt(i, grainColors.salt);
+  grains.instanceColor.needsUpdate = true;
   const cheeseStrings = Array.from({ length: 3 }, () => cylinder(.0013, .0016, 1, mat('#edbf4b', .37), null, movableGroup, 7));
   const cutHalves = [], cutMaterialLinks = []; // A single cut divides the existing sandwich into supported halves.
   for (const side of [-1, 1]) {
@@ -407,7 +440,7 @@ export function createChefKitchen() {
     movableGroup.add(half); cutHalves.push(half);
   }
   batchFixedMeshes(staticGroup, pan);
-  let lastRun = -1, frameOwner = null;
+  const frameOwner = { index: 0, breadIndex: 0, id: 'arrival', p: 0, f: {}, orders: [] };
   const restTargets = (options = {}) => {
     const camera = options.cameraPosition ? point(options.cameraPosition) : V(0, 1.55, .68);
     return { left: { p: V(camera.x - .18, .89, Math.max(.43, camera.z - .17)), q: qEuler(0, Math.PI - .22), pose: 'rest', curl: .5, active: false }, right: { p: V(camera.x + .18, .89, Math.max(.43, camera.z - .17)), q: qEuler(0, Math.PI + .22), pose: 'rest', curl: .5, active: false } };
@@ -417,7 +450,6 @@ export function createChefKitchen() {
   function update(s, dt = 1 / 60, options = {}) {
     const id = s.phase.id, p = s.phase.progress, f = s.food, index = s.index, order = s.currentOrder, ready = s.status === 'ready';
     const active = !ready, menu = order.menu, expired = order.outcome === 'expired';
-    if (s.run !== lastRun) { lastRun = s.run; frameOwner = null; }
     const targets = restTargets(options);
     const setHand = (which, position, pose = 'grip', quaternion = qEuler(0, Math.PI), strength = 1) => { targets[which] = { p: position.clone(), q: quaternion.clone(), pose, curl: strength, active: true }; };
     const gripHand = (which, object, pose = 'grip', q = null, weight = 1) => {
@@ -448,29 +480,39 @@ export function createChefKitchen() {
       else { const q = handQ, handHome = homeGrip.clone().sub(V(0, -.014, .071).applyQuaternion(q)); withdraw(which, handHome, range(p, d, e), 'rest', q); }
       return p >= b && p <= c;
     };
-    stateInfo.activeTool = null; stateInfo.held = []; stateInfo.eggOwner = f.eggLocation === 'none' ? 'shell' : f.eggLocation; stateInfo.plateOwner = f.plateLocation;
+    stateInfo.activeTool = null; stateInfo.eggOwner = f.eggLocation === 'none' ? 'shell' : f.eggLocation; stateInfo.plateOwner = f.plateLocation;
     Object.entries(tools).forEach(([key, o]) => { o.visible = true; setTransform(o, homes[key].p, homes[key].q); o.userData.owner = 'counter'; }); tongs.userData.setOpen(.75); pepper.userData.cap.rotation.y = 0;
     oilStream.visible = false; grains.visible = false; cheeseStrings.forEach(o => o.visible = false); cutHalves.forEach(o => o.visible = false);
-    for (let i = 0; i < breads.length; i++) { setTransform(breads[i], breadHomes[i]); breads[i].visible = true; breads[i].userData.setDoneness(); }
+    for (let i = 0; i < breads.length; i++) {
+      const breadOrder = s.orders[i === 0 ? 0 : i < 3 ? 1 : 2], food = breadOrder?.food || breadOrder?.finalFood;
+      setTransform(breads[i], breadHomes[i]); breads[i].visible = true; breads[i].userData.setDoneness(...(food?.toastSides || [0, 0]));
+    }
     plates.forEach((o, i) => { o.visible = true; setTransform(o, i ? anchors.sparePlates.clone().add(V(0, (2 - i) * .008, 0)) : plateBase); });
     egg.visible = false; setTransform(egg, anchors.pan); wholeEgg.visible = true; setTransform(wholeEgg, anchors.egg); wholeEgg.scale.set(1, 1.30, 1);
     shells.forEach(o => o.visible = false); cheese.visible = true; setTransform(cheese, anchors.cheese); tomato.visible = true; setTransform(tomato, anchors.tomato); tomato.scale.set(1.08, .91, 1);
     slices.forEach(o => o.visible = false); basil.forEach((o, i) => { o.visible = true; setTransform(o, basilHomes[i], qEuler(.1, i * 1.7, .12)); });
     butter.forEach((o, i) => { o.visible = true; setTransform(o, butterHomes[i]); });
-    // Previous meals retain their actual bread, egg and plates; no duplicates are spawned.
+    const outgoingPlatePosition = i => {
+      if (options.platePoses?.[i]?.position) return point(options.platePoses[i].position);
+      if (s.orders[i].deliveredAt != null) return options.tablePositions?.[i] ? point(options.tablePositions[i]) : V((i - 1) * 1.5, .762, -4.2);
+      return anchors.pass.clone();
+    };
+    // A completed dish stays on its actual plate while the chef starts another
+    // order. Pass, carried and delivered poses all come from the service lane.
     s.orders.forEach((previous, i) => {
       if (i >= index) return;
-      const food = previous.finalFood || {}, served = previous.deliveredAt !== null;
-      const table = options.tablePositions?.[i] ? point(options.tablePositions[i]) : V((i - 1) * 1.5, .762, -4.2);
-      plates[i].visible = served; plates[i].position.copy(table);
+      const food = previous.finalFood || previous.food || {}, prepared = previous.handoffAt != null;
+      const dish = outgoingPlatePosition(i);
+      plates[i].visible = prepared; plates[i].position.copy(dish);
       const bIndex = i === 0 ? 0 : i === 1 ? 1 : 3;
-      breads[bIndex].visible = served; breads[bIndex].position.copy(table).add(V(0, .0045, 0)); breads[bIndex].userData.setDoneness(...(food.toastSides || [0, 0]));
+      breads[bIndex].visible = prepared; breads[bIndex].position.copy(dish).add(V(0, .0045, 0)); breads[bIndex].userData.setDoneness(...(food.toastSides || [0, 0]));
       if (food.toastSide === 1) { breads[bIndex].quaternion.copy(qEuler(0, 0, Math.PI)); breads[bIndex].position.y += i === 1 ? .045 + .0055 * (1 - clamp(food.cheeseMelt || 0) * .28) : .022; }
-      if (i === 0) { wholeEgg.visible = food.eggLocation === 'none'; egg.visible = served; egg.position.copy(table).add(V(0, .0255, 0)); egg.userData.setDoneness(food.eggDoneness || .8); }
-      if (i === 1) { breads[2].visible = served; breads[2].position.copy(table).add(V(0, .034, 0)); breads[2].userData.setDoneness(...(food.toastSides || [0, 0])); cheese.visible = served; cheese.position.copy(table).add(V(0, .029, 0)); }
+      if (i === 0) { wholeEgg.visible = food.eggLocation === 'none'; egg.visible = prepared; egg.position.copy(dish).add(V(0, .0255, 0)); egg.userData.setDoneness(food.eggDoneness || .8); stateInfo.eggOwner = prepared ? 'toast' : food.eggLocation; }
+      if (i === 1) { breads[2].visible = prepared; breads[2].position.copy(dish).add(V(0, .034, 0)); breads[2].userData.setDoneness(...(food.toastSides || [0, 0])); cheese.visible = prepared; cheese.position.copy(dish).add(V(0, .029, 0)); }
       if (food.butter > 0 || food.butterFilm > 0) butter[i].visible = false;
     });
-    const currentPlate = options.platePosition ? point(options.platePosition) : plateBase.clone();
+    const platePose = options.platePoses?.[index]?.position || options.platePosition;
+    const currentPlate = platePose ? point(platePose) : plateBase.clone();
     // New plates come from the visible stack while the next customer approaches.
     if (index > 0 && active && id === 'arrival') {
       const source = anchors.sparePlates.clone().add(V(0, (2 - index) * .008, 0)); currentPlate.copy(moveArc(source, plateBase, range(p, .18, .66), .11));
@@ -511,14 +553,47 @@ export function createChefKitchen() {
       wholeEgg.visible = !active || f.eggLocation === 'none';
       egg.visible = active && f.eggLocation !== 'none'; egg.position.copy(f.eggLocation === 'toast' ? platedBread.clone().add(V(0, .021, 0)) : anchors.pan.clone().add(V(0, -.0045, 0))); egg.scale.set(1, 1, 1); egg.userData.setDoneness(f.eggDoneness);
       if (active && id === 'crack_egg') {
-        const crack = anchors.pan.clone().add(V(0, .135, 0)), pickup = range(p, .16, .30);
-        wholeEgg.position.copy(moveArc(anchors.egg, crack, pickup, .07));
-        if (p < .16) reach('right', anchors.egg, p / .16, 'pinch');
-        else if (p < .32) { setHand('right', wholeEgg.position.clone().add(V(.028, .008, .075)), 'pinch', qEuler(.1, Math.PI + .36)); reach('left', crack.clone().add(V(-.026, 0, 0)), range(p, .19, .31), 'pinch', qEuler(.12, Math.PI - .36)); }
-        wholeEgg.visible = p < .32;
-        if (p >= .32) shells.forEach((shell, i) => { const side = i ? 1 : -1, spread = smooth(range(p, .32, .57)); const held = crack.clone().add(V(side * (.008 + spread * .039), 0, 0)); const dump = anchors.shells.clone().add(V(side * .023, .009, 0)); shell.visible = true; shell.position.copy(p < .72 ? held : moveArc(held, dump, range(p, .72, .91), .065)); shell.quaternion.copy(qEuler(0, 0, side * spread * .60)); if (p < .91) setHand(i ? 'right' : 'left', shell.position.clone().add(V(side * .023, .01, .068)), 'pinch', qEuler(.10, Math.PI + side * .44)); else withdraw(i ? 'right' : 'left', dump.clone().add(V(side * .023, .01, .068)), range(p, .91, 1)); });
-        if (p >= .44 && p < .66) { egg.visible = true; egg.position.copy(lerp(crack, anchors.pan.clone().add(V(0, -.0045, 0)), range(p, .44, .66))); const drop = .18 + range(p, .44, .66) * .44; egg.scale.set(drop, 1.35 - drop * .4, drop); stateInfo.eggOwner = 'falling-from-shell'; }
-        else if (p >= .66) { egg.scale.setScalar(.62 + smooth(range(p, .66, .81)) * .38); }
+        const tap = anchors.pan.clone().add(V(-.0986, .060, -.0986));
+        const aboveRim = tap.clone().add(V(0, .050, 0)), open = anchors.pan.clone().add(V(0, .126, .004));
+        const handQ = (side, rotation = IDENTITY) => rotation.clone().multiply(qEuler(.18, Math.PI + side * .27));
+        const wristAt = (side, center, rotation = IDENTITY) => V(side * .046, .016, .066).applyQuaternion(rotation).add(center);
+        const approachEgg = (which, side, center, t) => {
+          const rest = restTargets(options)[which], q = handQ(side);
+          setHand(which, moveArc(rest.p, wristAt(side, center), t, .035), 'pinch', rest.q.clone().slerp(q, smooth(t)), smooth(t));
+        };
+        // One grip offset is used before and after pickup and splitting. The
+        // whole shell meets the rim exactly when the crack contact is emitted.
+        wholeEgg.position.copy(p < .32 ? moveArc(anchors.egg, aboveRim, range(p, .17, .32), .052) : lerp(aboveRim, tap, range(p, .32, .38)));
+        wholeEgg.visible = p < .38;
+        if (p < .17) approachEgg('right', 1, anchors.egg, range(p, 0, .17));
+        else if (p < .38) setHand('right', wristAt(1, wholeEgg.position), 'pinch', handQ(1));
+        if (p >= .25 && p < .38) approachEgg('left', -1, wholeEgg.position, range(p, .25, .38));
+        if (p >= .38) {
+          const spread = smooth(range(p, .41, .68));
+          const center = moveArc(tap, open, range(p, .38, .54), .020).add(V(0, .012 * smooth(range(p, .54, .68)), 0));
+          shells.forEach((shell, i) => {
+            const side = i ? 1 : -1, which = i ? 'right' : 'left';
+            const held = center.clone().add(V(side * spread * .046, 0, 0));
+            const dump = anchors.shells.clone().add(V(side * .023, .009, 0));
+            shell.visible = true; shell.position.copy(moveArc(held, dump, range(p, .68, .86), .055));
+            shell.quaternion.copy(qEuler(0, 0, side * spread * .60));
+            const wrist = wristAt(side, shell.position, shell.quaternion), q = handQ(side, shell.quaternion);
+            if (p < .86) setHand(which, wrist, 'pinch', q);
+            else withdraw(which, wrist, range(p, .86, 1), 'pinch', q);
+          });
+        }
+        const panContact = anchors.pan.clone().add(V(0, -.003 - .0015 * .85, 0));
+        if (p >= .57 && p < .62) {
+          const fall = range(p, .57, .62), shape = smooth(fall);
+          const release = open.clone().add(V(0, .012 * smooth(range(.57, .54, .68)), 0));
+          egg.visible = true; egg.position.copy(release).lerp(panContact, fall * fall);
+          egg.scale.set(.44 + shape * .12, 1.20 - shape * .35, .44 + shape * .12);
+          stateInfo.eggOwner = 'falling-from-shell';
+        } else if (p >= .62) {
+          const spread = smooth(range(p, .62, .75));
+          egg.visible = true; egg.scale.set(.56 + spread * .44, .85 + spread * .15, .56 + spread * .44);
+          egg.position.copy(panContact).setY(anchors.pan.y - .003 - .0015 * egg.scale.y);
+        }
       } else if (f.eggLocation !== 'none') { wholeEgg.visible = false; shells.forEach((o, i) => { o.visible = true; o.position.copy(anchors.shells).add(V((i ? 1 : -1) * .023, .009, 0)); o.quaternion.copy(qEuler(0, 0, (i ? 1 : -1) * .6)); }); }
     } else if (index > 0 && s.orders[0].finalFood?.eggLocation !== 'none') { wholeEgg.visible = false; shells.forEach((o, i) => { o.visible = true; o.position.copy(anchors.shells).add(V((i ? 1 : -1) * .023, .009, 0)); o.quaternion.copy(qEuler(0, 0, (i ? 1 : -1) * .6)); }); }
     if (active && id === 'assemble_cheese') {
@@ -659,7 +734,13 @@ export function createChefKitchen() {
       grains.visible = p >= .235 && p <= .31 || p >= .46 && p <= .515;
       if (grains.visible) {
         const fromSalt = p < .37, source = fromSalt ? V(0, .113, 0).applyQuaternion(salt.quaternion).add(salt.position) : pepper.position.clone();
-        const m = new THREE.Matrix4(); for (let i = 0; i < 28; i++) { const life = (s.time * 4 + i / 28) % 1, end = platedBread.clone().add(V(Math.sin(i * 2.4) * .035, menu === 'egg' ? .043 : .033, Math.cos(i * 1.9) * .033)); m.compose(source.clone().lerp(end, life), qEuler(i, i * 2, i * 3), V(1, 1, 1)); grains.setMatrixAt(i, m); grains.setColorAt(i, new THREE.Color(fromSalt ? '#ece4cb' : '#4a3825')); } grains.instanceMatrix.needsUpdate = true; if (grains.instanceColor) grains.instanceColor.needsUpdate = true;
+        const colorMode = fromSalt ? 'salt' : 'pepper';
+        if (colorMode !== grainColorMode) {
+          grainColorMode = colorMode;
+          for (let i = 0; i < grains.count; i++) grains.setColorAt(i, grainColors[colorMode]);
+          grains.instanceColor.needsUpdate = true;
+        }
+        const m = new THREE.Matrix4(); for (let i = 0; i < 28; i++) { const life = (s.time * 4 + i / 28) % 1, end = platedBread.clone().add(V(Math.sin(i * 2.4) * .035, menu === 'egg' ? .043 : .033, Math.cos(i * 1.9) * .033)); m.compose(source.clone().lerp(end, life), qEuler(i, i * 2, i * 3), V(1, 1, 1)); grains.setMatrixAt(i, m); } grains.instanceMatrix.needsUpdate = true;
       }
     }
     basil.forEach((leaf, i) => {
@@ -691,19 +772,37 @@ export function createChefKitchen() {
     }
     if (options.serverCarrying) { targets.left = restTargets(options).left; targets.right = restTargets(options).right; }
     if (expired) {
-      const dump = V(1.88, .96, .20), t = id === 'cleanup' ? range(p, .1, .65) : 0;
-      plates[index].position.copy(moveArc(currentPlate, dump, t, .08)); plates[index].visible = p < .72;
+      // Guests may need another 9–13 seconds to leave the room. Physical
+      // cleanup still takes 2.2 seconds and remains finished in later phases.
+      const cleanupProgress = id === 'cleanup' ? clamp(s.phase.elapsed / 2.2) : 1;
+      const dump = V(1.88, .96, .20), t = range(cleanupProgress, .1, .65), discarded = cleanupProgress >= .72;
+      plates[index].position.copy(moveArc(currentPlate, dump, t, .08)); plates[index].visible = !discarded;
       const delta = plates[index].position.clone().sub(currentPlate); if (f.toastLocation !== 'board') bread.position.add(delta); if (menu === 'egg' && f.eggLocation === 'toast') egg.position.add(delta);
-      if (p > .72) { bread.visible = false; if (menu === 'egg') egg.visible = false; if (menu === 'cheese') { cheese.visible = false; breads[2].visible = false; cutHalves.forEach(o => o.visible = false); } if (menu === 'tomato') { slices.forEach(o => o.visible = false); basil.forEach(o => o.visible = false); } }
+      if (menu === 'cheese' && f.cheeseAssembled) { cheese.position.add(delta); breads[2].position.add(delta); cutHalves.forEach(o => o.position.add(delta)); }
+      if (menu === 'tomato') { if (f.tomatoPlated) slices.forEach(o => o.position.add(delta)); basil.forEach((o, i) => { if (i < f.basilLeaves) o.position.add(delta); }); }
+      if (discarded) {
+        bread.visible = false; oilFilm.visible = false; if (f.butter > 0 || f.butterFilm > 0) currentButter.visible = false;
+        if (menu === 'egg') egg.visible = false;
+        if (menu === 'cheese') { cheese.visible = false; breads[2].visible = false; cutHalves.forEach(o => o.visible = false); }
+        if (menu === 'tomato') { if (f.tomatoTaken) tomato.visible = false; slices.forEach(o => o.visible = false); basil.forEach((o, i) => { if (i < f.basilLeaves) o.visible = false; }); }
+      }
     }
     // Preserve the cut sandwich after the subsequent tomato order begins.
-    if (index > 1 && s.orders[1]?.deliveredAt !== null) {
-      const table = options.tablePositions?.[1] ? point(options.tablePositions[1]) : V(1.5, .762, -4.2); breads[1].visible = breads[2].visible = cheese.visible = false;
-      cutHalves.forEach((half, i) => { half.visible = true; half.position.copy(table).add(V((i ? 1 : -1) * .016, .0045, 0)); });
+    if (index > 1 && s.orders[1]?.handoffAt != null && s.orders[1]?.finalFood?.cheeseCut) {
+      const dish = outgoingPlatePosition(1), thickness = .0055 * (1 - clamp(s.orders[1].finalFood.cheeseMelt || 0) * .28);
+      breads[1].visible = breads[2].visible = cheese.visible = false;
+      cutHalves.forEach((half, i) => { half.visible = true; half.position.copy(dish).add(V((i ? 1 : -1) * .016, .0045, 0)); half.children[1].position.y = .0225 + thickness / 2; half.children[1].scale.y = thickness / .0055; half.children[2].position.y = .023 + thickness; });
     }
     cutMaterialLinks.forEach(([source, target]) => { target.color.copy(source.color); });
     left.group.visible = active && targets.left.active && targets.left.p.distanceTo(restTargets(options).left.p) > .009; right.group.visible = active && targets.right.active && targets.right.p.distanceTo(restTargets(options).right.p) > .009;
     left.place(targets.left.p, targets.left.q, targets.left.pose, targets.left.curl, options); right.place(targets.right.p, targets.right.q, targets.right.pose, targets.right.curl, options);
+    Object.assign(frameOwner, { index, breadIndex, id, p, f, orders: s.orders });
+    group.updateMatrixWorld(true);
+  }
+  function diagnostics() {
+    // Inventory snapshots are needed for an audit, not for every render frame.
+    // Keep their array/record allocation outside the animation hot path.
+    const { index, breadIndex, id, p, f, orders } = frameOwner;
     stateInfo.stock = { bread: breads.filter((b, i) => b.position.distanceTo(breadHomes[i]) < .01).length, butter: butter.filter((b, i) => b.visible && b.position.distanceTo(butterHomes[i]) < .01).length, egg: wholeEgg.visible && wholeEgg.position.distanceTo(anchors.egg) < .01 ? 1 : 0, basil: basil.filter((b, i) => b.position.distanceTo(basilHomes[i]) < .01).length };
     stateInfo.held = Object.entries(tools).filter(([, o]) => o.userData.owner === 'chef').map(([key]) => key);
     const item = (id, object, owner) => ({ id, uuid: object.uuid, owner, position: object.position.toArray(), visible: object.visible });
@@ -711,16 +810,13 @@ export function createChefKitchen() {
       ...Object.entries(tools).map(([key, object]) => item(key, object, object.userData.owner)),
       ...breads.map((object, i) => item('bread-' + i, object, object.position.distanceTo(breadHomes[i]) < .01 ? 'bread-basket' : i < breadIndex ? 'served-dish' : id === 'toast_down' || id === 'toast_plate' || id === 'flip_toast' ? 'chef' : f.toastLocation)),
       ...butter.map((object, i) => item('butter-' + i, object, object.position.distanceTo(butterHomes[i]) < .01 ? 'butter-dish' : id === 'butter_pan' && p < .58 ? 'chef' : i === 0 ? 'pan' : 'grill')),
-      ...plates.map((object, i) => item('plate-' + i, object, i < index ? 'customer' : i > index ? 'plate-stack' : f.plateLocation)),
+      ...plates.map((object, i) => item('plate-' + i, object, i < index ? orders[i].food?.plateLocation || (orders[i].deliveredAt != null ? 'table' : 'pass') : i > index ? 'plate-stack' : f.plateLocation)),
       item('egg-shell', wholeEgg, wholeEgg.position.distanceTo(anchors.egg) < .01 ? 'egg-bowl' : 'chef'),
       item('egg-contents', egg, stateInfo.eggOwner),
       item('cheese', cheese, cheese.position.distanceTo(anchors.cheese) < .01 ? 'cheese-dish' : 'sandwich'),
       item('tomato', tomato, tomato.position.distanceTo(anchors.tomato) < .01 ? 'tomato-bowl' : id === 'slice_tomato' && p < .30 ? 'chef' : 'board'),
       ...basil.map((object, i) => item('basil-' + i, object, object.position.distanceTo(basilHomes[i]) < .01 ? 'basil-plant' : f.basilLeaves > i ? 'plate' : 'chef')),
     ];
-    group.updateMatrixWorld(true);
-  }
-  function diagnostics() {
     let meshes = 0, triangles = 0, skinnedMeshes = 0; group.traverse(o => { if (o.isMesh) { meshes++; if (o.isSkinnedMesh) skinnedMeshes++; triangles += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
     return { meshes, triangles, skinnedMeshes, ...JSON.parse(JSON.stringify(stateInfo)), anchors: Object.fromEntries(Object.entries(anchors).map(([key, value]) => [key, value.toArray()])) };
   }

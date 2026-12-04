@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { activeServiceState } from './simulation.js';
 
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
@@ -41,14 +42,21 @@ const curve = points => {
 const arrivalRoutes=CAFE.tables.map((_,i)=>curve([queuePosition(i),V(-2.65,0,-1.62),V(-1.65,0,-1.31),new THREE.Vector3(...CAFE.order)]));
 const seatRoutes=CAFE.tables.map((t,i)=>{
   const side=innerSide(i),inner=t[0]+side*1.04,z=t[2]+CAFE.standingSeatOffset;
-  return curve([new THREE.Vector3(...CAFE.order),V(0,0,-1.85),V(0,0,t[2]-.30),V(inner,0,z),V(t[0],0,z)]);
+  // Guests and the waiter use separate sides of the central aisle. This is
+  // actual metre-space circulation, so concurrent orders never share a rail.
+  return curve([new THREE.Vector3(...CAFE.order),V(-.20,0,-1.90),V(-.20,0,t[2]-.30),V(inner,0,z),V(t[0],0,z)]);
 });
 const servicePoints=CAFE.tables.map((t,i)=>[
-  new THREE.Vector3(...CAFE.pickup),new THREE.Vector3(...CAFE.serverIdle),V(0,0,-1.90),
-  V(0,0,t[2]-.28),V(t[0]+innerSide(i)*.91,0,t[2]-.28),
+  new THREE.Vector3(...CAFE.pickup),new THREE.Vector3(...CAFE.serverIdle),V(.50,0,-2.10),
+  V(.50,0,t[2]-.28),V(t[0]+innerSide(i)*.91,0,t[2]-.28),
 ]);
 const serviceRoutes=servicePoints.map(curve);
-const returnRoutes=servicePoints.map(points=>curve(points.slice(1).reverse()));
+// Leave the table toward its front before rejoining the service side. Simply
+// reversing the delivery bend would meet the next guest at that same corner.
+const returnRoutes=CAFE.tables.map((t,i)=>curve([
+  servicePoints[i].at(-1),V(t[0]+innerSide(i)*.96,0,t[2]+.26),
+  V(.50,0,t[2]+1.05),V(.50,0,-2.10),new THREE.Vector3(...CAFE.serverIdle),
+]));
 
 export function routeMetrics() {
   return { arrival:arrivalRoutes.map(r=>r.getLength()), seating:seatRoutes.map(r=>r.getLength()),
@@ -116,7 +124,10 @@ export function sampleGuestPose(state,index) {
   return {position,yaw,sit,scoot,walk,distance,visible,seatAge,ordering,order};
 }
 
-export function sampleServerPose(state) {
+const serverState = state => state.serviceView?state:Array.isArray(state.services)?activeServiceState(state):state;
+
+export function sampleServerPose(rootState) {
+  const state=serverState(rootState)||{status:'ready'};
   const id=state.phase?.id,p=state.phase?.progress||0,index=clamp(state.index||0,0,2),valid=state.currentOrder?.outcome!=='expired';
   let position=new THREE.Vector3(...CAFE.serverIdle),yaw=0,walk=0,distance=0,lean=0,crouch=0;
   if(state.status!=='ready'&&valid) {
@@ -145,7 +156,7 @@ export function sampleServerPose(state) {
     }
   }
   const plate=position.clone().add(V(0,1.05,.39).applyAxisAngle(up,yaw));
-  return {position,yaw,plate,walk,distance,lean,crouch};
+  return {position,yaw,plate,walk,distance,lean,crouch,orderId:state.currentOrder?.id??null};
 }
 
 function material(color,roughness=.65,metalness=0) { return new THREE.MeshStandardMaterial({color,roughness,metalness}); }
@@ -408,12 +419,14 @@ export function createCafeWorld() {
       const palms=person.update({...pose,time,handTargets,drinking,lean});
       if(handTargets?.[0])cupContactError=Math.max(cupContactError,palms[0].distanceTo(handTargets[0]));
     });
-    const pose=sampleServerPose(state);lastServerPose=pose;
-    const id=state.phase?.id,p=state.phase?.progress||0;
-    const supporting=state.status!=='ready'&&state.currentOrder?.outcome!=='expired'&&
-      ((id==='server_pickup'&&p>=.52)||['server_walk','server_reroute'].includes(id)||(id==='customer_receive'&&p<.54));
-    let plate=options.platePosition?.clone();
-    if(!plate){plate=pose.plate.clone();if(id==='server_pickup')plate=new THREE.Vector3(...CAFE.pass).lerp(plate,smooth((p-.76)/.24));if(id==='customer_receive')plate.lerp(plateAtTable(state.index),smooth(p/.54));}
+    const service=serverState(state),pose=sampleServerPose(state);lastServerPose=pose;
+    const id=service?.phase?.id,p=service?.phase?.progress||0;
+    const supporting=Boolean(service&&service.status!=='ready'&&service.currentOrder?.outcome!=='expired'&&
+      (options.serverCarrying??((id==='server_pickup'&&p>=.52)||['server_walk','server_reroute'].includes(id)||(id==='customer_receive'&&p<.54))));
+    // The chef may already be working on a different plate. Support the
+    // outgoing service plate, never the current chef's preparation plate.
+    let plate=(options.servicePlatePosition??(!Array.isArray(state.services)?options.platePosition:null))?.clone();
+    if(!plate){plate=pose.plate.clone();if(id==='server_pickup')plate=new THREE.Vector3(...CAFE.pass).lerp(plate,smooth((p-.76)/.24));if(id==='customer_receive')plate.lerp(plateAtTable(service.index),smooth(p/.54));}
     const across=V(.105,0,0).applyAxisAngle(up,pose.yaw),targets=supporting?[-1,1].map(side=>plate.clone().addScaledVector(across,side).add(V(0,-.012,0))):null;
     const actual=server.update({...pose,time,handTargets:targets});
     contactError=targets?Math.max(...targets.map((target,i)=>target.distanceTo(actual[i]))):0;

@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createCafeWorld, CAFE } from './cafe-world.js';
 import { createChefKitchen } from './chef-kitchen.js';
 import { gameMenu, customerName } from './game-copy.js';
+import { activeServiceState, serviceStateForOrder } from './simulation.js';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -59,7 +60,6 @@ function createOrderDesk(world){
     if(phase==='accept_order'){const q=clamp((p-.14)/.72);ticket.position.copy(blend(customer,reading,q));ticket.position.y+=Math.sin(q*Math.PI)*.045;ticket.rotation.x=-.12*ease(q);held=p>.08;}
     if(phase==='clip_ticket'){ticket.position.copy(blend(reading,home,clamp(p/.64)));ticket.rotation.x=-.12*(1-ease(clamp(p/.64)));held=p<.85;}
     if(phase==='read_recipe'){const pick=ease(clamp(p/.2))*(1-ease(clamp((p-.76)/.24)));ticket.position.copy(blend(home,reading,pick));ticket.rotation.y=Math.PI*pick;ticket.rotation.x=-.12*pick;held=p>.025&&p<.98;}
-    if(phase==='cleanup')ticket.visible=p<.6;
     return{ticketPosition:ticket.position.clone(),ticketHeld:held};
   }
   return{group,ticket,update,home};
@@ -100,25 +100,31 @@ export function createKitchenStage({aspect=9/16}={}){
     else if(id==='toast_plate'){position.set(-.16,1.72,1.12);target.set(-.22,1.035,-.10);fov=73;}
     else if(id==='transfer_egg'){position.set(-.02,1.64,.98);target.copy(blend(V(-.29,1.045,-.12),V(.34,1.045,-.04),clamp((p-.23)/.6)));fov=68;}
     else if(['assemble_cheese','cut_cheese','slice_tomato','assemble_tomato','garnish','lift_plate'].includes(id)){position.set(.50,1.55,.68);target.set(.51,1.035,-.10);fov=58;}
-    else if(['serve_plate','server_pickup','server_reroute'].includes(id)){position.set(1.02,1.77,1.24);target.set(1.36,1.08,-.50);fov=66;}
-    else if(['server_walk','customer_receive','server_return'].includes(id)&&s.currentOrder.outcome==='success'){
-      position.set(.15,1.98,1.45);const pose=world.serverPose(s);target.copy(pose.position).add(V(0,1.03,0));if(id==='customer_receive')target.copy(world.plateAtTable(s.index)).add(V(0,.26,0));const distance=position.distanceTo(target);fov=clamp(THREE.MathUtils.radToDeg(2*Math.atan(1.72/distance)),27,65);
-    }else if(id==='cleanup'){position.set(-.13,1.78,1.45);target.set(-.18,1.06,-.35);fov=68;}
-    if(id==='closing'||s.status==='complete'){position.set(0,2.02,1.62);target.set(0,1.01,-3.3);fov=58;}
+    else if(['serve_plate','wait_for_pass'].includes(id)){position.set(1.02,1.77,1.24);target.set(1.36,1.08,-.50);fov=66;}
+    else if(['cleanup','waiting_service','server_pickup','server_reroute','server_walk','customer_receive','server_return'].includes(id)){position.set(-.13,1.78,1.45);target.set(-.18,1.06,-.35);fov=68;}
+    if(id==='closing'||s.status==='complete'){position.set(-.13,1.78,1.45);target.set(-.18,1.06,-.35);fov=68;}
     if(camera.aspect>1.25){fov=Math.max(35,fov-11);position.z+=.20;}else if(camera.aspect>.85){fov-=4;position.z+=.1;}
     return{position,target,fov};
   }
   function update(s,dt=1/60,{snap=false}={}){
-    const plate=computePlatePose(s,world),ticket=desk.update(s);
-    world.update(s,dt,{platePosition:plate.position,serverCarrying:plate.serverCarrying});
+    // Every dish keeps its original plate through the pass, the server's hands
+    // and the table, even after the chef has started a different order.
+    const platePoses=s.orders.map((order,index)=>{
+      const serviceView=serviceStateForOrder(s,index);
+      if(serviceView)return computePlatePose(serviceView,world);
+      if(index===s.index)return computePlatePose(s,world);
+      return{position:order.status==='delivered'?world.plateAtTable(index):vec(CAFE.plate),serverCarrying:false};
+    });
+    const plate=platePoses[s.index],service=activeServiceState(s),servicePlate=service?platePoses[service.index]:null,ticket=desk.update(s);
+    world.update(s,dt,{platePosition:plate.position,servicePlatePosition:servicePlate?.position,serverCarrying:servicePlate?.serverCarrying||false});
     const shot=framing(s),key=`${s.run}:${s.index}:${s.phase.id}`;
     if(key!==lastPhase){cameraOrigin=camera.position.clone();targetOrigin=cameraTarget.clone();fovOrigin=camera.fov;lastPhase=key;}
     if(lastRun!==s.run||snap||s.status==='ready'||!cameraOrigin){camera.position.copy(shot.position);cameraTarget.copy(shot.target);camera.fov=shot.fov;cameraOrigin=shot.position.clone();targetOrigin=shot.target.clone();fovOrigin=shot.fov;lastRun=s.run;}
     else if(s.status!=='paused'){const transition=ease(clamp(s.phase.elapsed/Math.min(1.45,s.phase.duration*.3)));camera.position.copy(cameraOrigin).lerp(shot.position,transition);cameraTarget.copy(targetOrigin).lerp(shot.target,transition);camera.fov=THREE.MathUtils.lerp(fovOrigin,shot.fov,transition);}
     camera.lookAt(cameraTarget);camera.updateProjectionMatrix();
-    kitchen.update(s,dt,{platePosition:plate.position,tablePositions:[0,1,2].map(i=>world.plateAtTable(i)),serverCarrying:plate.serverCarrying,cameraPosition:camera.position,cameraTarget,...ticket});
+    kitchen.update(s,dt,{platePosition:plate.position,platePoses,tablePositions:[0,1,2].map(i=>world.plateAtTable(i)),serverCarrying:plate.serverCarrying,cameraPosition:camera.position,cameraTarget,...ticket});
     scene.updateMatrixWorld(true);
-    return{platePosition:plate.position,cameraPosition:camera.position.clone(),cameraTarget:cameraTarget.clone(),serverCarrying:plate.serverCarrying};
+    return{platePosition:plate.position,platePoses,servicePlatePosition:servicePlate?.position||null,cameraPosition:camera.position.clone(),cameraTarget:cameraTarget.clone(),serverCarrying:servicePlate?.serverCarrying||false};
   }
   function resize(width,height){camera.aspect=width/height;camera.updateProjectionMatrix();}
   function diagnostics(){return{world:world.diagnostics(),kitchen:kitchen.diagnostics(),camera:camera.position.toArray(),target:cameraTarget.toArray()};}
@@ -134,9 +140,29 @@ export class KitchenScene{
     this.stage=createKitchenStage();this.scene=this.stage.scene;this.camera=this.stage.camera;
     const pmrem=new THREE.PMREMGenerator(this.renderer);this.environment=pmrem.fromScene(new RoomEnvironment(),.04);this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.25;pmrem.dispose();
   }
-  async load(){this.loaded=true;return this;}
-  resize(width,height,quality=this.quality){this.quality=quality;this.width=width;this.height=height;const scale=quality==='low'?.75:quality==='high'?1.25:1;this.renderer.setPixelRatio(1);this.renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);this.stage.resize(width,height);this.renderer.shadowMap.enabled=quality!=='low';const shadowSize=quality==='high'?2048:1024;this.stage.sun.shadow.mapSize.set(shadowSize,shadowSize);if(this.stage.sun.shadow.map){this.stage.sun.shadow.map.dispose();this.stage.sun.shadow.map=null;}this.stage.sun.shadow.needsUpdate=true;}
+  async load(state){
+    if(state)this.stage.update(state,0,{snap:true});
+    // Compile hidden ingredients and hand rigs too. Their first appearance in
+    // a recorded shift must not also be their first shader/buffer upload.
+    await this.renderer.compileAsync(this.scene,this.camera);
+    const visibility=[];let meshes=0;
+    this.scene.traverse(object=>{visibility.push([object,object.visible,object.frustumCulled]);object.visible=true;object.frustumCulled=false;if(object.isMesh)meshes++;});
+    try{this.renderer.render(this.scene,this.camera);}
+    finally{for(const[object,visible,frustumCulled]of visibility){object.visible=visible;object.frustumCulled=frustumCulled;}}
+    this.warmup={ready:true,meshes,programs:this.renderer.info.programs?.length||0};
+    this.loaded=true;return this;
+  }
+  resize(width,height,quality=this.quality){
+    const changed=this.width!==width||this.height!==height||this.quality!==quality;
+    this.quality=quality;this.width=width;this.height=height;
+    if(!changed)return;
+    const scale=quality==='low'?.75:quality==='high'?1.25:1;
+    this.renderer.setPixelRatio(1);this.renderer.setSize(Math.round(width*scale),Math.round(height*scale),false);this.stage.resize(width,height);
+    this.renderer.shadowMap.enabled=quality!=='low';const shadowSize=quality==='high'?2048:1024;
+    if(this.stage.sun.shadow.mapSize.x!==shadowSize){this.stage.sun.shadow.mapSize.set(shadowSize,shadowSize);if(this.stage.sun.shadow.map){this.stage.sun.shadow.map.dispose();this.stage.sun.shadow.map=null;}}
+    this.stage.sun.shadow.needsUpdate=true;
+  }
   render(state,dt=1/60){if(this.loaded){this.stage.update(state,dt);this.renderer.render(this.scene,this.camera);}return this.canvas;}
-  diagnostics(){return{loaded:this.loaded,width:this.width,height:this.height,drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,...this.stage.diagnostics()};}
-  dispose(){this.stage.kitchen.dispose?.();this.environment.dispose();this.renderer.dispose();}
+  diagnostics(){return{loaded:this.loaded,width:this.width,height:this.height,warmup:this.warmup||null,drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,...this.stage.diagnostics()};}
+  dispose(){this.stage.kitchen.dispose?.();this.stage.world.dispose?.();this.environment.dispose();this.renderer.dispose();}
 }

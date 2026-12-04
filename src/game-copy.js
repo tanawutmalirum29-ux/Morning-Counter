@@ -56,6 +56,8 @@ const phases = Object.freeze({
   garnish: 'Season and finish the plate',
   lift_plate: 'Lift the finished plate',
   serve_plate: 'Set the plate on the pass',
+  wait_for_pass: 'Keep the next plate ready',
+  waiting_service: 'Finishing service',
   server_pickup: 'The server collects the plate',
   server_reroute: 'Take the clear route',
   server_walk: 'Carry the plate to the guest',
@@ -77,12 +79,26 @@ export function gameStatus(state) {
   if (state.status === 'paused') return 'Taking a little break';
   if (state.status === 'complete') return state.reachedTarget ? 'Daily goal reached. Thank you!' : 'A fresh start tomorrow.';
   if (state.status === 'closing') return 'All orders settled. Closing the café.';
+  if (state.phase?.id === 'waiting_service') return phaseLabel('waiting_service');
   if (state.currentOrder?.outcome === 'expired') return 'Time is up. Clear the missed order.';
   return phaseLabel(state.phase?.id);
 }
 
+/** A separate, quiet service line never replaces the chef's active task. */
+export function gameServiceStatus(state) {
+  if (['ready', 'closing', 'complete'].includes(state.status)) return '';
+  const job = state.service || state.services?.find(service => service.status === 'queued');
+  if (!job) return '';
+  const table = String(state.orders[job.index].table).padStart(2, '0');
+  if (job.status === 'queued') return `Table ${table} is ready on the pass`;
+  if (job.phase.id === 'server_return') return `Table ${table} served`;
+  if (job.phase.id === 'server_pickup') return `Collecting the plate for table ${table}`;
+  return `Serving table ${table}`;
+}
+
 export function gameAriaLabel(state) {
-  return `Morning Counter. ${gameStatus(state)}. Score ${state.score} of ${state.maxScore || 300}. ${state.orders.filter(order => order.status === 'delivered').length} of ${state.orders.length} dishes served.`;
+  const service = gameServiceStatus(state), status = gameStatus(state);
+  return `Morning Counter. ${status}${/[.!?]$/.test(status) ? '' : '.'} ${service ? service + '. ' : ''}Score ${state.score} of ${state.maxScore || 300}. ${state.orders.filter(order => order.status === 'delivered').length} of ${state.orders.length} dishes served.`;
 }
 
 /** Notices rendered over a hosted game must follow the capture language too. */

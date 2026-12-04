@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createKitchenStage, computePlatePose } from '../src/scene.js';
+import { createKitchenStage, computePlatePose, KitchenScene } from '../src/scene.js';
 import { CAFE, plateAtTable, sampleServerPose } from '../src/cafe-world.js';
-import { MorningSimulation } from '../src/simulation.js';
+import { MorningSimulation, serviceStateForOrder } from '../src/simulation.js';
 
 function headlessCanvasEnvironment(t) {
   const previousDocument = globalThis.document, previousFetch = globalThis.fetch;
@@ -89,7 +89,7 @@ test('the same pantry objects, utensils and three plates survive a complete rend
   simulation = new MorningSimulation({ gripBlocked: true, pathBlocked: true }, event => {
     inspect();
     if (event.type === 'order_delivered') {
-      const index = simulation.state.index, plate = stage.kitchen.objects.plates[index];
+      const index = simulation.state.orders.findIndex(order=>order.id===event.orderId), plate = stage.kitchen.objects.plates[index];
       assert.equal(plate.uuid, identities.get(`plate-${index}`));
       assert.ok(plate.position.distanceTo(stage.world.plateAtTable(index)) < 1e-7, 'The original plate reaches its assigned table');
       deliveries.push(plate.uuid);
@@ -146,23 +146,76 @@ test('the camera holds ready and paused poses, and restart restores the empty st
   }
 });
 
-test('the same plate moves continuously across lift, handoff, delivery and return phase boundaries', () => {
+test('the chef camera is independent of a moving server during the next order', t => {
+  headlessCanvasEnvironment(t);
+  const stage=createKitchenStage(),simulation=new MorningSimulation();t.after(()=>dispose(stage));
+  simulation.launch();
+  for(let i=0;i<10000&&!(simulation.state.index===1&&simulation.state.phase.id==='accept_order'&&simulation.state.service?.phase.id==='server_walk');i++)simulation.update(.02);
+  assert.equal(simulation.state.index,1);assert.equal(simulation.state.service.phase.id,'server_walk');
+  const first=structuredClone(simulation.state),last=structuredClone(simulation.state);
+  first.service.phase.progress=.1;first.service.phase.elapsed=first.service.phase.duration*.1;
+  last.service.phase.progress=.9;last.service.phase.elapsed=last.service.phase.duration*.9;
+  const cameraAt=state=>{const pose=stage.update(state,0,{snap:true});return[...stage.camera.position.toArray(),...pose.cameraTarget.toArray(),stage.camera.fov];};
+  const firstCamera=cameraAt(first),firstServer=stage.world.serverPose(first).position;
+  const lastCamera=cameraAt(last),lastServer=stage.world.serverPose(last).position;
+  assert.ok(firstServer.distanceTo(lastServer)>.5,'The server actually walks across the café');
+  assert.deepEqual(firstCamera,lastCamera,'Changing only the server cannot pan, zoom or retarget the chef camera');
+  assert.ok(stage.desk.ticket.visible,'The next guest can hand over a real ticket during service');
+});
+
+test('startup warms hidden food and hand geometry then restores the untouched ready scene', async t => {
+  headlessCanvasEnvironment(t);
+  const stage=createKitchenStage(),simulation=new MorningSimulation();t.after(()=>dispose(stage));
+  stage.update(simulation.state,0,{snap:true});
+  const before=new Map();stage.scene.traverse(object=>before.set(object.uuid,[object.visible,object.frustumCulled]));
+  let compiled=false,warmed=0;
+  const fixture={stage,scene:stage.scene,camera:stage.camera,loaded:false,renderer:{
+    info:{programs:[{}]},
+    async compileAsync(scene,camera){assert.equal(scene,stage.scene);assert.equal(camera,stage.camera);compiled=true;},
+    render(scene){assert.ok(compiled);scene.traverse(object=>{assert.ok(object.visible);assert.equal(object.frustumCulled,false);if(object.isMesh)warmed++;});},
+  }};
+  await KitchenScene.prototype.load.call(fixture,simulation.state);
+  assert.ok(fixture.loaded&&fixture.warmup.ready&&warmed>100);
+  stage.scene.traverse(object=>assert.deepEqual([object.visible,object.frustumCulled],before.get(object.uuid),object.name));
+  assert.equal(stage.kitchen.objects.egg.visible,false);assert.equal(simulation.state.time,0);
+  fixture.renderer.render=()=>{throw new Error('GPU warmup interrupted');};
+  await assert.rejects(KitchenScene.prototype.load.call(fixture,simulation.state),/GPU warmup interrupted/);
+  stage.scene.traverse(object=>assert.deepEqual([object.visible,object.frustumCulled],before.get(object.uuid),object.name));
+});
+
+test('expired-order tickets clear at the cleanup contact while the guest still leaves the café', t => {
+  headlessCanvasEnvironment(t);
+  const stage=createKitchenStage(),simulation=new MorningSimulation({deadlineScale:.001});t.after(()=>dispose(stage));
+  simulation.launch();
+  for(let i=0;i<5000&&!(simulation.state.phase.id==='cleanup'&&simulation.state.phase.elapsed>=2.21);i++)simulation.update(.01);
+  assert.equal(simulation.state.phase.id,'cleanup');assert.ok(simulation.state.phase.progress<.6);
+  stage.update(simulation.state,0,{snap:true});
+  assert.equal(simulation.state.ticket.visible,false);assert.equal(stage.desk.ticket.visible,false,'A cleared physical ticket must not return during the long guest departure hold');
+});
+
+test('each original plate moves continuously across independent chef and service phase boundaries', () => {
   const simulation = new MorningSimulation({ gripBlocked: true, pathBlocked: true });
   const world = { serverPose: sampleServerPose, plateAtTable }, epsilon = 1e-6, transitions = new Set();
+  const poses=()=>simulation.state.orders.map((order,index)=>{
+    const view=serviceStateForOrder(simulation.state,index)||(index===simulation.state.index?simulation.state:null);
+    return view?{index,phase:view.phase.id,position:computePlatePose(view,world).position}:null;
+  });
   simulation.launch();
-  for (let guard = 0; guard < 120 && simulation.state.status !== 'complete'; guard++) {
-    const remaining = simulation.state.phase.duration - simulation.state.phase.elapsed;
+  for (let guard = 0; guard < 250 && simulation.state.status !== 'complete'; guard++) {
+    const state=simulation.state,chefRemaining=['wait_for_pass','waiting_service'].includes(state.phase.id)?Infinity:state.phase.duration-state.phase.elapsed;
+    const remaining = Math.min(chefRemaining,state.service?state.service.phase.duration-state.service.phase.elapsed:Infinity);
     simulation.update(Math.max(epsilon, remaining - epsilon));
-    const previousIndex = simulation.state.index, previousPhase = simulation.state.phase.id;
-    const before = computePlatePose(simulation.state, world).position;
+    const before=poses();
     simulation.update(epsilon * 2);
-    if (simulation.state.index !== previousIndex) continue; // A new order owns a different plate.
-    const nextPhase = simulation.state.phase.id, after = computePlatePose(simulation.state, world).position;
-    transitions.add(`${previousPhase}/${nextPhase}`);
-    assert.ok(before.distanceTo(after) < .001, `${previousPhase} → ${nextPhase} moved the plate by ${before.distanceTo(after)} metres`);
+    const after=poses();
+    before.forEach((previous,index)=>{
+      const next=after[index];if(!previous||!next)return;
+      transitions.add(`${previous.phase}/${next.phase}`);
+      assert.ok(previous.position.distanceTo(next.position)<.001,`Plate ${index}: ${previous.phase} → ${next.phase} moved by ${previous.position.distanceTo(next.position)} metres`);
+    });
   }
   assert.equal(simulation.state.status, 'complete');
-  for (const pair of ['lift_plate/serve_plate', 'serve_plate/server_pickup', 'server_pickup/server_reroute', 'server_reroute/server_walk', 'server_walk/customer_receive', 'customer_receive/server_return']) {
+  for (const pair of ['lift_plate/serve_plate', 'server_pickup/server_reroute', 'server_reroute/server_walk', 'server_walk/customer_receive', 'customer_receive/server_return']) {
     assert.ok(transitions.has(pair), `Missing live boundary ${pair}`);
   }
 });

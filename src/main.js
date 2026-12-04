@@ -163,7 +163,8 @@ function syncRecordingUI(){
   lockCreator();
 }
 function updateUI(force=false){
-  const s=simulation.state;if(!force&&s.phase.id===lastUIPhase&&Math.floor(s.time)===lastUITime)return;lastUIPhase=s.phase.id;lastUITime=Math.floor(s.time);
+  const s=simulation.state,phaseKey=`${s.status}:${s.index}:${s.phase.id}:${s.service?.index}:${s.service?.phase.id}:${s.orders.filter(o=>o.status==='delivered').length}`;
+  if(!force&&phaseKey===lastUIPhase&&Math.floor(s.time)===lastUITime)return;lastUIPhase=phaseKey;lastUITime=Math.floor(s.time);
   const running=['running','closing'].includes(s.status),complete=s.status==='complete';const label=!ready?'กำลังเตรียมร้าน':running?'พักสักครู่':s.status==='paused'?'กลับมาทำต่อ':complete?'เริ่มเช้าใหม่':'เริ่มกะเช้า';
   for(const id of ['play-button','mobile-play']){$(id).innerHTML=`${svg(running?'pause':'play')}<span>${label}</span>`;$(id).disabled=!ready||preparing||(complete&&recorder?.busy);}
   $('score').textContent=String(s.score);$('goal-fill').style.width=`${Math.min(100,s.score/300*100)}%`;
@@ -315,8 +316,9 @@ async function init(){
     audio=createAudioEngine({livePlayer:$('live-audio'),onStatus:audioStatus});audio.setVolume(settings.volume/100);
     try{scene=new KitchenScene({quality:settings.quality,onContextLost:()=>{pause();notify('ระบบภาพพักการทำงาน กรุณาโหลดหน้าใหม่เพื่อกลับเข้าร้าน');}});}
     catch(error){renderFallback=true;scene=new CanvasKitchenScene({quality:settings.quality});console.warn('WebGL unavailable; using the Canvas scene.',error.message);}
-    await Promise.all([scene.load(),document.fonts.ready]);
-    scene.resize(canvas.width,canvas.height,settings.quality);ready=true;
+    scene.resize(canvas.width,canvas.height,settings.quality);
+    await Promise.all([scene.load(simulation.state),document.fonts.ready]);
+    ready=true;
     recorder=createRecorder({canvas,audio,onState:()=>{syncRecordingUI();updateUI(true);},onComplete:result=>{
       capturedOutput=result;const link=$('download-recording');link.href=result.url;link.download=result.filename;
       link.textContent=`ดาวน์โหลดคลิป · ${(result.bytes/1048576).toFixed(1)} MB`;link.classList.remove('hidden');

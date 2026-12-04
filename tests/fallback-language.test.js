@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { CAFE } from '../src/cafe-world.js';
 import { CanvasKitchenScene } from '../src/fallback-scene.js';
-import { MorningSimulation } from '../src/simulation.js';
+import { MorningSimulation,activeServiceState,serviceStateForOrder } from '../src/simulation.js';
 
 function captureScene(layout = {}) {
   const calls = { text: [], toast: [], egg: [], hand: [], plate: [], steam: [], stock: [], bottle: [], utensil: [], lines: [] };
@@ -50,12 +50,13 @@ test('fallback starts with empty cookware, without finished food, chef hands or 
 });
 
 test('fallback copy and physical contacts follow the same completed shift', () => {
-  const renderer = captureScene(), seen = new Set(), cutHeights = [], returnLabels = [];
+  const renderer = captureScene(), seen = new Set(), cutHeights = [], returned = new Set();
   let simulation;
   simulation = new MorningSimulation({ gripBlocked: true, pathBlocked: true }, event => {
-    if (!['phase_changed', 'tomato_cut', 'garnish_contact'].includes(event.type)) return;
+    if (!['phase_changed', 'service_phase_changed', 'tomato_cut', 'garnish_contact'].includes(event.type)) return;
     const state = simulation.state, calls = renderer.render(state);
-    seen.add(`${state.index}/${state.phase.id}`);
+    const eventOrder=state.orders.find(order=>order.id===event.orderId),view=event.lane==='service'?serviceStateForOrder(state,eventOrder.index):state;
+    seen.add(`${event.lane||'chef'}/${view.index}/${view.phase.id}`);
     assert.equal(calls.text.some(value => /[\u0e00-\u0e7f]/.test(value)), false, event.phase);
     if (event.type === 'tomato_cut') {
       assert.equal(calls.hand.length, 1, 'The knife is held at each real cut contact');
@@ -65,10 +66,12 @@ test('fallback copy and physical contacts follow the same completed shift', () =
       const after = structuredClone(state); after.phase.progress = .95;
       assert.equal(renderer.render(after).hand.length, 0, 'Seasoning hand withdraws after the final contact');
     }
-    if (event.phase === 'server_return') {
-      returnLabels.push(...calls.text);
+    if (event.type==='service_phase_changed'&&event.phase === 'server_return') {
+      returned.add(event.orderId);
       assert.equal(calls.plate.length, state.index + 1, 'Delivered plates remain only at their tables');
-      assert.ok(calls.plate.every(([, , radius]) => radius < 40));
+      const outgoing=renderer.scene.lastFrame.plates.find(plate=>plate.id===eventOrder.plateId);
+      assert.equal(outgoing.owner,'customer');
+      assert.ok(outgoing.radius<40,'The outgoing plate is on its distant table while the chef uses a new plate.');
     }
   });
   simulation.launch(); simulation.update(999);
@@ -77,7 +80,7 @@ test('fallback copy and physical contacts follow the same completed shift', () =
   assert.ok(seen.size > 65);
   assert.equal(cutHeights.length, 6);
   assert.ok(cutHeights.every(y => Math.abs(y - cutHeights[0]) < .001), 'All six cuts meet the same board surface');
-  assert.equal(returnLabels.filter(value => value === 'Return to the counter').length, 3);
+  assert.equal(returned.size,3,'All three background returns render without replacing the chef task.');
 });
 
 const v2Layout = JSON.parse(fs.readFileSync(new URL('../public/assets/fallback-layout.json', import.meta.url), 'utf8'));
@@ -129,7 +132,7 @@ test('v2 delivery preserves all three plate identities, follows specific tables 
   const renderer = captureScene(v2Layout), deliveredBread = [], plateTables = new Set();
   let sim;
   sim = new MorningSimulation({}, event => {
-    if (!['phase_changed', 'order_accepted', 'order_delivered'].includes(event.type)) return;
+    if (!['phase_changed', 'service_phase_changed', 'order_accepted', 'order_delivered'].includes(event.type)) return;
     renderer.render(sim.state); const frame = renderer.scene.lastFrame;
     assert.equal(frame.plates.length, 3, 'One preparation/delivered plate per order including remaining stack');
     assert.equal(new Set(frame.plates.map(plate => plate.id)).size, 3, 'No copied plate during service or return');
@@ -145,6 +148,74 @@ test('v2 delivery preserves all three plate identities, follows specific tables 
   assert.deepEqual(sim.state.diagnostics.callbackErrors, []);
   assert.deepEqual(deliveredBread, [3, 1, 0]);
   assert.deepEqual([...plateTables].sort(), [1, 2, 3]);
+});
+
+test('fallback keeps the outgoing dish and next preparation plate independent, with a chef-focused camera',()=>{
+  const sim=new MorningSimulation();sim.launch();let guard=0;
+  while(!(sim.state.index===1&&activeServiceState(sim.state)?.phase.id==='server_walk')&&guard++<10000)sim.update(.02);
+  assert.ok(guard<10000);
+  const renderer=captureScene(v2Layout);renderer.render(sim.state);
+  const frame=renderer.scene.lastFrame,outgoing=frame.plates.find(plate=>plate.id===sim.state.orders[0].plateId),next=frame.plates.find(plate=>plate.id===sim.state.orders[1].plateId);
+  assert.equal(frame.plates.length,3);assert.equal(new Set(frame.plates.map(plate=>plate.id)).size,3);
+  assert.equal(outgoing.owner,'server');assert.equal(next.owner,'board');
+  assert.ok(Math.hypot(outgoing.position[0]-next.position[0],outgoing.position[1]-next.position[1])>15);
+  assert.equal(frame.service.orderId,sim.state.orders[0].id);assert.equal(frame.service.carrying,true);
+  const a=structuredClone(sim.state),b=structuredClone(sim.state);
+  for(const state of [a,b])state.phase={...state.phase,id:'oil_pan',progress:.56};
+  a.service.phase.progress=.05;b.service.phase.progress=.95;
+  const first=captureScene(v2Layout),last=captureScene(v2Layout);first.render(a);last.render(b);
+  assert.equal(first.scene.lastFrame.zoom,last.scene.lastFrame.zoom);
+  assert.deepEqual(first.scene.lastFrame.camera,last.scene.lastFrame.camera,'Only the chef task controls framing.');
+  const firstPlate=first.scene.lastFrame.plates.find(plate=>plate.id===a.orders[0].plateId),lastPlate=last.scene.lastFrame.plates.find(plate=>plate.id===b.orders[0].plateId);
+  assert.ok(Math.hypot(firstPlate.position[0]-lastPlate.position[0],firstPlate.position[1]-lastPlate.position[1])>20,'The waiter still actually moves while the camera stays with the chef.');
+});
+
+test('fallback egg fall meets the new contact time continuously and never duplicates the egg',()=>{
+  const renderer=captureScene(v2Layout),state=stateAt('crack_egg');
+  state.ticket.visible=false; // Exclude the illustrated recipe thumbnail.
+  state.phase.progress=.6199;state.food.eggLocation='none';
+  const before=renderer.render(state).egg.map(values=>[...values]);
+  state.phase.progress=.62;state.food.eggLocation='pan';
+  const after=renderer.render(state).egg;
+  assert.equal(before.length,1);assert.equal(after.length,1);
+  assert.ok(Math.hypot(before[0][0]-after[0][0],before[0][1]-after[0][1])<.1,'The falling egg reaches the exact pan position.');
+  assert.ok(Math.abs(before[0][2]-after[0][2])<.1,'The falling egg does not jump in scale at contact.');
+});
+
+test('an expired final dish is discarded once while earlier service continues through closing',()=>{
+  const sim=new MorningSimulation({serviceDurationScale:12});sim.launch();let guard=0;
+  while(sim.state.orders[2].outcome!=='expired'&&guard++<10000)sim.update(.1);
+  assert.ok(guard<10000,'The last dish expires while waiting for the occupied pass.');
+  assert.equal(sim.state.index,2);assert.equal(sim.state.phase.id,'cleanup');
+  assert.ok(activeServiceState(sim.state),'An earlier successful delivery is still active.');
+  assert.equal(sim.state.food.plated,true);
+  const expiredId=sim.state.currentOrder.plateId,renderers=[captureScene(v2Layout),captureScene()];
+  const initial=renderers.map(renderer=>{
+    renderer.render(sim.state);
+    const plate=renderer.scene.lastFrame.plates.find(item=>item.id===expiredId);
+    assert.ok(plate,'The actual dish remains visible at the start of its discard.');
+    assert.equal(plate.owner,'discard');return [...plate.position];
+  });
+  sim.update(.8-sim.state.phase.elapsed);
+  renderers.forEach((renderer,i)=>{
+    renderer.render(sim.state);const plate=renderer.scene.lastFrame.plates.find(item=>item.id===expiredId);
+    assert.ok(plate);assert.ok(Math.hypot(plate.position[0]-initial[i][0],plate.position[1]-initial[i][1])>20,'The dish moves during the short cleanup, not the longer guest departure hold.');
+  });
+  sim.update(.9);
+  assert.equal(sim.state.phase.id,'cleanup');assert.ok(sim.state.phase.progress<.2);
+  const seen=new Set();
+  while(sim.state.status!=='complete'&&guard++<20000){
+    seen.add(sim.state.phase.id);
+    for(const renderer of renderers){
+      const calls=renderer.render(sim.state),plates=renderer.scene.lastFrame.plates;
+      assert.equal(plates.some(item=>item.id===expiredId),false,`Discarded dish must remain absent during ${sim.state.phase.id}.`);
+      assert.equal(calls.plate.length,2,'Both successful dishes remain; the discarded dish does not reappear.');
+      assert.equal(new Set(plates.map(item=>item.id)).size,2);
+    }
+    sim.update(.25);
+  }
+  assert.equal(sim.state.status,'complete');assert.ok(seen.has('waiting_service'));assert.ok(seen.has('closing'));
+  for(const renderer of renderers){renderer.render(sim.state);assert.equal(renderer.scene.lastFrame.plates.some(item=>item.id===expiredId),false);}
 });
 
 test('source image is fitted without stretching at nonstandard portrait aspect ratios', () => {
