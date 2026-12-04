@@ -9,8 +9,11 @@ const problems = [], notices = [];
 const requireThat = (condition, message) => { if (!condition) problems.push(message); };
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const manifest = JSON.parse(await fs.readFile(path.join(repository, 'simverse.game.json'), 'utf8'));
+const packageMetadata = JSON.parse(await fs.readFile(path.join(repository, 'package.json'), 'utf8'));
+const lockMetadata = JSON.parse(await fs.readFile(path.join(repository, 'package-lock.json'), 'utf8'));
 requireThat(manifest.schemaVersion === 1 && manifest.enabled === true, 'The root SimVerse manifest must use enabled schemaVersion 1');
 requireThat(manifest.source?.type === 'directory' && manifest.source.root === 'dist' && manifest.source.entry === 'index.html', 'SimVerse must import the ready-built dist/index.html directory');
+requireThat(manifest.version === packageMetadata.version && packageMetadata.version === lockMetadata.version && lockMetadata.packages?.['']?.version === packageMetadata.version, 'Game, package and lockfile release versions must agree');
 const output = path.join(repository, 'dist');
 
 async function walk(directory) {
@@ -84,20 +87,36 @@ for (const file of files) {
 requireThat(totalBytes <= 64 * 1024 * 1024, 'Package exceeds 64 MiB; review Studio import limits before delivery');
 requireThat(files.some(file => file.endsWith('.woff2')), 'No bundled fonts found');
 
-const propsPath = path.join(output, 'assets/breakfast-props.glb');
+// V2 constructs the live Three.js graph locally. It does not load either of
+// the v1 GLBs; model identity/contact invariants live in the procedural tests.
+for (const legacy of ['assets/breakfast-props.glb', 'assets/morning-counter-scene.glb']) {
+  requireThat(!paths.has(legacy), `Remove unused v1 model from the v2 package: ${legacy}`);
+}
 try {
-  const bytes = await fs.readFile(propsPath);
-  requireThat(bytes.readUInt32LE(0) === 0x46546c67 && bytes.readUInt32LE(4) === 2, 'Breakfast props are not a valid glTF 2 GLB');
-  requireThat(bytes.readUInt32LE(8) === bytes.length, 'Breakfast GLB size header is invalid');
-  const jsonSize = bytes.readUInt32LE(12), gltf = JSON.parse(bytes.subarray(20, 20 + jsonSize).toString('utf8').trim());
-  const names = new Set((gltf.nodes || []).map(node => node.name));
-  const anchors = ['Egg.Support', 'Grip.Pan.L', 'Pan.FoodSurface', 'Grip.Plate.Underside.R', 'Plate.Center', 'Ticket.Pinch', 'Grip.Turner.R', 'Turner.LeadingEdge', 'Turner.Support'];
-  for (const anchor of anchors) requireThat(names.has(anchor), `Missing production contact anchor: ${anchor}`);
-  for (const image of gltf.images || []) requireThat(image.bufferView !== undefined || image.uri?.startsWith('data:'), 'Breakfast GLB must contain its own ticket textures');
-  requireThat((gltf.images || []).length >= 2, 'Both illustrated order-ticket faces must be embedded');
-  notices.push(`Breakfast GLB: ${anchors.length} production contact anchors, ${(gltf.images || []).length} embedded images`);
-} catch (error) { problems.push(`Breakfast GLB check failed: ${error.message}`); }
-requireThat(paths.has('assets/morning-counter-scene.glb'), 'Missing exported café scene');
+  const layout = JSON.parse(await fs.readFile(path.join(output, 'assets/fallback-layout.json'), 'utf8'));
+  const vector2 = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+  for (const name of ['portrait', 'landscape', 'square']) {
+    const view = layout[name];
+    requireThat(!!view, `Missing ${name} fallback layout`);
+    if (!view) continue;
+    const image = `assets/kitchen-${name}.webp`;
+    requireThat(view.image === image && paths.has(image), `Missing or mismatched ${name} fallback image`);
+    requireThat(Number.isInteger(view.width) && view.width > 0 && Number.isInteger(view.height) && view.height > 0, `Invalid ${name} fallback dimensions`);
+    requireThat(name === 'square' ? view.width === view.height : name === 'portrait' ? view.height > view.width : view.width > view.height, `Incorrect ${name} fallback orientation`);
+    for (const anchor of ['pan', 'plate', 'grill', 'ticket', 'pass', 'table1', 'table2', 'table3']) {
+      requireThat(vector2(view.points?.[anchor]), `Missing finite ${name} projection: ${anchor}`);
+    }
+    for (const radius of ['panRadius', 'plateRadius']) {
+      requireThat(vector2(view[radius]) && view[radius].every(value => value > 0), `Invalid ${name} ${radius}`);
+    }
+    // Verify a complete RIFF/WebP envelope without adding an image decoder to
+    // the browser package. Image composition is reviewed separately.
+    const bytes = await fs.readFile(path.join(output, image));
+    requireThat(bytes.length >= 20 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP', `Invalid ${name} WebP image`);
+    requireThat(bytes.length >= 8 && bytes.readUInt32LE(4) + 8 === bytes.length, `Truncated ${name} fallback WebP`);
+  }
+  notices.push('Fallback package: portrait, landscape and square WebP backgrounds with projected interaction anchors');
+} catch (error) { problems.push(`Fallback package check failed: ${error.message}`); }
 
 try {
   const offline = JSON.parse(await fs.readFile(path.join(output, 'offline-manifest.json'), 'utf8'));
@@ -115,4 +134,4 @@ try {
 for (const notice of notices) console.log(notice);
 console.log(`Studio package: ${files.length} files, ${(totalBytes / 1024 / 1024).toFixed(2)} MiB`);
 if (problems.length) { for (const problem of problems) console.error(`FAIL: ${problem}`); process.exitCode = 1; }
-else console.log('Package validation passed: local assets, models, fonts, manifest, and offline snapshot');
+else console.log('Package validation passed: local modules, fallback images, fonts, release metadata, and offline snapshot');

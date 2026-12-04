@@ -1,4 +1,12 @@
-# Simulation verification
+# Verification records
+
+## Current v2 verification
+
+The current architecture, release gates and evidence limits are documented in [Release v2](../RELEASE-V2.md). Run the full test/build suite against the final integrated source. The new procedural scene and café tests validate the live model graph and contacts; the English/fallback/viewport tests cover the capture presentation. Their results must be reported separately from GPU rendering and real-device performance.
+
+The records below describe **v1**. Their 42-test count, 292/300 takes, audio measurements, earlier GLB checks and old fallback backgrounds are historical observations, not v2 acceptance results. Existing seed CSV/JSON snapshots also need regeneration before being cited as current v2 timings.
+
+## Historical v1 simulation verification
 
 Run `node --test tests/simulation.test.js` for the gameplay contract tests, and
 `node scripts/run-seed-audit.mjs` to regenerate the adjacent CSV and JSON.

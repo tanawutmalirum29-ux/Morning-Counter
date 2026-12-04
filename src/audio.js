@@ -15,10 +15,10 @@ function randomSource(seed) {
 
 const contactSounds = Object.freeze({
   order_accepted: 'paper', ticket_clipped: 'clip', recipe_opened: 'paper', recipe_closed: 'paper',
-  butter_contact: 'butter', egg_cracked: 'crack', egg_contact: 'wet',
+  oil_contact: 'pour', oil_returned: 'ceramic', butter_contact: 'butter', egg_cracked: 'crack', egg_contact: 'wet',
   toast_contact: 'toast', toast_flipped: 'toast', toast_plated: 'toast',
   turner_contact: 'scrape', egg_plated: 'soft', cheese_assembled: 'soft',
-  cheese_cut: 'chop', tomato_cut: 'chop', tomato_plated: 'wet', garnish_contact: 'soft',
+  cheese_cut: 'chop', tomato_taken: 'soft', tomato_cut: 'chop', tomato_plated: 'wet', salt_contact: 'season', pepper_contact: 'grind', basil_placed: 'soft', garnish_contact: 'soft',
   plate_lifted: 'ceramic', plate_table_contact: 'plate', server_plate_contact: 'ceramic',
   footstep: 'step', customer_plate_contact: 'plate', shift_closing: 'complete',
 });
@@ -27,6 +27,9 @@ const foleySpecs = {
   paper: { duration: .28, noise: .45, low: 1800, high: 4200, tail: 5, gain: .12 },
   clip: { duration: .085, noise: .42, low: 1700, high: 4800, tone: 1900, tail: 44, gain: .13 },
   butter: { duration: .24, noise: .6, low: 280, high: 3600, tail: 8, gain: .09 },
+  pour: { duration: .64, noise: .72, low: 260, high: 2600, tone: 160, tail: 3.5, gain: .07 },
+  season: { duration: .3, noise: .9, low: 1300, high: 6000, tail: 10, gain: .045 },
+  grind: { duration: .45, noise: .85, low: 480, high: 3400, tone: 250, tail: 6, gain: .055 },
   crack: { duration: .18, noise: .9, low: 550, high: 6100, tail: 23, gain: .15 },
   wet: { duration: .23, noise: .35, low: 220, high: 2200, tone: 190, tail: 13, gain: .08 },
   toast: { duration: .21, noise: .7, low: 900, high: 4400, tail: 20, gain: .1 },

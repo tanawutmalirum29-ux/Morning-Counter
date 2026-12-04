@@ -1,64 +1,46 @@
 # Asset provenance and reproducible preparation
 
-## Project assets
+## Current v2 runtime
 
-The project owner supplied `Morning-Counter-Design-Kit.zip` for this repository's implementation. The runtime café, cookware, toast, egg, ticket, customer figures, server, original hand poses, and transfer animation derive from the actual Blender/GLB assets in that kit.
+Morning Counter 2 constructs its actual 3D scene from project source: `src/cafe-world.js`, `src/chef-kitchen.js` and `src/scene.js`. The café architecture, tables, chairs, characters, skinned chef hands, pantry, utensils and food are procedural Three.js geometry. Labels, order-ticket faces and wood detail use local Canvas textures. No external model service or runtime GLB download is required.
 
-| Input | SHA-256 | Use |
+The same item objects are reused through preparation and service. The shared metric anchors in the café and kitchen modules, object identities, skin weights, route clearance and plate support are covered by the procedural scene and café tests. Model counts are derived from the current graph through `diagnostics()`; v1 GLB counts are not specifications for the new scene.
+
+- `public/assets/kitchen-portrait.webp`, `kitchen-landscape.webp` and `kitchen-square.webp` provide the packaged Canvas2D fallback backgrounds. They are offline renders of the v2 live graph, not design-reference photographs or prerecorded gameplay.
+- `public/assets/fallback-layout.json` records each camera's normalized projections of cookware, the preparation plate, ticket, pass and customer tables. Image origin is top-left; radius X is relative to image width and radius Y to image height. Some projected points may lie outside the image when a camera crops a location.
+- The fallback adds live food, utensils, actors and HUD from the current simulation. It shares timers, scoring, audio and recording with WebGL, but is explicitly a 2D backup renderer.
+- Audio is generated locally by the project's Web Audio Foley code. No physical Foley recordings or sampled commercial audio are included.
+
+The two unused v1 files, `public/assets/morning-counter-scene.glb` and `public/assets/breakfast-props.glb`, are removed from the v2 source assets and must not be copied into `dist/`. Review exports may use GLB as an intermediate format; those files are not game dependencies.
+
+## Reproduce an offline v2 3D inspection
+
+The review exporter advances the real simulation and serializes the same posed Three.js graph, camera, materials and skeleton used by the game. Blender imports that graph for CPU rendering. This requires Blender and `@napi-rs/canvas` in the review environment; they are not browser/runtime dependencies.
+
+```sh
+node scripts/export-review.mjs --output /absolute/path/review --ratio portrait
+blender --background --python scripts/render-review.py -- \
+  --input /absolute/path/review/shots.json --samples 24 --threads 8
+```
+
+`--ratio landscape` and `--ratio square` select the other compositions. The exporter accepts `--shots` for menu/phase/progress selections, `--view room` for a room inspection camera, and `--background` for the static background pass. Review outputs must be kept outside `public/`. Update all three fallback images and their projected anchors together when changing a fallback camera.
+
+Cloud-browser WebGL was unavailable during this work. Offline renders therefore provide evidence about the actual 3D model and poses, while browser checks in that environment exercise the fallback. Blender lighting and color management are different from the WebGL renderer; these images are not browser screenshots or performance measurements.
+
+After changing packaged assets, run `npm run build` so `dist/` and the offline manifest are generated from the same source. Never edit a hashed manifest to mix resources from different builds.
+
+## Historical v1 design-kit sources
+
+The project owner supplied `Morning-Counter-Design-Kit.zip` for the original implementation. It remains the project's art-direction and earlier contact-study reference. The following hashes describe those original inputs, not the new procedural runtime:
+
+| Input | SHA-256 | Historical use |
 | --- | --- | --- |
-| `03-counter-contact-study.blend` | `64ddfa6dd818ebc0ebd885e02d200638f8e4193d8615c123e857243b948fb944` | Furnished café, camera/layout references, procedural materials and authored 132-frame transfer study |
-| `04-breakfast-props.glb` | `3dd5f256bb7d845dce867de9861f16362c0bfb21875b08555f7b77c0dc863cb6` | Original six-prop pack, retained unchanged as `public/assets/breakfast-props.glb` |
+| `03-counter-contact-study.blend` | `64ddfa6dd818ebc0ebd885e02d200638f8e4193d8615c123e857243b948fb944` | V1 café, metric layout, materials and authored 132-frame transfer study |
+| `04-breakfast-props.glb` | `3dd5f256bb7d845dce867de9861f16362c0bfb21875b08555f7b77c0dc863cb6` | V1 six-prop pack; no longer shipped as a runtime asset in v2 |
 
-The supplied archive contains no separate asset-license declaration. This repository records their origin and use in the owner's project; it does not relicense the supplied art as CC0, MIT, or public domain. The design reference photographs and the full `.blend` source are not copied into the public web package. Keep the original kit to edit or rebuild the derived assets.
+The supplied archive contains no separate asset-license declaration. This repository records its origin and use in the owner's project; it does not relicense the supplied art as CC0, MIT or public domain. Design-reference photographs and the original `.blend` are not included in the web package. Keep the original kit to reproduce the historical assets.
 
-### Derived runtime assets
-
-- `public/assets/morning-counter-scene.glb`: source scene exported to glTF 2.0, retaining metric scale, interaction roots, named grip anchors, the three actor models, original hand groups, cameras and transfer animation. Static environment objects are merged by material. Repeated egg blisters, pepper pieces and toast crumbs are merged within their own food groups.
-- Original procedural oak, walnut, carbon-steel and stainless-steel materials are baked into compact color/normal textures and embedded in the runtime GLB. The ticket front/back images are also embedded. Other material colors and physical parameters retain the source's PBR direction.
-- The source study's hardcoded timer-digit geometry is replaced by named empty anchors. The game draws the current order's countdown dynamically.
-- `public/assets/kitchen-portrait.webp`, `kitchen-landscape.webp` and `kitchen-square.webp`: clean renders of the same original café geometry and materials, for the live Canvas2D fallback when a browser cannot create a WebGL context. Hands, food, the moving plate, ticket and actors are removed from the backgrounds so that the fallback can animate them from the current simulation state. This avoids leaving a second static plate behind when the chef lifts the live plate. These renders are not the photographic art-direction PNGs and are not prerecorded gameplay.
-- `public/assets/fallback-layout.json`: camera-specific, normalized projections of the real pan, plate, griddle, ticket, handoff, tables and actor locations. Coordinates use top-left image origin. Radius X is normalized by image width; radius Y is normalized by image height.
-- Additional geometry, articulated fallback hand poses, food-state effects, live canvas displays and event-driven procedural Foley are implemented in project source. The current audio is synthesized; no physical Foley recordings or sampled commercial audio are included.
-
-The baseline full-scene export used Blender 4.3.2. See `scene-layout.json` and `PRODUCTION-CHECKLIST.md` for geometry counts, scale, hierarchy, contact timing and the boundary between verified implementation and final production acceptance.
-
-## Rebuild the GLB
-
-Use Blender 4.3 or later with its glTF exporter and Cycles renderer. The script requires the owner's original ZIP, its unpacked directory, or the original `.blend` file. It performs no network downloads and never overwrites the source.
-
-From the repository root:
-
-```sh
-blender --background --python scripts/export-scene.py -- \
-  --design-kit /absolute/path/Morning-Counter-Design-Kit.zip
-```
-
-Default outputs are the two GLBs under `public/assets/` and `docs/scene-layout.json`. To inspect a disposable rebuild:
-
-```sh
-blender --background --python scripts/export-scene.py -- \
-  --design-kit /absolute/path/Morning-Counter-Design-Kit.zip \
-  --output-dir /absolute/path/asset-review \
-  --metadata /absolute/path/asset-review/scene-layout.json
-```
-
-The exporter reads only the two named assets from a ZIP into a temporary directory, bakes material swatches, reloads the original scene, embeds those textures, converts curves to meshes, removes obsolete digit geometry, batches static meshes and exports the complete sampled animation. Embedded Blender scripts are not executed. Temporary extracted files and texture swatches are discarded after a successful export.
-
-Exports may differ byte-for-byte between Blender versions or glTF-exporter revisions. Verify metric bounds, named nodes, image embeddings and contact-frame transforms after a tooling change. The shipped asset's intended geometric composition is 108 meshes / 151 nodes / 217,318 triangles; the exact count may change intentionally when authored geometry changes.
-
-## Rebuild the browser fallback renders
-
-```sh
-blender --background --python scripts/render-fallback.py -- \
-  --design-kit /absolute/path/Morning-Counter-Design-Kit.zip \
-  --samples 64 --threads 8
-```
-
-The script renders 720×1280 portrait, 1280×720 landscape and 900×900 square views with their own camera composition, and writes the projection metadata used to align live overlays. Use `--only portrait`, `--only landscape` or `--only square` for a targeted update. `--output-dir` selects a separate review directory; `--metadata-only` recalculates the projected anchors without rendering. `--keep-plate` is available for an art-only still and should not be used for the live moving-plate backgrounds. Rendering uses CPU Cycles and does not require WebGL or OpenImageDenoise support.
-
-The third table is a runtime addition at `[0, .747, -2.97]` in glTF coordinates. Its projected center and radius are included in the fallback metadata. The two source tables remain baked into the backgrounds; the runtime draws the additional table and all characters dynamically.
-
-After changing assets, run `npm run build` so the built package and its offline manifest include the new files. Do not manually edit a hashed offline manifest to point at mixed asset versions.
+`scripts/export-scene.py`, `scripts/render-fallback.py` and `docs/scene-layout.json` are retained as **v1 tooling and metadata**. They are not part of the v2 build. Their default output locations would recreate the retired files or overwrite the new fallback; use explicit output paths outside this repository's `public/` when investigating that history. The v1 mesh/anchor counts and original Blender material bakes in older verification notes apply only to that earlier pipeline.
 
 ## Third-party software and font notices
 
@@ -66,7 +48,7 @@ The versions below are verified from the installed packages matching the reposit
 
 | Package | Version | License | Preserved notice |
 | --- | --- | --- | --- |
-| Three.js, including GLTFLoader, RoomEnvironment and geometry helpers | 0.180.0 | MIT | [`public/licenses/three-MIT.txt`](../public/licenses/three-MIT.txt) |
+| Three.js, including RoomEnvironment, geometry helpers and the offline GLTFExporter | 0.180.0 | MIT | [`public/licenses/three-MIT.txt`](../public/licenses/three-MIT.txt) |
 | `@fontsource/noto-sans-thai` font files | 5.2.5 | SIL Open Font License 1.1 | [`public/licenses/noto-sans-thai-OFL.txt`](../public/licenses/noto-sans-thai-OFL.txt) |
 | `@fontsource/cormorant-garamond` font files | 5.2.8 | SIL Open Font License 1.1 | [`public/licenses/cormorant-garamond-OFL.txt`](../public/licenses/cormorant-garamond-OFL.txt) |
 | `@fix-webm-duration/fix` and `@fix-webm-duration/parser` | 1.0.1 | MIT | [`public/licenses/fix-webm-duration-MIT.txt`](../public/licenses/fix-webm-duration-MIT.txt) |

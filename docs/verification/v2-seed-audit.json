@@ -1,0 +1,2461 @@
+{
+  "game": "Morning Counter",
+  "auditVersion": 2,
+  "release": "2.0.0",
+  "scope": "Deterministic autonomous simulation only; does not certify browser, rendering, audio, capture, or physical-device performance.",
+  "command": "node scripts/run-seed-audit.mjs",
+  "frameSeconds": [
+    0.016,
+    0.033,
+    0.1,
+    0.05,
+    0.021,
+    0.25
+  ],
+  "results": [
+    {
+      "scenario": "standard-1",
+      "seed": 1,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 282,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 306.326181,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-efwnq4-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 12
+          },
+          "acceptedAt": 4.363822,
+          "handoffAt": 77.211802,
+          "deliveredAt": 91.010188,
+          "deadline": 199.363822,
+          "remaining": 122.15202,
+          "eggDoneness": 1.011066,
+          "toastSides": [
+            0.929771,
+            0.869137
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-efwnq4-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 12
+          },
+          "acceptedAt": 107.266874,
+          "handoffAt": 177.897842,
+          "deliveredAt": 192.021152,
+          "deadline": 287.266874,
+          "remaining": 109.369031,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.978492,
+            0.914782
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-efwnq4-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 13
+          },
+          "acceptedAt": 208.700922,
+          "handoffAt": 276.709675,
+          "deliveredAt": 292.543509,
+          "deadline": 373.700922,
+          "remaining": 96.991248,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.927127,
+            0.876473
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-2",
+      "seed": 2,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 285,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 306.487,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-f9vgt1-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 20,
+            "plating": 14
+          },
+          "acceptedAt": 4.315955,
+          "handoffAt": 76.425181,
+          "deliveredAt": 90.07221,
+          "deadline": 199.315955,
+          "remaining": 122.890774,
+          "eggDoneness": 1.051536,
+          "toastSides": [
+            0.966346,
+            0.903502
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-f9vgt1-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 95,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 14
+          },
+          "acceptedAt": 106.231202,
+          "handoffAt": 177.236903,
+          "deliveredAt": 191.435143,
+          "deadline": 286.231202,
+          "remaining": 108.994299,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.976139,
+            0.912498
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-f9vgt1-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 13
+          },
+          "acceptedAt": 208.211918,
+          "handoffAt": 276.68771,
+          "deliveredAt": 292.63028,
+          "deadline": 373.211918,
+          "remaining": 96.524209,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.934321,
+            0.882949
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-3",
+      "seed": 3,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 282,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 303.030175,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-ezvv42-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 13
+          },
+          "acceptedAt": 4.389678,
+          "handoffAt": 77.636695,
+          "deliveredAt": 91.516836,
+          "deadline": 199.389678,
+          "remaining": 121.752984,
+          "eggDoneness": 1.075719,
+          "toastSides": [
+            0.989573,
+            0.924947
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-ezvv42-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 12
+          },
+          "acceptedAt": 107.589171,
+          "handoffAt": 174.637223,
+          "deliveredAt": 188.044096,
+          "deadline": 287.589171,
+          "remaining": 112.951948,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.938065,
+            0.877886
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-ezvv42-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 14
+          },
+          "acceptedAt": 204.222245,
+          "handoffAt": 273.081003,
+          "deliveredAt": 289.112737,
+          "deadline": 369.222245,
+          "remaining": 96.141241,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.967798,
+            0.914315
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-4",
+      "seed": 4,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 285,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 298.295605,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dlxun7-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 12
+          },
+          "acceptedAt": 4.092336,
+          "handoffAt": 72.750395,
+          "deliveredAt": 85.690342,
+          "deadline": 199.092336,
+          "remaining": 126.341941,
+          "eggDoneness": 0.992926,
+          "toastSides": [
+            0.909437,
+            0.851204
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dlxun7-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 20,
+            "plating": 14
+          },
+          "acceptedAt": 101.073405,
+          "handoffAt": 169.274117,
+          "deliveredAt": 182.911475,
+          "deadline": 281.073405,
+          "remaining": 111.799288,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.986576,
+            0.922953
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dlxun7-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 13
+          },
+          "acceptedAt": 199.284602,
+          "handoffAt": 268.289312,
+          "deliveredAt": 284.355027,
+          "deadline": 364.284602,
+          "remaining": 95.99529,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.89266,
+            0.843236
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-5",
+      "seed": 5,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 282,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 301.037236,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dby8y8-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 13
+          },
+          "acceptedAt": 4.153104,
+          "handoffAt": 73.749006,
+          "deliveredAt": 86.881099,
+          "deadline": 199.153104,
+          "remaining": 125.404098,
+          "eggDoneness": 1.072974,
+          "toastSides": [
+            0.98369,
+            0.920408
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dby8y8-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 13
+          },
+          "acceptedAt": 102.489348,
+          "handoffAt": 171.656589,
+          "deliveredAt": 185.487213,
+          "deadline": 282.489348,
+          "remaining": 110.832759,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.981695,
+            0.918131
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dby8y8-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 12
+          },
+          "acceptedAt": 202.014693,
+          "handoffAt": 271.027697,
+          "deliveredAt": 287.095342,
+          "deadline": 367.014693,
+          "remaining": 95.986996,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.891706,
+            0.842329
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-6",
+      "seed": 6,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 290,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 299.724901,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-e5x215-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 14
+          },
+          "acceptedAt": 4.092353,
+          "handoffAt": 72.75067,
+          "deliveredAt": 85.690669,
+          "deadline": 199.092353,
+          "remaining": 126.341683,
+          "eggDoneness": 0.962458,
+          "toastSides": [
+            0.88153,
+            0.825084
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-e5x215-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 101.158313,
+          "handoffAt": 170.564232,
+          "deliveredAt": 184.442582,
+          "deadline": 281.158313,
+          "remaining": 110.594081,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.90097,
+            0.842577
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-e5x215-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 13
+          },
+          "acceptedAt": 200.991372,
+          "handoffAt": 269.796657,
+          "deliveredAt": 285.815941,
+          "deadline": 365.991372,
+          "remaining": 96.194715,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.892325,
+            0.843047
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-7",
+      "seed": 7,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 287,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 300.896902,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dvxgc6-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 13
+          },
+          "acceptedAt": 4.282982,
+          "handoffAt": 75.883335,
+          "deliveredAt": 89.426104,
+          "deadline": 199.282982,
+          "remaining": 123.399648,
+          "eggDoneness": 1.068925,
+          "toastSides": [
+            0.981867,
+            0.918143
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dvxgc6-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 105.356163,
+          "handoffAt": 174.315576,
+          "deliveredAt": 188.104643,
+          "deadline": 285.356163,
+          "remaining": 111.040588,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.896244,
+            0.838261
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dvxgc6-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 98,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 14
+          },
+          "acceptedAt": 204.450724,
+          "handoffAt": 271.612052,
+          "deliveredAt": 287.248589,
+          "deadline": 369.450724,
+          "remaining": 97.838672,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.891293,
+            0.843182
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-8",
+      "seed": 8,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 282,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 302.337063,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-gxt2yv-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 13
+          },
+          "acceptedAt": 4.276241,
+          "handoffAt": 75.772552,
+          "deliveredAt": 89.294005,
+          "deadline": 199.276241,
+          "remaining": 123.503689,
+          "eggDoneness": 1.072349,
+          "toastSides": [
+            0.984917,
+            0.921022
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gxt2yv-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 12
+          },
+          "acceptedAt": 105.312675,
+          "handoffAt": 175.784285,
+          "deliveredAt": 189.875729,
+          "deadline": 285.312675,
+          "remaining": 109.528391,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.967486,
+            0.904529
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gxt2yv-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 206.431156,
+          "handoffAt": 273.204182,
+          "deliveredAt": 288.750314,
+          "deadline": 371.431156,
+          "remaining": 98.226974,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.952238,
+            0.901134
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-9",
+      "seed": 9,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 287,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 301.965593,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-gnth9w-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 14
+          },
+          "acceptedAt": 4.117813,
+          "handoffAt": 73.169063,
+          "deliveredAt": 86.189567,
+          "deadline": 199.117813,
+          "remaining": 125.94875,
+          "eggDoneness": 0.987272,
+          "toastSides": [
+            0.904623,
+            0.846582
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gnth9w-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 13
+          },
+          "acceptedAt": 101.852849,
+          "handoffAt": 173.107784,
+          "deliveredAt": 187.355862,
+          "deadline": 281.852849,
+          "remaining": 108.745065,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.949684,
+            0.887715
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gnth9w-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 13
+          },
+          "acceptedAt": 204.146037,
+          "handoffAt": 272.294434,
+          "deliveredAt": 288.160781,
+          "deadline": 369.146037,
+          "remaining": 96.851603,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.898768,
+            0.84957
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-10",
+      "seed": 10,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 286,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 305.261931,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-7qvd50-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 20,
+            "plating": 13
+          },
+          "acceptedAt": 4.417302,
+          "handoffAt": 78.090643,
+          "deliveredAt": 92.05813,
+          "deadline": 199.417302,
+          "remaining": 121.326659,
+          "eggDoneness": 1.056792,
+          "toastSides": [
+            0.972522,
+            0.908915
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-7qvd50-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 12
+          },
+          "acceptedAt": 108.167015,
+          "handoffAt": 174.716121,
+          "deliveredAt": 188.023225,
+          "deadline": 288.167015,
+          "remaining": 113.450893,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.857042,
+            0.802192
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-7qvd50-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 204.249004,
+          "handoffAt": 274.69253,
+          "deliveredAt": 291.093231,
+          "deadline": 369.249004,
+          "remaining": 94.556474,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.936305,
+            0.88354
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-11",
+      "seed": 11,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 282,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 302.409962,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-80uytz-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 20,
+            "plating": 13
+          },
+          "acceptedAt": 4.18625,
+          "handoffAt": 74.293702,
+          "deliveredAt": 87.530604,
+          "deadline": 199.18625,
+          "remaining": 124.892547,
+          "eggDoneness": 1.055496,
+          "toastSides": [
+            0.968155,
+            0.905723
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-80uytz-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 95,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 14
+          },
+          "acceptedAt": 103.178406,
+          "handoffAt": 171.685644,
+          "deliveredAt": 185.384295,
+          "deadline": 283.178406,
+          "remaining": 111.492762,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.957648,
+            0.895809
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-80uytz-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 94,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 12
+          },
+          "acceptedAt": 201.892885,
+          "handoffAt": 271.980036,
+          "deliveredAt": 288.297764,
+          "deadline": 366.892885,
+          "remaining": 94.912849,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.996385,
+            0.94047
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "standard-29",
+      "seed": 29,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 286,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 297.404495,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-15bsqkk-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 12
+          },
+          "acceptedAt": 4.145755,
+          "handoffAt": 73.628243,
+          "deliveredAt": 86.7371,
+          "deadline": 199.145755,
+          "remaining": 125.517512,
+          "eggDoneness": 0.998106,
+          "toastSides": [
+            0.914947,
+            0.85612
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 13
+          },
+          "acceptedAt": 102.199084,
+          "handoffAt": 169.552452,
+          "deliveredAt": 183.020375,
+          "deadline": 282.199084,
+          "remaining": 112.646632,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.899098,
+            0.841335
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 199.211654,
+          "handoffAt": 267.628338,
+          "deliveredAt": 283.557147,
+          "deadline": 364.211654,
+          "remaining": 96.583317,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.949015,
+            0.896877
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-1",
+      "seed": 1,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 91,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 261.611128,
+      "orders": 3,
+      "delivered": 1,
+      "expired": 2,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-efwnq4-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 91,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 9
+          },
+          "acceptedAt": 4.517645,
+          "handoffAt": 79.739604,
+          "deliveredAt": 94.024375,
+          "deadline": 82.517645,
+          "remaining": 2.778041,
+          "eggDoneness": 0.970536,
+          "toastSides": [
+            0.894306,
+            0.835523
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-efwnq4-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 110.823747,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 182.823747,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.020894,
+            0.953968
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-efwnq4-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 190.411128,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 256.411128,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.926165,
+            0.876112
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-2",
+      "seed": 2,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 92,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 259.614621,
+      "orders": 3,
+      "delivered": 1,
+      "expired": 2,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-f9vgt1-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 13
+          },
+          "acceptedAt": 4.421909,
+          "handoffAt": 78.166362,
+          "deliveredAt": 92.148419,
+          "deadline": 82.421909,
+          "remaining": 4.255547,
+          "eggDoneness": 1.078669,
+          "toastSides": [
+            0.992715,
+            0.927772
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-f9vgt1-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 108.752404,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 180.752404,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.012264,
+            0.945757
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-f9vgt1-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 188.414621,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 254.414621,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.940912,
+            0.889386
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-3",
+      "seed": 3,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 179,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 277.23449,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-ezvv42-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 88,
+          "components": {
+            "completion": 60,
+            "cooking": 18,
+            "plating": 10
+          },
+          "acceptedAt": 4.569356,
+          "handoffAt": 80.589389,
+          "deliveredAt": 95.037671,
+          "deadline": 82.569356,
+          "remaining": 1.979967,
+          "eggDoneness": 1.130833,
+          "toastSides": [
+            1.042684,
+            0.973989
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-ezvv42-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 91,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 9
+          },
+          "acceptedAt": 111.468342,
+          "handoffAt": 176.990447,
+          "deliveredAt": 190.092192,
+          "deadline": 183.468342,
+          "remaining": 6.477895,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.94267,
+            0.882658
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-ezvv42-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 206.03449,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 272.03449,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.02051,
+            0.964052
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-4",
+      "seed": 4,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 183,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 267.359204,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dlxun7-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 9
+          },
+          "acceptedAt": 3.974672,
+          "handoffAt": 70.81679,
+          "deliveredAt": 83.384683,
+          "deadline": 81.974672,
+          "remaining": 11.157881,
+          "eggDoneness": 0.958815,
+          "toastSides": [
+            0.876489,
+            0.820931
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dlxun7-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 91,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 12
+          },
+          "acceptedAt": 98.43681,
+          "handoffAt": 166.264235,
+          "deliveredAt": 179.82695,
+          "deadline": 170.43681,
+          "remaining": 4.172576,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.054471,
+            0.986581
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dlxun7-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 196.159204,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 262.159204,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.835438,
+            0.789046
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-5",
+      "seed": 5,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 178,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 272.819386,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dby8y8-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 87,
+          "components": {
+            "completion": 60,
+            "cooking": 17,
+            "plating": 10
+          },
+          "acceptedAt": 4.096207,
+          "handoffAt": 72.814012,
+          "deliveredAt": 85.766199,
+          "deadline": 82.096207,
+          "remaining": 9.282195,
+          "eggDoneness": 1.145924,
+          "toastSides": [
+            1.049635,
+            0.982404
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dby8y8-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 91,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 12
+          },
+          "acceptedAt": 101.268696,
+          "handoffAt": 171.029178,
+          "deliveredAt": 184.978426,
+          "deadline": 173.268696,
+          "remaining": 2.239518,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.037919,
+            0.970557
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dby8y8-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 201.619386,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 267.619386,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.833031,
+            0.786762
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-6",
+      "seed": 6,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 192,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 270.772745,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-e5x215-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 12
+          },
+          "acceptedAt": 3.974705,
+          "handoffAt": 70.81734,
+          "deliveredAt": 83.385339,
+          "deadline": 81.974705,
+          "remaining": 11.157365,
+          "eggDoneness": 0.886388,
+          "toastSides": [
+            0.810282,
+            0.75892
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-e5x215-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 12
+          },
+          "acceptedAt": 98.606627,
+          "handoffAt": 168.844464,
+          "deliveredAt": 182.889164,
+          "deadline": 170.606627,
+          "remaining": 1.762163,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.836868,
+            0.782457
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-e5x215-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 199.572745,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 265.572745,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.836201,
+            0.790004
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-7",
+      "seed": 7,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 284,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 300.693805,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-dvxgc6-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 89,
+          "components": {
+            "completion": 60,
+            "cooking": 18,
+            "plating": 11
+          },
+          "acceptedAt": 4.355964,
+          "handoffAt": 77.082669,
+          "deliveredAt": 90.856208,
+          "deadline": 82.355964,
+          "remaining": 5.273295,
+          "eggDoneness": 1.125577,
+          "toastSides": [
+            1.034963,
+            0.9675
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dvxgc6-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 13
+          },
+          "acceptedAt": 107.002327,
+          "handoffAt": 176.347152,
+          "deliveredAt": 190.213285,
+          "deadline": 179.002327,
+          "remaining": 2.655175,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.82894,
+            0.775228
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-dvxgc6-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 98,
+          "components": {
+            "completion": 60,
+            "cooking": 25,
+            "plating": 13
+          },
+          "acceptedAt": 206.491448,
+          "handoffAt": 272.040104,
+          "deliveredAt": 287.301178,
+          "deadline": 272.491448,
+          "remaining": 0.451344,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.845161,
+            0.800673
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-8",
+      "seed": 8,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 183,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 279.426539,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-gxt2yv-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 88,
+          "components": {
+            "completion": 60,
+            "cooking": 17,
+            "plating": 11
+          },
+          "acceptedAt": 4.342482,
+          "handoffAt": 76.861105,
+          "deliveredAt": 90.592011,
+          "deadline": 82.342482,
+          "remaining": 5.481377,
+          "eggDoneness": 1.134731,
+          "toastSides": [
+            1.043186,
+            0.97524
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gxt2yv-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 106.91535,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 178.91535,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.994351,
+            0.92923
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gxt2yv-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 95,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 13
+          },
+          "acceptedAt": 186.304724,
+          "handoffAt": 251.076776,
+          "deliveredAt": 266.157041,
+          "deadline": 252.304724,
+          "remaining": 1.227948,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.991656,
+            0.940141
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-9",
+      "seed": 9,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 97,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 250.805455,
+      "orders": 3,
+      "delivered": 1,
+      "expired": 2,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-gnth9w-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 4.025625,
+          "handoffAt": 71.654126,
+          "deliveredAt": 84.383134,
+          "deadline": 82.025625,
+          "remaining": 10.3715,
+          "eggDoneness": 0.942901,
+          "toastSides": [
+            0.862681,
+            0.807747
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gnth9w-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 99.995698,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 171.995698,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.943246,
+            0.881185
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-gnth9w-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 179.605455,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 245.605455,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.856719,
+            0.810232
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-10",
+      "seed": 10,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 181,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 277.288008,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-7qvd50-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 89,
+          "components": {
+            "completion": 60,
+            "cooking": 19,
+            "plating": 10
+          },
+          "acceptedAt": 4.624604,
+          "handoffAt": 81.497286,
+          "deliveredAt": 96.120261,
+          "deadline": 82.624604,
+          "remaining": 1.127317,
+          "eggDoneness": 1.079022,
+          "toastSides": [
+            0.995579,
+            0.929834
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-7qvd50-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 9
+          },
+          "acceptedAt": 112.624029,
+          "handoffAt": 177.148243,
+          "deliveredAt": 190.050451,
+          "deadline": 184.624029,
+          "remaining": 7.475786,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.752978,
+            0.705308
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-7qvd50-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 206.088008,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 272.088008,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.932167,
+            0.878657
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-11",
+      "seed": 11,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 182,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 272.57577,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-80uytz-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 89,
+          "components": {
+            "completion": 60,
+            "cooking": 18,
+            "plating": 11
+          },
+          "acceptedAt": 4.162499,
+          "handoffAt": 73.903405,
+          "deliveredAt": 87.065207,
+          "deadline": 82.162499,
+          "remaining": 8.259094,
+          "eggDoneness": 1.101252,
+          "toastSides": [
+            1.00976,
+            0.944756
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-80uytz-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 93,
+          "components": {
+            "completion": 60,
+            "cooking": 21,
+            "plating": 12
+          },
+          "acceptedAt": 102.646813,
+          "handoffAt": 171.087289,
+          "deliveredAt": 184.772589,
+          "deadline": 174.646813,
+          "remaining": 3.559524,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.982507,
+            0.919081
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-80uytz-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 201.37577,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 267.37577,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            1.084686,
+            1.022894
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "rush-29",
+      "seed": 29,
+      "difficulty": "rush",
+      "status": "complete",
+      "score": 186,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 267.213309,
+      "orders": 3,
+      "delivered": 2,
+      "expired": 1,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-15bsqkk-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 91,
+          "components": {
+            "completion": 60,
+            "cooking": 22,
+            "plating": 9
+          },
+          "acceptedAt": 4.08151,
+          "handoffAt": 72.572485,
+          "deliveredAt": 85.478199,
+          "deadline": 82.08151,
+          "remaining": 9.509024,
+          "eggDoneness": 0.966073,
+          "toastSides": [
+            0.884688,
+            0.828088
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 95,
+          "components": {
+            "completion": 60,
+            "cooking": 24,
+            "plating": 11
+          },
+          "acceptedAt": 100.688168,
+          "handoffAt": 166.820904,
+          "deliveredAt": 180.044751,
+          "deadline": 172.688168,
+          "remaining": 5.867264,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.847705,
+            0.793566
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 196.013309,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 262.013309,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.976979,
+            0.923565
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "blocked-grip-and-path",
+      "seed": 29,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 285,
+      "target": 240,
+      "reachedTarget": true,
+      "durationSeconds": 305.297463,
+      "orders": 3,
+      "delivered": 3,
+      "expired": 0,
+      "gripRetries": 1,
+      "routeRetries": 3,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-15bsqkk-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 92,
+          "components": {
+            "completion": 60,
+            "cooking": 20,
+            "plating": 12
+          },
+          "acceptedAt": 4.145755,
+          "handoffAt": 75.597722,
+          "deliveredAt": 90.676059,
+          "deadline": 199.145755,
+          "remaining": 123.548033,
+          "eggDoneness": 1.051992,
+          "toastSides": [
+            0.914947,
+            0.85612
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 96,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 13
+          },
+          "acceptedAt": 106.138043,
+          "handoffAt": 173.491411,
+          "deliveredAt": 188.923734,
+          "deadline": 286.138043,
+          "remaining": 112.646632,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.899098,
+            0.841335
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "delivered",
+          "outcome": "success",
+          "score": 97,
+          "components": {
+            "completion": 60,
+            "cooking": 23,
+            "plating": 14
+          },
+          "acceptedAt": 205.115013,
+          "handoffAt": 273.531697,
+          "deliveredAt": 291.450115,
+          "deadline": 370.115013,
+          "remaining": 96.583317,
+          "eggDoneness": 0,
+          "toastSides": [
+            0.949015,
+            0.896877
+          ],
+          "tomatoCuts": 6
+        }
+      ]
+    },
+    {
+      "scenario": "expired-all-orders",
+      "seed": 29,
+      "difficulty": "standard",
+      "status": "complete",
+      "score": 0,
+      "target": 240,
+      "reachedTarget": false,
+      "durationSeconds": 34.751508,
+      "orders": 3,
+      "delivered": 0,
+      "expired": 3,
+      "gripRetries": 0,
+      "routeRetries": 0,
+      "duplicateActions": 0,
+      "closingHoldSeconds": 3,
+      "cases": [
+        {
+          "id": "MC-15bsqkk-1",
+          "menu": "egg",
+          "customerId": "customer-1",
+          "plateId": "plate-1",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 4.145755,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 8.045755,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0,
+            0
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-2",
+          "menu": "cheese",
+          "customerId": "customer-2",
+          "plateId": "plate-2",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 14.970136,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 18.570136,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0,
+            0
+          ],
+          "tomatoCuts": 0
+        },
+        {
+          "id": "MC-15bsqkk-3",
+          "menu": "tomato",
+          "customerId": "customer-3",
+          "plateId": "plate-3",
+          "status": "expired",
+          "outcome": "expired",
+          "score": 0,
+          "components": {
+            "completion": 0,
+            "cooking": 0,
+            "plating": 0
+          },
+          "acceptedAt": 26.251508,
+          "handoffAt": null,
+          "deliveredAt": null,
+          "deadline": 29.551508,
+          "remaining": 0,
+          "eggDoneness": 0,
+          "toastSides": [
+            0,
+            0
+          ],
+          "tomatoCuts": 0
+        }
+      ]
+    }
+  ]
+}

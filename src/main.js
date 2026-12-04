@@ -5,6 +5,8 @@ import { CanvasKitchenScene } from './fallback-scene.js';
 import { createAudioEngine } from './audio.js';
 import { createStudioBridge, createRecorder } from './studio.js';
 import { drawHUD, formatTime } from './hud.js';
+import { gameAriaLabel, hostedNotice } from './game-copy.js';
+import { fitCanvasToBox } from './viewport.js';
 
 const icons={
   sun:'<path d="M5 15a7 7 0 0 1 14 0M3 18h18M6 21h12M12 2v3M4.5 5.5l2 2M19.5 5.5l-2 2M1 12h3M20 12h3"/>',
@@ -48,12 +50,12 @@ app.innerHTML=`
       </div>
       <div class="intro-note">${svg('leaf')} ไม่ต้องกดทำอาหาร แค่เริ่มแล้วเพลิดเพลิน</div>
     </section>
-    <section class="stage-column" aria-label="ร้านอาหารเช้า 3 มิติ">
+    <section class="stage-column" aria-label="Morning Counter game">
       <div class="stage" id="stage">
-        <canvas id="game-canvas" width="720" height="1280" aria-label="ภาพร้าน Morning Counter เชฟทำอาหารอัตโนมัติ กดปุ่มเริ่มกะเช้าเพื่อเริ่ม" role="img"></canvas>
-        <div class="stage-loader" id="loader" role="status"><span class="loading-brand">Morning Counter</span><div class="loading-bar"></div><p id="loading-message">กำลังเตรียมครัวและอุ่นกระทะ…</p></div>
+        <canvas id="game-canvas" width="720" height="1280" aria-label="Morning Counter. An autonomous breakfast café. Start a shift to begin." role="img"></canvas>
+        <div class="stage-loader" id="loader" role="status"><span class="loading-brand">Morning Counter</span><div class="loading-bar"></div><p id="loading-message">Setting the counter for a new morning…</p></div>
         <div class="record-badge hidden" id="record-badge"><span></span> REC</div>
-        <button class="stage-fullscreen" id="fullscreen-button" aria-label="ดูเต็มหน้าจอ">${svg('full')}</button>
+        <button class="stage-fullscreen" id="fullscreen-button" aria-label="View full screen">${svg('full')}</button>
       </div>
       <div class="stage-caption"><span></span> YOUR LITTLE WINDOW INTO A SLOWER MORNING</div>
     </section>
@@ -73,7 +75,7 @@ app.innerHTML=`
   <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v1.0</a></div></footer>
   <div class="mobile-backdrop" id="settings-backdrop"></div>
   <audio id="live-audio" playsinline hidden></audio>
-  <button class="hosted-unlock" id="hosted-unlock">${svg('volume')}<span>แตะเพื่อเปิดเสียง ASMR</span></button>
+  <button class="hosted-unlock" id="hosted-unlock">${svg('volume')}<span>Tap to enable sound</span></button>
   <dialog class="modal" id="help-dialog"><h2>A slower kind of play.</h2><p>เริ่มกะครั้งเดียว แล้วดูเชฟทำอาหาร ลูกค้ารับออเดอร์ และพนักงานเสิร์ฟจนจบกะ ทั้งหมดทำงานเอง</p><ol><li>แตะ <strong>เริ่มกะเช้า</strong> เพื่อเปิดเสียงและเริ่มร้าน</li><li>เชฟทำ 3 เมนู เป้าหมายคือ <strong>240 จาก 300 คะแนน</strong> คุณพักหรือเร่งเวลาได้ทุกเมื่อ</li><li>เลือกกรอบภาพแนวตั้ง แนวนอน หรือจัตุรัส แล้วแตะ <strong>บันทึกกะเช้านี้</strong> ได้ตั้งแต่ต้นหรือกลางกะ</li><li>ตอนจบเกมจะค้างยอด 3 วินาที แล้วหยุดอัดให้อัตโนมัติ ดาวน์โหลดคลิปจากปุ่มที่ปรากฏได้เลย</li></ol><p>ช่วงเร่งรีบมีโอกาสส่งไม่ทัน คะแนนความสุกมาจากเวลาบนเตาจริงภายในเกม เปลี่ยน Seed เพื่อเริ่มเช้าที่ต่างออกไป</p><p>เสียงเป็น Foley สังเคราะห์ที่ผูกกับจังหวะสัมผัส ไม่มีเพลงประกอบ คลิปเป็น MP4 หรือ WebM ตามที่เบราว์เซอร์รองรับ</p><button class="action-primary close-modal">เข้าใจแล้ว มาเริ่มกัน</button></dialog>
   <dialog class="modal" id="record-dialog"><h2>Keep this morning.</h2><p>เลือกช่วงที่อยากเก็บไว้ ภาพอาหาร เวลา คะแนน และเสียงจะอยู่ในคลิป ส่วนแผงตั้งค่าจะอยู่นอกภาพ</p><p><label><input id="record-silent" type="checkbox"> บันทึกเฉพาะภาพ โดยไม่มีเสียง</label></p><button class="action-primary" id="record-current">${svg('camera')} บันทึกต่อจากตอนนี้</button><button class="action-secondary" id="record-new">${svg('reset')} บันทึกกะใหม่ตั้งแต่ต้น</button><button class="action-secondary close-modal">ไว้ก่อน</button></dialog>
   <dialog class="modal" id="playback-dialog"><h2>Morning, replayed.</h2><p>ลองดูภาพและฟังเสียงจากไฟล์คลิปจริงก่อนดาวน์โหลด</p><video id="recording-playback" controls playsinline preload="metadata" style="display:block;width:100%;max-height:65vh;border-radius:10px;background:#182b20"></video><button class="action-primary close-modal">กลับเข้าร้าน</button></dialog>
@@ -97,7 +99,7 @@ let ready=false,scene=null,studio=null,recorder=null,audio=null,hosted=false,not
 let recordingAttempt=0,closingHeldSeconds=0,lastClosingFrame=null,renderFallback=false;
 let fpsTime=0,fpsFrames=0,currentFPS=0,capturedOutput=null;
 const persist=()=>{try{localStorage.setItem('morning-counter-settings',JSON.stringify(settings));}catch{}};
-function notify(message){$('notice').textContent=message;$('notice').classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.add('hidden'),5500);}
+function notify(message){$('notice').textContent=hosted?hostedNotice(message):message;$('notice').classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.add('hidden'),5500);}
 
 const simulation=new MorningSimulation({seed:settings.seed,difficulty:settings.difficulty},event=>{
   audio?.event(event.type,event.detail);
@@ -120,15 +122,33 @@ function applyDimensions(){
   scene?.resize(canvas.width,canvas.height,settings.quality);
   fitStage();
 }
-function fitStage(){
-  const col=document.querySelector('.stage-column'),stage=$('stage');if(!col)return;
-  const r=canvas.width/canvas.height,availableHeight=Math.max(1,col.clientHeight-(window.innerWidth>640&&!hosted?24:0));
-  const maxWidth=hosted?col.clientWidth:window.innerWidth<=640?col.clientWidth:settings.ratio==='9:16'?Math.min(availableHeight*r,window.innerWidth<=900?420:540):col.clientWidth;
-  const w=Math.min(maxWidth,availableHeight*r),h=w/r;
-  stage.style.width=`${Math.round(w)}px`;stage.style.height=`${Math.round(h)}px`;
+function updateViewportSize(){
+  const height=Math.max(1,Math.floor(window.visualViewport?.height||window.innerHeight));
+  const value=`${height}px`;
+  if(document.documentElement.style.getPropertyValue('--viewport-height')!==value)document.documentElement.style.setProperty('--viewport-height',value);
 }
-const stageObserver=new ResizeObserver(()=>fitStage());stageObserver.observe(document.querySelector('.stage-column'));
-window.addEventListener('resize',fitStage);
+function fitStage(){
+  const column=document.querySelector('.stage-column'),stage=$('stage');if(!column||!stage)return;
+  const caption=document.querySelector('.stage-caption'),style=getComputedStyle(column);
+  const captionHeight=caption&&getComputedStyle(caption).display!=='none'?caption.getBoundingClientRect().height:0;
+  const gap=captionHeight?(parseFloat(style.rowGap)||0):0;
+  const bounds=column.getBoundingClientRect();
+  const width=Math.max(0,bounds.width-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+  const height=Math.max(0,bounds.height-captionHeight-gap-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+  const fitted=fitCanvasToBox(width,height,canvas.width/canvas.height);
+  if(stage.style.width!==`${fitted.width}px`)stage.style.width=`${fitted.width}px`;
+  if(stage.style.height!==`${fitted.height}px`)stage.style.height=`${fitted.height}px`;
+}
+let fitRequest=0;
+function requestStageFit(){
+  if(fitRequest)return;
+  fitRequest=requestAnimationFrame(()=>{fitRequest=0;updateViewportSize();fitStage();});
+}
+updateViewportSize();
+const stageObserver=new ResizeObserver(requestStageFit);stageObserver.observe(document.querySelector('.stage-column'));
+window.addEventListener('resize',requestStageFit,{passive:true});
+window.visualViewport?.addEventListener('resize',requestStageFit,{passive:true});
+document.addEventListener('fullscreenchange',requestStageFit);
 
 function lockCreator(){const locked=preparing||recorder?.busy||false;document.querySelectorAll('[data-ratio],#seed,#difficulty,#quality,#restart-button').forEach(el=>el.disabled=locked||!ready);$('speed').disabled=locked||!ready;}
 function syncRecordingUI(){
@@ -151,7 +171,7 @@ function updateUI(force=false){
   $('now-doing').textContent=complete?(s.reachedTarget?'เช้านี้ถึงเป้าหมายแล้ว ขอบคุณนะ':'พรุ่งนี้ลองจังหวะใหม่กันนะ'):s.status==='ready'?'ไม่ต้องกดทำอาหาร เชฟดูแลให้เอง':s.status==='paused'?'กะนี้หยุดรอคุณอยู่':s.phase.label;
   $('mobile-time').textContent=formatTime(s.time);
   document.querySelectorAll('.menu-item').forEach(el=>{const o=s.orders.find(o=>o.menu===el.dataset.menu);el.classList.toggle('current',o===s.currentOrder);el.classList.toggle('finished',o?.status==='delivered');});
-  canvas.setAttribute('aria-label',`Morning Counter: ${$('now-doing').textContent} คะแนน ${s.score} จาก 300 ส่งแล้ว ${s.orders.filter(o=>o.status==='delivered').length} จาก 3 จาน`);
+  canvas.setAttribute('aria-label',gameAriaLabel(s));
   syncRecordingUI();
 }
 
@@ -194,7 +214,7 @@ async function startRecording(restart){
     if(withAudio&&(!audio.available||!unlocked))throw new Error('แตะเปิดเสียงในเกมอีกครั้ง หรือเลือกบันทึกเฉพาะภาพในหน้าตั้งค่าคลิป');
     // A slow full shift needs a smaller bitrate to stay within the recorder's
     // memory budget; the gentle motion still fits a 720p/1080p capture well.
-    await recorder.start({restart:restart?()=>prepareRestart():undefined,launch,withAudio,videoBitsPerSecond:settings.speed===.5?3_000_000:6_000_000});
+    await recorder.start({restart:restart?()=>prepareRestart():undefined,launch,withAudio,videoBitsPerSecond:settings.speed<=1?3_000_000*settings.speed:6_000_000});
   }catch(error){if(token===recordingAttempt)notify(`เริ่มบันทึกไม่ได้: ${error.message}`);}finally{if(token===recordingAttempt){preparing=false;updateUI(true);}}
 }
 function record(){
@@ -206,7 +226,7 @@ function record(){
   $('record-dialog').showModal();
 }
 
-function setHostedUI(enabled){hosted=enabled;document.body.classList.toggle('hosted',enabled);fitStage();}
+function setHostedUI(enabled){hosted=enabled;document.body.classList.toggle('hosted',enabled);if(enabled&&$('notice').textContent)$('notice').textContent=hostedNotice($('notice').textContent);fitStage();}
 function resetSetting(key,value){
   if(recorder?.busy){notify('ตั้งค่ากะใหม่ได้หลังบันทึกคลิปเสร็จ');return;}
   settings[key]=value;persist();prepareRestart();
@@ -310,6 +330,6 @@ async function init(){
     if(renderFallback){$('offline-status').textContent='ภาพสำรอง 2 มิติ · พร้อมเล่น';notify('เบราว์เซอร์นี้ปิดภาพ 3 มิติไว้ จึงเปิดภาพสำรอง 2 มิติให้ กะและการบันทึกยังใช้งานได้');}
     prepareOffline();
     window.MorningCounter={get state(){return simulation.state;},get settings(){return{...settings};},audit:()=>simulation.audit(),diagnostics:()=>({ready,hosted,fps:currentFPS,renderer:scene.diagnostics(),audio:audio.status,recording:recorder.state,closingHeldSeconds,output:capturedOutput?{bytes:capturedOutput.bytes,mimeType:capturedOutput.mimeType,duration:capturedOutput.duration}:null}),prepareRestart,launch,pause};
-  }catch(error){assetError=error;console.error('Morning Counter initialization failed',error);$('loading-message').textContent=`เปิดร้านไม่สำเร็จ: ${error.message}`;const button=document.createElement('button');button.className='action-primary';button.textContent='ลองเปิดร้านอีกครั้ง';button.addEventListener('click',()=>location.reload());$('loader').append(button);}
+  }catch(error){assetError=error;console.error('Morning Counter initialization failed',error);$('loading-message').textContent='The café could not load. Please try again.';const button=document.createElement('button');button.className='action-primary';button.textContent='Open the café again';button.addEventListener('click',()=>location.reload());$('loader').append(button);}
 }
 requestAnimationFrame(loop);init();

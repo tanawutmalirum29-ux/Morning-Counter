@@ -50,11 +50,11 @@ function randomGenerator(seed) {
 
 function freshFood() {
   return {
-    heat: 0, heatTarget: 0, sizzle: 0, butter: 0, butterFilm: 0,
+    heat: 0, heatTarget: 0, sizzle: 0, oilFilm: 0, butter: 0, butterFilm: 0,
     eggDoneness: 0, eggLocation: 'none', eggOnTurner: false,
     toastSides: [0, 0], toastSide: 0, toastLocation: 'board', toastOnHeat: false,
     cheeseMelt: 0, cheeseAssembled: false, cheeseCut: false,
-    tomatoCuts: 0, tomatoPlated: false, basilLeaves: 0, plated: false,
+    tomatoTaken: false, tomatoCuts: 0, tomatoPlated: false, basilLeaves: 0, salted: false, peppered: false, plated: false,
     plateLocation: 'board', seasoning: false, eggDose: 0, toastDose: [0, 0],
   };
 }
@@ -79,25 +79,26 @@ function orderPhases(order) {
   const pace = order.workingPace;
   const p = (id, label, duration, events = []) => phase(id, label, duration * pace, events);
   const list = [
-    p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', 2.6),
+    p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', [3.0, 3.6, 4.3][order.index] || 3.6),
     p('accept_order', 'รับใบออเดอร์จากลูกค้า', 2.2, [at(.55, 'order_accepted')]),
     p('clip_ticket', 'หนีบใบออเดอร์ที่ราว', 1.3, [at(.64, 'ticket_clipped')]),
     p('read_recipe', 'พลิกอ่านสูตรก่อนเริ่มทำ', 3, [at(.2, 'recipe_opened'), at(.88, 'recipe_closed')]),
     p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.18, 'heat_started')]),
-    p('butter_pan', 'เนยแตะกระทะร้อน', 2.3, [at(.58, 'butter_contact')]),
+    p('oil_pan', 'หยิบขวดน้ำมัน เทลงกระทะ แล้วเก็บกลับ', 4.8, [at(.52, 'oil_contact'), at(.9, 'oil_returned')]),
+    p('butter_pan', 'หยิบเนยจากถาดแล้ววางลงกระทะ', 4, [at(.58, 'butter_contact')]),
   ];
   if (order.menu === 'egg') {
-    list.push(p('crack_egg', 'ตอกไข่ลงกระทะ', 3.2, [at(.32, 'egg_cracked'), at(.66, 'egg_contact')]));
+    list.push(p('crack_egg', 'หยิบไข่ ตอก และแยกเปลือกเหนือกระทะ', 5, [at(.32, 'egg_cracked'), at(.66, 'egg_contact')]));
   }
   if (order.menu === 'cheese') {
-    list.push(p('assemble_cheese', 'ประกบขนมปังกับชีส', 3.5, [at(.65, 'cheese_assembled')]));
+    list.push(p('assemble_cheese', 'หยิบขนมปังและชีสมาประกบ', 5, [at(.90, 'cheese_assembled')]));
   }
   list.push(
-    p('toast_down', 'วางขนมปังลงย่าง', 2, [at(.6, 'toast_contact')]),
+    p('toast_down', 'หยิบขนมปังจากตะกร้าแล้ววางลงย่าง', 3.3, [at(.6, 'toast_contact')]),
     p('cook_front', order.menu === 'egg' ? 'เฝ้าไข่ พร้อมเช็กขนมปังด้านแรก' : 'ย่างขนมปังด้านแรก', 10.5),
-    p('flip_toast', 'กลับขนมปังอีกด้าน', 2, [at(.57, 'toast_flipped')]),
+    p('flip_toast', 'กลับขนมปังอีกด้านด้วยอุปกรณ์', 3.2, [at(.57, 'toast_flipped')]),
     p('cook_back', 'รอจนผิวขนมปังเหลืองกรอบ', 9.5),
-    p('toast_plate', 'ย้ายขนมปังลงจาน', 2.5, [at(.34, 'toast_lifted'), at(.78, 'toast_plated')]),
+    p('toast_plate', 'ย้ายขนมปังลงจาน', 5.4, [at(.34, 'toast_lifted'), at(.78, 'toast_plated')]),
   );
   if (order.menu === 'egg') {
     list.push(p('grip_turner', 'จับด้ามตะหลิวและประคองกระทะ', 1.4, [at(.6, 'turner_gripped')]));
@@ -111,22 +112,23 @@ function orderPhases(order) {
       at((119 - 1) / 24 / 5.5, 'turner_withdrawn'),
     ]));
   }
-  if (order.menu === 'cheese') list.push(p('cut_cheese', 'ผ่าชีสย่างและแยกชิ้นเบา ๆ', 3.8, [at(.45, 'cheese_cut'), at(.78, 'cheese_stretched')]));
+  if (order.menu === 'cheese') list.push(p('cut_cheese', 'หยิบมีด ผ่าชีสย่าง แล้วเก็บมีด', 5, [at(.45, 'cheese_cut'), at(.78, 'cheese_stretched')]));
   if (order.menu === 'tomato') {
-    list.push(p('slice_tomato', 'หั่นมะเขือเทศ 6 แว่นตามสูตร', 4.2, Array.from({ length: 6 }, (_, i) => at(.18 + i * .135, 'tomato_cut', { slice: i + 1 }))));
-    list.push(p('assemble_tomato', 'เรียงมะเขือเทศบนขนมปัง', 3.3, [at(.72, 'tomato_plated')]));
+    list.push(p('slice_tomato', 'หยิบมะเขือเทศแล้วหั่น 6 แว่นบนเขียง', 5.2, [at(.18, 'tomato_taken'), ...Array.from({ length: 6 }, (_, i) => at(.36 + i * .10, 'tomato_cut', { slice: i + 1 }))]));
+    list.push(p('assemble_tomato', 'หยิบมะเขือเทศทีละแว่นเรียงบนขนมปัง', 5, [at(.86, 'tomato_plated')]));
   }
   list.push(
-    p('garnish', 'เติมเครื่องปรุงและเก็บขอบจาน', 2, [at(.66, 'garnish_contact')]),
-    p('lift_plate', 'สอดนิ้วรองจานแล้วยก', 1.8, [at(.62, 'plate_lifted')]),
-    p('serve_plate', 'ก้าวไปวางจานที่โต๊ะส่ง', 2.8, [at(.2, 'footstep'), at(.68, 'plate_table_contact'), at(.86, 'chef_released_plate')]),
-    p('server_pickup', 'พนักงานเข้ารับจานหลังเชฟปล่อย', 2.8, [at(.16, 'footstep'), at(.52, 'server_plate_contact'), at(.76, 'server_plate_lifted')]),
+    p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', 6.2, [at(.28, 'salt_contact'), at(.50, 'pepper_contact'), ...(order.menu === 'tomato' ? [.67,.75,.83].map((f,i) => at(f,'basil_placed',{leaf:i+1})) : []), at(.90, 'garnish_contact')]),
+    p('lift_plate', 'สอดนิ้วรองจานแล้วยก', 2.4, [at(.62, 'plate_lifted')]),
+    p('serve_plate', 'ก้าวไปวางจานที่โต๊ะส่ง', 3.8, [at(.2, 'footstep'), at(.68, 'plate_table_contact'), at(.86, 'chef_released_plate')]),
+    p('server_pickup', 'พนักงานเข้ารับจานหลังเชฟปล่อย', 3.6, [at(.16, 'footstep'), at(.52, 'server_plate_contact'), at(.76, 'server_plate_lifted')]),
   );
   if (order.pathWillBlock) list.push(p('server_reroute', 'พนักงานปรับเส้นทางไปโต๊ะเดิม', 2, [at(.08, 'route_blocked'), at(.7, 'route_replanned')]));
   list.push(
-    p('server_walk', 'พนักงานนำจานไปยังลูกค้า', 3.9, [.15, .4, .65, .86].map(f => at(f, 'footstep'))),
-    p('customer_receive', 'ส่งจานให้ลูกค้าตรงกับใบออเดอร์', 1.8, [at(.54, 'customer_plate_contact'), at(.78, 'order_delivered')]),
-    p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 1.6, [at(.6, 'cleanup_complete')]),
+    p('server_walk', 'พนักงานเดินตามทางเดินไปโต๊ะลูกค้า', [6.0,6.4,8.7][order.index], [.08,.22,.36,.50,.64,.78,.92].map(f => at(f, 'footstep'))),
+    p('customer_receive', 'วางจานบนโต๊ะให้ลูกค้า', 3.2, [at(.54, 'customer_plate_contact'), at(.78, 'order_delivered')]),
+    p('server_return', 'พนักงานกลับตามทางเดินมารอที่เคาน์เตอร์', 7, [.1,.3,.5,.7,.9].map(f=>at(f,'footstep'))),
+    p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 3.2, [at(.6, 'cleanup_complete')]),
   );
   return list;
 }
@@ -159,7 +161,7 @@ export class MorningSimulation {
     const difficulty = this.config.difficulty;
     const orders = ['egg', 'cheese', 'tomato'].slice(0, this.config.orderCount).map((menu, index) => {
       const paceRoll = random(), heatRoll = random(), placementRoll = random();
-      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .285 : 1);
+      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .40 : 1);
       return {
         id: `MC-${hashSeed(this.config.seed).toString(36)}-${index + 1}`,
         customerId: `customer-${index + 1}`, customerName: CUSTOMER_NAMES[index],
@@ -310,6 +312,7 @@ export class MorningSimulation {
       case 'recipe_opened': s.ticket.side = 'recipe'; break;
       case 'recipe_closed': s.ticket.side = 'front'; break;
       case 'heat_started': f.heatTarget = CLAMP(o.heatSetting, 0, 2); break;
+      case 'oil_contact': f.oilFilm = 1; break;
       case 'butter_contact': f.butter = 1; break;
       case 'egg_contact': f.eggLocation = 'pan'; break;
       case 'cheese_assembled': f.cheeseAssembled = true; break;
@@ -326,8 +329,12 @@ export class MorningSimulation {
       case 'turner_withdrawn': s.chef.holding = null; break;
       case 'cheese_cut': f.cheeseCut = true; break;
       case 'tomato_cut': f.tomatoCuts = Math.max(f.tomatoCuts, detail.slice || 0); break;
+      case 'tomato_taken': f.tomatoTaken = true; break;
       case 'tomato_plated': f.tomatoPlated = true; f.plated = true; break;
-      case 'garnish_contact': f.seasoning = true; f.basilLeaves = o.menu === 'tomato' ? 3 : 0; break;
+      case 'salt_contact': f.salted = true; break;
+      case 'pepper_contact': f.peppered = true; break;
+      case 'basil_placed': f.basilLeaves = Math.max(f.basilLeaves, detail.leaf || 0); break;
+      case 'garnish_contact': f.seasoning = f.salted && f.peppered; break;
       case 'plate_lifted': f.plateLocation = 'chef'; s.chef.holding = 'plate'; break;
       case 'plate_table_contact':
         if (o.outcome || o.handoffAt !== null) return this._duplicate(type);
@@ -392,6 +399,8 @@ export class MorningSimulation {
     if (spec.id === 'arrival') this.state.customers[this.state.index].status = 'ordering';
     if (spec.id === 'server_pickup') this.state.server.state = 'approaching';
     if (spec.id === 'server_walk') this.state.server.state = 'carrying';
+    if (spec.id === 'server_return') this.state.server.state = 'returning';
+    if (spec.id === 'cleanup') this.state.server.state = 'waiting';
     this._visual();
     if (!silent) this._emit('phase_changed', { next: spec.id });
   }
@@ -440,11 +449,11 @@ export class MorningSimulation {
     if (['slice_tomato', 'cut_cheese'].includes(id)) { focus = 'board'; leftPose = 'pinch'; rightPose = 'handle'; tool = 'knife'; }
     if (['garnish', 'toast_plate', 'assemble_tomato'].includes(id)) focus = 'plate';
     if (['lift_plate', 'serve_plate'].includes(id)) { focus = 'plate'; rightPose = 'support'; leftPose = 'support'; station = id === 'serve_plate' ? 'pass' : 'plating'; }
-    if (['server_pickup', 'server_reroute', 'server_walk', 'customer_receive'].includes(id)) { focus = id === 'server_walk' || id === 'customer_receive' ? 'customer' : 'pass'; station = 'pass'; }
+    if (['server_pickup', 'server_reroute', 'server_walk', 'customer_receive', 'server_return'].includes(id)) { focus = ['server_walk', 'customer_receive', 'server_return'].includes(id) ? 'customer' : 'pass'; station = 'pass'; }
     if (id === 'closing') focus = 'overview';
     s.visual = { focus, station, tool, leftPose, rightPose, hands: { leftPose, rightPose }, ticketSide: s.ticket.side, frame: s.phase.frame, progress: p };
     s.chef.station = station;
-    s.server.progress = ['server_walk', 'server_pickup', 'server_reroute', 'customer_receive'].includes(id) ? p : 0;
+    s.server.progress = ['server_walk', 'server_pickup', 'server_reroute', 'customer_receive', 'server_return'].includes(id) ? p : 0;
     // A stable, non-blinking warning state is used by both 2D HUD and ticket.
     s.timerWarning = Boolean(s.currentOrder?.acceptedAt !== null && s.currentOrder?.timer <= 15 && !s.currentOrder?.outcome);
   }
