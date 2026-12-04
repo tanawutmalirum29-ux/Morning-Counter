@@ -1,0 +1,1 @@
+{"name":"Morning Counter","short_name":"Morning Counter","description":"A quiet, autonomous breakfast café by SimVerse Studio","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#f5f2e9","theme_color":"#31573f","lang":"th","orientation":"any","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

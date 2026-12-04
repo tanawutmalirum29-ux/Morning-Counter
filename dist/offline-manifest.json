@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "build": "e22c1d87d1f21d93f9a6",
+  "totalBytes": 10663086,
+  "assets": [
+    {
+      "path": "./assets/breakfast-props.glb",
+      "sha256": "3dd5f256bb7d845dce867de9861f16362c0bfb21875b08555f7b77c0dc863cb6",
+      "bytes": 635244
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-500-italic-XHg2ZnJc.woff2",
+      "sha256": "2a2e58b37dc5e0d7628abe2d783beb57300340d88679ecc4c1b4e6af926433fd",
+      "bytes": 12708
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-500-italic-wrtvFxuL.woff",
+      "sha256": "c6c38acad5bcb3772797494960143d8fd3eeebd8e7859ee40ddfc48d8832aaee",
+      "bytes": 16028
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-500-normal-BmhCkcA9.woff",
+      "sha256": "35f03799fecbd6caacccd9abf7dbb28f5df947c7872f388948e36c15d64fcbb2",
+      "bytes": 15792
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-500-normal-DOuu5FNG.woff2",
+      "sha256": "b5d7d1450bab46cafdf22c2a71f8c08a7d4ef67f641c037e4dd45e52ea2fbf09",
+      "bytes": 12884
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-600-normal-hTcGJohu.woff",
+      "sha256": "33642dccb51b75eb54fb64df727ee0068f9f7e06d40c1a527393e497720590a4",
+      "bytes": 15840
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-600-normal-ym500lB7.woff2",
+      "sha256": "3205117ab94e4170a2bd6b21bbab6fd2c2ed2c486d3723d4f513018f73002ec7",
+      "bytes": 13052
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-500-italic-CbY1mRN_.woff",
+      "sha256": "b78b63aa87869309df07129aab0f4ff4aff6a95b2b103baf4de4408d655888c8",
+      "bytes": 19084
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-500-italic-CxqzdiVZ.woff2",
+      "sha256": "4e9a4730e41a2061a3d37666c48543408f8bb182513065b0e6d47dcf78143e12",
+      "bytes": 14816
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-500-normal-DkuAvCNk.woff",
+      "sha256": "4e65137f151aaa2a58fc2be34cf6593e6ab40b258e974ad2d9b97ece3473e590",
+      "bytes": 17568
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-500-normal-JTDJg3EP.woff2",
+      "sha256": "30a0c8469e5c24d5ee4f94727f792a5e8b0cb73293ebb1f05a9acab77f1bc8bf",
+      "bytes": 14076
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-600-normal-CzVLfHwl.woff2",
+      "sha256": "8bd97700f88e64ede89d482c17a81be0f0287a8182b11237fa4ca2c7d7932cf3",
+      "bytes": 14192
+    },
+    {
+      "path": "./assets/cormorant-garamond-cyrillic-ext-600-normal-D0gvVUI1.woff",
+      "sha256": "e7819f4aad4ab1d997c7d0ecec3484f0dd0eaebcc70a1d1048c31f589ee4282d",
+      "bytes": 17624
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-500-italic-B6zukdbx.woff",
+      "sha256": "493f13a57111f37a616e32f85e7db1ab39c3231fc83907abb143893107cdb716",
+      "bytes": 33400
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-500-italic-x2m7Zw48.woff2",
+      "sha256": "a201997cf4260cf0e4fa862d9d83bf35e8b8ffcee4c557ea23f7f4baaa9de660",
+      "bytes": 23904
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-500-normal-CO6zq4Dz.woff2",
+      "sha256": "1b135d5e2ca2c168aa9e666d9ec3540bdc69f881e33307ad243b3894dac8c166",
+      "bytes": 23320
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-500-normal-DLDhli3h.woff",
+      "sha256": "7f51295c6efebe6fbcb9fd485ad4f4ac4e07a76daf7a8accb6aa34eaff2b7b69",
+      "bytes": 31636
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-600-normal-Cpve2RO_.woff2",
+      "sha256": "db5c65db6aac0c5d840cb5a1f0b69b4bbd9e80a4ed93eaaacc0b2ac095d2bbff",
+      "bytes": 23456
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-600-normal-D0BiHm2a.woff",
+      "sha256": "69fc7299ae7cd84ebd28048b6deec43aa4d6c96602372e1596e023fa9a607587",
+      "bytes": 31572
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-500-italic-B-2b2Xd1.woff",
+      "sha256": "606a37a4531eab58774ccb0cc23541e2e497c8e682048a6050e714907f1e8896",
+      "bytes": 28912
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-500-italic-Dd_z-Wur.woff2",
+      "sha256": "eb2118ad567845f251a7dcc17e2c567a53a64ccf62d1bcf3546d2d61ef955d1a",
+      "bytes": 20364
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-500-normal-CUGuKiD_.woff",
+      "sha256": "1877e6026690a3831d17ca664166e6f9d5290fd0337822a7db58d6d509525d19",
+      "bytes": 28380
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-500-normal-_eYxW6qJ.woff2",
+      "sha256": "6d7f0272217fa04a43c7e8d5d3d4132c2861d47e2a1fc2fbdb7f8491fcebf9ff",
+      "bytes": 20208
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-600-normal-C4fLZpRr.woff2",
+      "sha256": "6098a865bd8d6c958c7e55de68f759c523330ea1765015f48f7fbf28671981cb",
+      "bytes": 20324
+    },
+    {
+      "path": "./assets/cormorant-garamond-latin-ext-600-normal-DF1vX9_X.woff",
+      "sha256": "c775553f5448bf2ff01e62bd71bc9fa0da8654bb02749bfe5adc0dd346d368fa",
+      "bytes": 28364
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-500-italic-DqZeT8-h.woff2",
+      "sha256": "77c0962083d8c472b8c48a530718f9fabcd0e72f90cc3b9bedeb167ef8e76db4",
+      "bytes": 6864
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-500-italic-MQSylN5K.woff",
+      "sha256": "1deff8b680f708b190caf3721595463fb95ebb0beee21cee8e8fb3950c822b8f",
+      "bytes": 9652
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-500-normal-BNvWc503.woff2",
+      "sha256": "f5aecf1ac0e935f5cddd5f0a6a378ea9e457bcb4082530d683ad81a8fe8d01a9",
+      "bytes": 6772
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-500-normal-i9Y9_OXG.woff",
+      "sha256": "f8951d43426c706a142331d95a718f45d9db8786e2924b73ccd0b82f57112201",
+      "bytes": 9344
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-600-normal-CUL_XKMz.woff2",
+      "sha256": "0efcdbd5c9db24c8684452a9a62077613739f12d2bb8f61617cdeb51cbb3071c",
+      "bytes": 6808
+    },
+    {
+      "path": "./assets/cormorant-garamond-vietnamese-600-normal-YkLpbAnZ.woff",
+      "sha256": "ab7d7a20f18f4b95f2f2112c15d529ecb4d7c067cd1070e845e509af31d77bae",
+      "bytes": 9436
+    },
+    {
+      "path": "./assets/fallback-layout.json",
+      "sha256": "a4a48b3fce6c9d376fbfce4010c7671928bf29958aff453c5d94e82be9cf3d1a",
+      "bytes": 5632
+    },
+    {
+      "path": "./assets/index-BJI1g9to.css",
+      "sha256": "44fe95eafc0a74d93ecc52162708a657d1cfec8742dcce1e1c8a27c7671d956d",
+      "bytes": 26627
+    },
+    {
+      "path": "./assets/index-xx9721QE.js",
+      "sha256": "3540b2e52ac4633eca02ae34bf71fa2ec5b9ee9df46b91f4ffab3a74eab99a71",
+      "bytes": 211662
+    },
+    {
+      "path": "./assets/kitchen-landscape.webp",
+      "sha256": "7e16b43282ac37da696e2a39dc99410967368007c63e468116926610d5688e60",
+      "bytes": 185344
+    },
+    {
+      "path": "./assets/kitchen-portrait.webp",
+      "sha256": "1077a2bc99d04b63393d31cea16d95fa42368c9c6a83808d2895439673aa71c3",
+      "bytes": 189380
+    },
+    {
+      "path": "./assets/kitchen-square.webp",
+      "sha256": "79177003c55695f5ee7cb8091e166b4c0566676466c34299ea57079110ab1fe2",
+      "bytes": 169260
+    },
+    {
+      "path": "./assets/morning-counter-scene.glb",
+      "sha256": "688c6ad400f9e175a2860139bff53bfc3d65097020bd9aff39d4e50622bd570e",
+      "bytes": 7957640
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-400-normal-B4cg85oB.woff2",
+      "sha256": "563ebff16a85473add86acba298cf71031ea08b0a4fb84fd2b9b1a63f38c7ae4",
+      "bytes": 10232
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-400-normal-pwN--N2D.woff",
+      "sha256": "b72617580dfaba75ad650321b71fbb9a6bfaec753c269e516214758787c0f40b",
+      "bytes": 13156
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-500-normal-B3gSmUC8.woff2",
+      "sha256": "c2a098397dd368474eff4ea932872cf6390f90dd9cbbe6ee64fb8c7ed48039e0",
+      "bytes": 10328
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-500-normal-dWOse9VK.woff",
+      "sha256": "cd7d014dd1eeb1f4ca3d49df24b45c1e01abf3f31544e1a549044bb5e2e91082",
+      "bytes": 13196
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-600-normal-dpMwHslk.woff",
+      "sha256": "94cd823fa75cd8913a4b4f9d4540dd59851756baaca427c258ca804af1b2e0df",
+      "bytes": 13160
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-600-normal-fkSAnqPJ.woff2",
+      "sha256": "ff0672a0f90efb63d786aba7a9b61b92f415025149c7e92e191e7dfc294f5b59",
+      "bytes": 10348
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-400-normal-BIL0V4pH.woff2",
+      "sha256": "82938326fd64a21e3bf42cdd454404ee1f1c09e43ac7f36f481899c77a281ccd",
+      "bytes": 5972
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-400-normal-Vuc3T2BV.woff",
+      "sha256": "f6fb38c3d5316dc88ccb1180ab0a2b30e2ab62389d730cc248962e36b0bc0526",
+      "bytes": 7912
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-500-normal-DUCn7i9f.woff",
+      "sha256": "c3566f7de151335c3c92b86b842510da05e9b67fdfe9341b81f12a96a43282e5",
+      "bytes": 7952
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-500-normal-Djr28tf-.woff2",
+      "sha256": "ed2f1e80765ac43144a50391cb9c6f66c22eb67dd0aa8de6aae07bb9f929e89a",
+      "bytes": 6032
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-600-normal-CMShWI2k.woff2",
+      "sha256": "6a2fd8b3bb77928003c8ce8a58f2b177da11bdecae86112be6acc6c56abbc922",
+      "bytes": 5984
+    },
+    {
+      "path": "./assets/noto-sans-thai-latin-ext-600-normal-OGwBhV5x.woff",
+      "sha256": "c0b8faf3327d09067ce44fb4f22f576fd376d8ca6ff822adbb75086507ec4469",
+      "bytes": 7956
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-400-normal-Dff7lPS3.woff",
+      "sha256": "68d8b1c6d73dea16bf7e4eb7c79a174094057bd98a84bc00447127041cc870b3",
+      "bytes": 10884
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-400-normal-xSTJQtgY.woff2",
+      "sha256": "d37e3553a42f53795a6e9f58871b3e7be665c1b72642fc3d42f0512849f7a9c0",
+      "bytes": 8744
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-500-normal-BYhnS6YM.woff",
+      "sha256": "3f96c982ebf7cfa483216460faf26d2e06692a815868a463f97816032919a4a8",
+      "bytes": 11016
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-500-normal-DBTCx9uz.woff2",
+      "sha256": "29bbdbc816056e4c355a80716768cac6161ec8026191a5d5918948cd9deb3043",
+      "bytes": 8844
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-600-normal-B4FnubuB.woff",
+      "sha256": "4fc4d79de7f84d8f1f8af6ac7ba9d97fe16ce88768832be8a7323e6a3a9eaeb2",
+      "bytes": 11004
+    },
+    {
+      "path": "./assets/noto-sans-thai-thai-600-normal-BixP3Oae.woff2",
+      "sha256": "6c6d017dac37fea16fcf98509573b2a9f1cc88061ac4add10bb2a6da8f885198",
+      "bytes": 8812
+    },
+    {
+      "path": "./assets/three-BXj6D0Vm.js",
+      "sha256": "7f2ad33716bc6d9a092cf0451ef2edab260074a8b53ad081d341897f564eda49",
+      "bytes": 550550
+    },
+    {
+      "path": "./icon.svg",
+      "sha256": "3945988caa7d711ea7da4b0aa4c6609e08956c0426c2f219ecd7b584c8d71437",
+      "bytes": 295
+    },
+    {
+      "path": "./index.html",
+      "sha256": "c12d14be1d31d95a2fcdf346e794059fd3d640b782c88a1d4b94fc685fba1b44",
+      "bytes": 912
+    },
+    {
+      "path": "./licenses/cormorant-garamond-OFL.txt",
+      "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+      "bytes": 4314
+    },
+    {
+      "path": "./licenses/fix-webm-duration-MIT.txt",
+      "sha256": "32313800857cae0018a1c233717ead61a1ab70788b99da7bed2d37d125494ec8",
+      "bytes": 1074
+    },
+    {
+      "path": "./licenses/noto-sans-thai-OFL.txt",
+      "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+      "bytes": 4314
+    },
+    {
+      "path": "./licenses/three-MIT.txt",
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+      "bytes": 1081
+    },
+    {
+      "path": "./licenses/tslib-CopyrightNotice.txt",
+      "sha256": "da16ddb65f8ca390998fb99223d0112498b56b45784d00afd77ff8ce1ac4de8b",
+      "bytes": 822
+    },
+    {
+      "path": "./licenses/tslib-LICENSE.txt",
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "bytes": 655
+    },
+    {
+      "path": "./manifest.webmanifest",
+      "sha256": "a47b94a17a9618ca8c48a3fcebc173d486811cdc4400089f13091b43fef2e941",
+      "bytes": 368
+    }
+  ]
+}

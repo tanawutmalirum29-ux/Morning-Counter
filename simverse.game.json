@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "title": "Morning Counter",
+  "version": "1.0.0",
+  "source": {
+    "type": "directory",
+    "root": "dist",
+    "entry": "index.html"
+  }
+}

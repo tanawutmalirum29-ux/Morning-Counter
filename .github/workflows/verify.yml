@@ -1,0 +1,34 @@
+name: Verify Morning Counter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/run-seed-audit.mjs
+      - name: Check committed Studio build
+        run: git diff --exit-code -- dist
+      - name: Package the playable game
+        run: zip -qr Morning-Counter-Ready.zip simverse.game.json dist README.md docs/PRODUCTION-CHECKLIST.md docs/verification
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Morning-Counter-Ready
+          path: Morning-Counter-Ready.zip
+          retention-days: 30

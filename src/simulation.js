@@ -1,0 +1,481 @@
+/**
+ * Morning Counter's deterministic, DOM-free simulation.
+ * Seconds here are simulation seconds. A creator may scale update(dt); contacts,
+ * timers, scoring and the recording's final hold all use this same clock.
+ */
+
+export const MENU = Object.freeze({
+  egg: Object.freeze({
+    id: 'egg', name: 'ขนมปังไข่ดาว', english: 'SUNNY-SIDE TOAST', timeLimit: 195,
+    ingredients: ['ขนมปังซาวร์โด 1 แผ่น', 'ไข่ไก่ 1 ฟอง', 'เนย 1 ก้อน', 'เกลือ · พริกไทย'],
+    steps: ['อุ่นกระทะและละลายเนย', 'ทอดไข่ไฟกลาง พร้อมปิ้งขนมปังสองด้าน', 'ย้ายไข่ลงขนมปัง ปรุงรส แล้วส่งจาน'],
+  }),
+  cheese: Object.freeze({
+    id: 'cheese', name: 'แซนด์วิชชีสย่าง', english: 'GOLDEN GRILLED CHEESE', timeLimit: 180,
+    ingredients: ['ขนมปังซาวร์โด 2 แผ่น', 'เชดดาร์ชีส 1 แผ่น', 'เนย 1 ก้อน', 'สมุนไพรเล็กน้อย'],
+    steps: ['ประกบขนมปังกับชีสแล้วทาเนย', 'ย่างสองด้านจนกรอบและชีสละลาย', 'ตัดครึ่ง จัดจาน แล้วส่งให้ลูกค้า'],
+  }),
+  tomato: Object.freeze({
+    id: 'tomato', name: 'โทสต์มะเขือเทศโหระพา', english: 'TOMATO & BASIL TOAST', timeLimit: 165,
+    ingredients: ['ขนมปังซาวร์โด 1 แผ่น', 'มะเขือเทศ 6 แว่น', 'ใบโหระพา 3 ใบ', 'น้ำมันมะกอก · เกลือ'],
+    steps: ['ปิ้งขนมปังทั้งสองด้าน', 'หั่นมะเขือเทศ 6 แว่นแล้วเรียงบนโทสต์', 'วางโหระพา 3 ใบ ปรุงรส แล้วส่งจาน'],
+  }),
+});
+
+const EPS = 1e-9;
+const CLAMP = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+const CUSTOMER_NAMES = ['คุณนที', 'คุณมะลิ', 'คุณอรุณ'];
+const DEFAULTS = Object.freeze({
+  seed: 29, difficulty: 'standard', orderCount: 3, target: 240,
+  deadlineScale: 1, heatMultiplier: 1, gripBlocked: false, pathBlocked: false,
+  closingDuration: 3,
+});
+
+function hashSeed(seed) {
+  const text = String(seed);
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+function randomGenerator(seed) {
+  let a = hashSeed(seed);
+  return () => {
+    a += 0x6d2b79f5;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function freshFood() {
+  return {
+    heat: 0, heatTarget: 0, sizzle: 0, butter: 0, butterFilm: 0,
+    eggDoneness: 0, eggLocation: 'none', eggOnTurner: false,
+    toastSides: [0, 0], toastSide: 0, toastLocation: 'board', toastOnHeat: false,
+    cheeseMelt: 0, cheeseAssembled: false, cheeseCut: false,
+    tomatoCuts: 0, tomatoPlated: false, basilLeaves: 0, plated: false,
+    plateLocation: 'board', seasoning: false, eggDose: 0, toastDose: [0, 0],
+  };
+}
+
+function scoreQuality(order, food) {
+  const quality = (value, ideal, tolerance) => CLAMP(1 - Math.abs(value - ideal) / tolerance);
+  const toast = (quality(food.toastSides[0], .8, .95) + quality(food.toastSides[1], .8, .95)) / 2;
+  let cooking = toast;
+  if (order.menu === 'egg') cooking = toast * .35 + quality(food.eggDoneness, .86, .8) * .65;
+  if (order.menu === 'cheese') cooking = toast * .6 + quality(food.cheeseMelt, .96, 1) * .4;
+  if (order.menu === 'tomato') cooking = toast * .7 + (food.tomatoCuts === 6 ? 1 : 0) * .3;
+  const plated = food.plated && food.seasoning;
+  const plating = plated ? CLAMP(1 - order.placementError / .16) : 0;
+  return { completion: 60, cooking: Math.round(25 * cooking), plating: Math.round(15 * plating) };
+}
+
+/** Each phase is a single bounded task. The chef advances without player input. */
+const phase = (id, label, duration, events = []) => ({ id, label, duration, events });
+const at = (fraction, type, detail) => ({ fraction, type, detail });
+
+function orderPhases(order) {
+  const pace = order.workingPace;
+  const p = (id, label, duration, events = []) => phase(id, label, duration * pace, events);
+  const list = [
+    p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', 2.6),
+    p('accept_order', 'รับใบออเดอร์จากลูกค้า', 2.2, [at(.55, 'order_accepted')]),
+    p('clip_ticket', 'หนีบใบออเดอร์ที่ราว', 1.3, [at(.64, 'ticket_clipped')]),
+    p('read_recipe', 'พลิกอ่านสูตรก่อนเริ่มทำ', 3, [at(.2, 'recipe_opened'), at(.88, 'recipe_closed')]),
+    p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.18, 'heat_started')]),
+    p('butter_pan', 'เนยแตะกระทะร้อน', 2.3, [at(.58, 'butter_contact')]),
+  ];
+  if (order.menu === 'egg') {
+    list.push(p('crack_egg', 'ตอกไข่ลงกระทะ', 3.2, [at(.32, 'egg_cracked'), at(.66, 'egg_contact')]));
+  }
+  if (order.menu === 'cheese') {
+    list.push(p('assemble_cheese', 'ประกบขนมปังกับชีส', 3.5, [at(.65, 'cheese_assembled')]));
+  }
+  list.push(
+    p('toast_down', 'วางขนมปังลงย่าง', 2, [at(.6, 'toast_contact')]),
+    p('cook_front', order.menu === 'egg' ? 'เฝ้าไข่ พร้อมเช็กขนมปังด้านแรก' : 'ย่างขนมปังด้านแรก', 10.5),
+    p('flip_toast', 'กลับขนมปังอีกด้าน', 2, [at(.57, 'toast_flipped')]),
+    p('cook_back', 'รอจนผิวขนมปังเหลืองกรอบ', 9.5),
+    p('toast_plate', 'ย้ายขนมปังลงจาน', 2.5, [at(.34, 'toast_lifted'), at(.78, 'toast_plated')]),
+  );
+  if (order.menu === 'egg') {
+    list.push(p('grip_turner', 'จับด้ามตะหลิวและประคองกระทะ', 1.4, [at(.6, 'turner_gripped')]));
+    if (order.gripWillBlock) list.push(p('grip_retry', 'ปรับข้อมือ แล้วจับด้ามอีกครั้ง', 2, [at(.08, 'grip_blocked'), at(.82, 'grip_retried')]));
+    // The source animation is 24 fps: frame 47 contact, 53 lift, 104 toast.
+    // This phase deliberately keeps its authored 5.5 s regardless of chef pace.
+    list.push(phase('transfer_egg', 'ค่อย ๆ ย้ายไข่ลงบนขนมปัง', 5.5, [
+      at((47 - 1) / 24 / 5.5, 'turner_contact'),
+      at((53 - 1) / 24 / 5.5, 'egg_lifted'),
+      at((104 - 1) / 24 / 5.5, 'egg_plated'),
+      at((119 - 1) / 24 / 5.5, 'turner_withdrawn'),
+    ]));
+  }
+  if (order.menu === 'cheese') list.push(p('cut_cheese', 'ผ่าชีสย่างและแยกชิ้นเบา ๆ', 3.8, [at(.45, 'cheese_cut'), at(.78, 'cheese_stretched')]));
+  if (order.menu === 'tomato') {
+    list.push(p('slice_tomato', 'หั่นมะเขือเทศ 6 แว่นตามสูตร', 4.2, Array.from({ length: 6 }, (_, i) => at(.18 + i * .135, 'tomato_cut', { slice: i + 1 }))));
+    list.push(p('assemble_tomato', 'เรียงมะเขือเทศบนขนมปัง', 3.3, [at(.72, 'tomato_plated')]));
+  }
+  list.push(
+    p('garnish', 'เติมเครื่องปรุงและเก็บขอบจาน', 2, [at(.66, 'garnish_contact')]),
+    p('lift_plate', 'สอดนิ้วรองจานแล้วยก', 1.8, [at(.62, 'plate_lifted')]),
+    p('serve_plate', 'ก้าวไปวางจานที่โต๊ะส่ง', 2.8, [at(.2, 'footstep'), at(.68, 'plate_table_contact'), at(.86, 'chef_released_plate')]),
+    p('server_pickup', 'พนักงานเข้ารับจานหลังเชฟปล่อย', 2.8, [at(.16, 'footstep'), at(.52, 'server_plate_contact'), at(.76, 'server_plate_lifted')]),
+  );
+  if (order.pathWillBlock) list.push(p('server_reroute', 'พนักงานปรับเส้นทางไปโต๊ะเดิม', 2, [at(.08, 'route_blocked'), at(.7, 'route_replanned')]));
+  list.push(
+    p('server_walk', 'พนักงานนำจานไปยังลูกค้า', 3.9, [.15, .4, .65, .86].map(f => at(f, 'footstep'))),
+    p('customer_receive', 'ส่งจานให้ลูกค้าตรงกับใบออเดอร์', 1.8, [at(.54, 'customer_plate_contact'), at(.78, 'order_delivered')]),
+    p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 1.6, [at(.6, 'cleanup_complete')]),
+  );
+  return list;
+}
+
+export class MorningSimulation {
+  constructor(config = {}, onEvent = null) {
+    this.onEvent = typeof onEvent === 'function' ? onEvent : typeof config.onEvent === 'function' ? config.onEvent : null;
+    this._run = 0;
+    this._updating = false;
+    this._generation = 0;
+    this.reset(config);
+  }
+
+  reset(overrides = {}) {
+    this.config = { ...DEFAULTS, ...(this.config || {}), ...overrides };
+    delete this.config.onEvent;
+    this.config.orderCount = Math.max(1, Math.min(3, Math.floor(Number(this.config.orderCount) || 3)));
+    this.config.deadlineScale = Math.max(.001, Number(this.config.deadlineScale) || 1);
+    this.config.heatMultiplier = CLAMP(Number(this.config.heatMultiplier) || 1, .05, 3);
+    this.config.closingDuration = Math.max(3, Number(this.config.closingDuration) || 3);
+    if (!['calm', 'standard', 'rush'].includes(this.config.difficulty)) this.config.difficulty = 'standard';
+    if (overrides.orderCount != null && overrides.target == null) this.config.target = 80 * this.config.orderCount;
+    this.config.target = CLAMP(Number(this.config.target) || 240, 1, 100 * this.config.orderCount);
+    this._run++;
+    this._generation++;
+    this._sequence = 0;
+    this._started = false;
+    this._resumeStatus = 'running';
+    const random = randomGenerator(this.config.seed);
+    const difficulty = this.config.difficulty;
+    const orders = ['egg', 'cheese', 'tomato'].slice(0, this.config.orderCount).map((menu, index) => {
+      const paceRoll = random(), heatRoll = random(), placementRoll = random();
+      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .285 : 1);
+      return {
+        id: `MC-${hashSeed(this.config.seed).toString(36)}-${index + 1}`,
+        customerId: `customer-${index + 1}`, customerName: CUSTOMER_NAMES[index],
+        plateId: `plate-${index + 1}`, table: index + 1, index, menu, recipe: MENU[menu],
+        status: 'queued', outcome: null, timeLimit, timer: timeLimit, remaining: timeLimit,
+        acceptedAt: null, expiresAt: null, handoffAt: null, deliveredAt: null,
+        score: 0, scoreBreakdown: { completion: 0, cooking: 0, plating: 0 },
+        workingPace: difficulty === 'calm' ? .98 : difficulty === 'rush' ? .94 + paceRoll * .16 : .97 + paceRoll * .08,
+        heatSetting: (.72 + (heatRoll - .5) * (difficulty === 'calm' ? .025 : difficulty === 'rush' ? .22 : .09)) * this.config.heatMultiplier,
+        placementError: difficulty === 'calm' ? .006 + placementRoll * .008 : difficulty === 'rush' ? .015 + placementRoll * .055 : .007 + placementRoll * .025,
+        gripWillBlock: Boolean(this.config.gripBlocked), pathWillBlock: Boolean(this.config.pathBlocked),
+        gripRetries: 0, routeRetries: 0, chefReleased: false, serverHolding: false,
+        finalFood: null,
+      };
+    });
+    this.state = {
+      seed: this.config.seed, difficulty, run: this._run, status: 'ready', time: 0, elapsed: 0,
+      score: 0, target: this.config.target, maxScore: orders.length * 100,
+      index: 0, orders, currentOrder: orders[0], food: freshFood(),
+      phase: null, visual: {}, ticket: { visible: false, clipped: false, side: 'front' },
+      chef: { station: 'stove', holding: null },
+      server: { state: 'waiting', orderId: null, carryingOrderId: null, route: 'direct', progress: 0 },
+      customers: orders.map(o => ({ id: o.customerId, table: o.table, name: o.customerName, status: 'queued' })),
+      events: [], lastEvent: null, lastMessage: 'พร้อมเปิดร้าน',
+      diagnostics: { gripRetries: 0, routeRetries: 0, expired: 0, duplicateActions: 0, callbackErrors: [] },
+      closingStartedAt: null, completedAt: null, reachedTarget: false,
+    };
+    this._phases = orderPhases(orders[0]);
+    this._phaseIndex = 0;
+    this._enterPhase(this._phases[0], true);
+    return this.state;
+  }
+
+  launch() {
+    if (this.state.status === 'running' || this.state.status === 'closing' || this.state.status === 'complete') return false;
+    const wasReady = this.state.status === 'ready';
+    const generation = this._generation;
+    this.state.status = wasReady ? 'running' : this._resumeStatus;
+    this._started = true;
+    this._emit(wasReady ? 'shift_started' : 'shift_resumed');
+    if (wasReady && generation === this._generation && this.state.status === 'running') this._emit('phase_changed', { next: this.state.phase.id });
+    return true;
+  }
+
+  pause() {
+    if (!['running', 'closing'].includes(this.state.status)) return false;
+    this._resumeStatus = this.state.status;
+    this.state.status = 'paused';
+    this._emit('shift_paused');
+    return true;
+  }
+
+  /** Advance to every contact/deadline boundary, so large dt cannot skip events. */
+  update(dt) {
+    if (this._updating || !Number.isFinite(dt) || dt <= 0 || !['running', 'closing'].includes(this.state.status)) return this.state;
+    this._updating = true;
+    const generation = this._generation;
+    let remaining = dt;
+    let iterations = 0;
+    try {
+      while (remaining > EPS && ['running', 'closing'].includes(this.state.status) && generation === this._generation) {
+        if (++iterations > 4096) throw new Error('Simulation exceeded its bounded transition budget.');
+        const current = this.state.currentOrder;
+        const spec = this._phaseSpec;
+        const elapsed = this.state.phase.elapsed;
+        const nextEvent = spec.events[this._eventIndex];
+        const eventAt = nextEvent ? nextEvent.fraction * spec.duration : Infinity;
+        const untilEvent = Math.max(0, eventAt - elapsed);
+        const untilEnd = Math.max(0, spec.duration - elapsed);
+        const ticking = current && current.acceptedAt !== null && current.handoffAt === null && !current.outcome;
+        const untilDeadline = ticking ? Math.max(0, current.timer) : Infinity;
+        const untilWarning = ticking && !current.warned && current.timer > 15 ? current.timer - 15 : Infinity;
+        const step = Math.min(remaining, untilEvent, untilEnd, untilDeadline, untilWarning);
+        let handledBoundary = false;
+        if (step > EPS) {
+          this._integrate(step);
+          this.state.time += step;
+          this.state.elapsed = this.state.time;
+          this.state.phase.elapsed += step;
+          remaining -= step;
+          if (ticking) current.timer = current.remaining = Math.max(0, current.expiresAt - this.state.time);
+          this._visual();
+        }
+        if (ticking && current.timer <= EPS) {
+          this._expireOrder();
+          continue;
+        }
+        if (ticking && !current.warned && current.timer <= 15 + EPS) {
+          handledBoundary = true;
+          current.warned = true;
+          this._emit('order_time_warning', { remaining: current.timer });
+          if (generation !== this._generation || !['running', 'closing'].includes(this.state.status)) break;
+        }
+        if (nextEvent && this.state.phase.elapsed >= eventAt - EPS) {
+          handledBoundary = true;
+          this._eventIndex++;
+          this._contact(nextEvent.type, nextEvent.detail);
+          if (generation !== this._generation || !['running', 'closing'].includes(this.state.status)) break;
+        }
+        if (this.state.phase.elapsed >= spec.duration - EPS && spec === this._phaseSpec) {
+          handledBoundary = true;
+          this._advancePhase();
+          if (generation !== this._generation) break;
+        }
+        if (step <= EPS && !handledBoundary) break;
+      }
+      if (generation === this._generation) this._visual();
+    } finally {
+      this._updating = false;
+    }
+    return this.state;
+  }
+
+  _integrate(dt) {
+    const food = this.state.food;
+    const order = this.state.currentOrder;
+    const oldHeat = food.heat;
+    const decay = Math.exp(-dt / 4);
+    const heatDose = food.heatTarget * dt + (oldHeat - food.heatTarget) * 4 * (1 - decay);
+    food.heat = CLAMP(food.heatTarget + (oldHeat - food.heatTarget) * decay, 0, 2);
+    if (food.butter > 0) {
+      const melted = Math.min(food.butter, heatDose * .18);
+      food.butter -= melted;
+      food.butterFilm = CLAMP(food.butterFilm + melted);
+    }
+    if (food.eggLocation === 'pan') {
+      food.eggDose += heatDose;
+      food.eggDoneness = CLAMP(food.eggDose / 26, 0, 1.8);
+    }
+    if (food.toastOnHeat) {
+      food.toastDose[food.toastSide] += heatDose;
+      food.toastSides[food.toastSide] = CLAMP(food.toastDose[food.toastSide] / 10.4, 0, 1.8);
+      if (order.menu === 'cheese') food.cheeseMelt = CLAMP(food.cheeseMelt + heatDose / 17, 0, 1.5);
+    }
+    const moisture = food.eggLocation === 'pan' ? .44 + .5 * (1 - CLAMP(food.eggDoneness)) : food.toastOnHeat ? .36 : food.butterFilm > 0 ? .13 : 0;
+    food.sizzle = CLAMP(food.heat * moisture);
+  }
+
+  _contact(type, detail = {}) {
+    const s = this.state, o = s.currentOrder, f = s.food;
+    const customer = s.customers[o.index];
+    switch (type) {
+      case 'order_accepted':
+        if (o.acceptedAt !== null) return this._duplicate(type);
+        o.acceptedAt = s.time; o.expiresAt = s.time + o.timeLimit; o.status = 'cooking';
+        s.ticket.visible = true; customer.status = 'seated'; break;
+      case 'ticket_clipped': s.ticket.clipped = true; break;
+      case 'recipe_opened': s.ticket.side = 'recipe'; break;
+      case 'recipe_closed': s.ticket.side = 'front'; break;
+      case 'heat_started': f.heatTarget = CLAMP(o.heatSetting, 0, 2); break;
+      case 'butter_contact': f.butter = 1; break;
+      case 'egg_contact': f.eggLocation = 'pan'; break;
+      case 'cheese_assembled': f.cheeseAssembled = true; break;
+      case 'toast_contact': f.toastLocation = 'grill'; f.toastOnHeat = true; f.toastSide = 0; break;
+      case 'toast_flipped': f.toastSide = 1; break;
+      case 'toast_lifted': f.toastOnHeat = false; f.toastLocation = 'hand'; break;
+      case 'toast_plated': f.toastLocation = 'plate'; if (o.menu === 'cheese') f.plated = true; break;
+      case 'turner_gripped': s.chef.holding = o.gripWillBlock ? null : 'turner'; break;
+      case 'grip_blocked': s.chef.holding = null; break;
+      case 'grip_retried':
+        o.gripRetries++; s.diagnostics.gripRetries++; s.chef.holding = 'turner'; break;
+      case 'egg_lifted': f.eggLocation = 'turner'; f.eggOnTurner = true; break;
+      case 'egg_plated': f.eggLocation = 'toast'; f.eggOnTurner = false; f.plated = true; break;
+      case 'turner_withdrawn': s.chef.holding = null; break;
+      case 'cheese_cut': f.cheeseCut = true; break;
+      case 'tomato_cut': f.tomatoCuts = Math.max(f.tomatoCuts, detail.slice || 0); break;
+      case 'tomato_plated': f.tomatoPlated = true; f.plated = true; break;
+      case 'garnish_contact': f.seasoning = true; f.basilLeaves = o.menu === 'tomato' ? 3 : 0; break;
+      case 'plate_lifted': f.plateLocation = 'chef'; s.chef.holding = 'plate'; break;
+      case 'plate_table_contact':
+        if (o.outcome || o.handoffAt !== null) return this._duplicate(type);
+        if (!(o.timer > 0) || !f.plated) return this._expireOrder();
+        o.handoffAt = s.time; o.status = 'at_pass'; o.outcome = 'success';
+        o.scoreBreakdown = scoreQuality(o, f);
+        o.score = o.scoreBreakdown.completion + o.scoreBreakdown.cooking + o.scoreBreakdown.plating;
+        f.plateLocation = 'pass'; o.finalFood = JSON.parse(JSON.stringify(f)); s.score += o.score;
+        s.reachedTarget = s.score >= s.target; f.plateLocation = 'pass'; f.heatTarget = 0;
+        detail = { ...detail, score: o.score, components: { ...o.scoreBreakdown }, plateId: o.plateId };
+        break;
+      case 'chef_released_plate': o.chefReleased = true; s.chef.holding = null; break;
+      case 'server_plate_contact':
+        if (!o.chefReleased || o.handoffAt === null) throw new Error('Server touched a plate before supported release.');
+        s.server.orderId = o.id; break;
+      case 'server_plate_lifted':
+        if (!o.chefReleased || o.handoffAt === null) throw new Error('Server lifted an unsupported plate.');
+        o.serverHolding = true; f.plateLocation = 'server';
+        s.server.state = 'carrying'; s.server.carryingOrderId = o.id; break;
+      case 'route_blocked': s.server.state = 'rerouting'; break;
+      case 'route_replanned':
+        o.routeRetries++; s.diagnostics.routeRetries++; s.server.route = 'around-chair'; s.server.state = 'carrying'; break;
+      case 'customer_plate_contact':
+        if (s.server.carryingOrderId !== o.id) throw new Error('A plate reached the wrong customer.');
+        f.plateLocation = 'customer'; break;
+      case 'order_delivered':
+        if (o.deliveredAt !== null) return this._duplicate(type);
+        if (o.outcome !== 'success' || f.plateLocation !== 'customer') throw new Error('Delivery requires a successfully handed-off plate.');
+        o.deliveredAt = s.time; o.status = 'delivered'; o.serverHolding = false;
+        customer.status = 'served'; s.server.state = 'waiting'; s.server.carryingOrderId = null;
+        detail = { ...detail, customerId: o.customerId, table: o.table, plateId: o.plateId, score: o.score }; break;
+      case 'cleanup_complete': s.ticket.visible = false; s.ticket.clipped = false; f.heatTarget = 0; break;
+    }
+    this._visual();
+    this._emit(type, detail);
+  }
+
+  _duplicate(type) {
+    this.state.diagnostics.duplicateActions++;
+    this._emit('duplicate_action_prevented', { action: type });
+  }
+
+  _expireOrder() {
+    const o = this.state.currentOrder;
+    if (o.outcome) return;
+    o.outcome = 'expired'; o.status = 'expired'; o.timer = o.remaining = 0;
+    o.score = 0; o.finalFood = JSON.parse(JSON.stringify(this.state.food));
+    this.state.diagnostics.expired++;
+    this.state.food.heatTarget = 0; this.state.food.toastOnHeat = false;
+    this.state.chef.holding = null; this.state.customers[o.index].status = 'left';
+    // Install cleanup before notifying subscribers; a subscriber can safely reset.
+    this._phases = [phase('cleanup', 'เก็บจานที่หมดเวลา แล้วเริ่มออเดอร์ใหม่', 2.2, [at(.65, 'cleanup_complete')])];
+    this._phaseIndex = 0;
+    this._enterPhase(this._phases[0], true);
+    this._emit('order_expired', { score: 0 });
+  }
+
+  _enterPhase(spec, silent = false) {
+    this._phaseSpec = spec; this._eventIndex = 0;
+    this.state.phase = { id: spec.id, label: spec.label, duration: spec.duration, elapsed: 0, progress: 0, frame: 1 };
+    this.state.lastMessage = spec.label;
+    if (spec.id === 'arrival') this.state.customers[this.state.index].status = 'ordering';
+    if (spec.id === 'server_pickup') this.state.server.state = 'approaching';
+    if (spec.id === 'server_walk') this.state.server.state = 'carrying';
+    this._visual();
+    if (!silent) this._emit('phase_changed', { next: spec.id });
+  }
+
+  _advancePhase() {
+    if (this.state.phase.id === 'closing') {
+      this.state.status = 'complete'; this.state.completedAt = this.state.time;
+      this.state.phase.progress = 1;
+      this._emit('shift_complete', { score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget });
+      return;
+    }
+    this._phaseIndex++;
+    if (this._phaseIndex < this._phases.length) { this._enterPhase(this._phases[this._phaseIndex]); return; }
+    const unfinished = this.state.orders.some(o => !o.outcome || (o.outcome === 'success' && o.deliveredAt === null));
+    if (this.state.index + 1 < this.state.orders.length) {
+      // The next customer only advances after the preceding slot's cleanup.
+      this.state.index++;
+      this.state.currentOrder = this.state.orders[this.state.index];
+      this.state.food = freshFood();
+      this.state.ticket = { visible: false, clipped: false, side: 'front' };
+      this.state.server = { state: 'waiting', orderId: null, carryingOrderId: null, route: 'direct', progress: 0 };
+      this._phases = orderPhases(this.state.currentOrder); this._phaseIndex = 0;
+      this._enterPhase(this._phases[0]);
+    } else {
+      if (unfinished) throw new Error('Closing attempted before every successful plate reached its customer.');
+      const generation = this._generation;
+      this.state.status = 'closing'; this._resumeStatus = 'closing'; this.state.closingStartedAt = this.state.time;
+      this.state.reachedTarget = this.state.score >= this.state.target;
+      this._enterPhase(phase('closing', this.state.reachedTarget ? 'จบกะแล้ว · ถึงเป้าหมายวันนี้' : 'จบกะแล้ว · พรุ่งนี้เริ่มใหม่ได้', this.config.closingDuration));
+      if (generation === this._generation) this._emit('shift_closing', { score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget });
+    }
+  }
+
+  _visual() {
+    const s = this.state;
+    if (!s.phase) return;
+    const id = s.phase.id, p = CLAMP(s.phase.elapsed / s.phase.duration);
+    s.phase.progress = p; s.phase.frame = Math.floor(s.phase.elapsed * 24) + 1;
+    let focus = 'pan', leftPose = 'rest', rightPose = 'rest', tool = null, station = 'stove';
+    if (['arrival', 'accept_order'].includes(id)) { focus = 'customer'; rightPose = id === 'accept_order' ? 'pinch' : 'rest'; }
+    if (['clip_ticket', 'read_recipe'].includes(id)) { focus = 'ticket'; rightPose = 'pinch'; }
+    if (['butter_pan', 'crack_egg'].includes(id)) { rightPose = 'pinch'; leftPose = id === 'crack_egg' ? 'pinch' : 'rest'; }
+    if (['toast_down', 'flip_toast', 'toast_plate', 'assemble_cheese', 'assemble_tomato', 'garnish'].includes(id)) rightPose = 'pinch';
+    if (['grip_turner', 'grip_retry', 'transfer_egg'].includes(id)) { leftPose = 'handle'; rightPose = 'handle'; tool = 'turner'; }
+    if (id === 'transfer_egg' && p > .48) focus = 'plate';
+    if (['slice_tomato', 'cut_cheese'].includes(id)) { focus = 'board'; leftPose = 'pinch'; rightPose = 'handle'; tool = 'knife'; }
+    if (['garnish', 'toast_plate', 'assemble_tomato'].includes(id)) focus = 'plate';
+    if (['lift_plate', 'serve_plate'].includes(id)) { focus = 'plate'; rightPose = 'support'; leftPose = 'support'; station = id === 'serve_plate' ? 'pass' : 'plating'; }
+    if (['server_pickup', 'server_reroute', 'server_walk', 'customer_receive'].includes(id)) { focus = id === 'server_walk' || id === 'customer_receive' ? 'customer' : 'pass'; station = 'pass'; }
+    if (id === 'closing') focus = 'overview';
+    s.visual = { focus, station, tool, leftPose, rightPose, hands: { leftPose, rightPose }, ticketSide: s.ticket.side, frame: s.phase.frame, progress: p };
+    s.chef.station = station;
+    s.server.progress = ['server_walk', 'server_pickup', 'server_reroute', 'customer_receive'].includes(id) ? p : 0;
+    // A stable, non-blinking warning state is used by both 2D HUD and ticket.
+    s.timerWarning = Boolean(s.currentOrder?.acceptedAt !== null && s.currentOrder?.timer <= 15 && !s.currentOrder?.outcome);
+  }
+
+  _emit(type, detail = {}) {
+    const event = {
+      type, time: this.state.time, sequence: ++this._sequence, run: this._run,
+      orderId: this.state.currentOrder?.id || null, menu: this.state.currentOrder?.menu || null,
+      phase: this.state.phase?.id || null, detail,
+    };
+    this.state.events.push(event);
+    if (this.state.events.length > 512) this.state.events.shift();
+    this.state.lastEvent = event;
+    try { this.onEvent?.(event); }
+    catch (error) {
+      this.state.diagnostics.callbackErrors.push(String(error?.message || error));
+      if (this.state.diagnostics.callbackErrors.length > 8) this.state.diagnostics.callbackErrors.shift();
+    }
+    return event;
+  }
+
+  /** Read-only JSON audit snapshot suitable for a creator's download button. */
+  audit() {
+    return JSON.parse(JSON.stringify({
+      game: 'Morning Counter', schemaVersion: 1, config: this.config,
+      status: this.state.status, elapsed: this.state.time,
+      score: this.state.score, target: this.state.target, reachedTarget: this.state.reachedTarget,
+      closingStartedAt: this.state.closingStartedAt, completedAt: this.state.completedAt,
+      orders: this.state.orders, diagnostics: this.state.diagnostics, events: this.state.events,
+    }));
+  }
+}
+
+export function createSimulation(config = {}, onEvent = null) { return new MorningSimulation(config, onEvent); }
