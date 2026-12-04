@@ -101,9 +101,9 @@ function orderPhases(order) {
   const list = [
     p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', [3.0, 3.6, 4.3][order.index] || 3.6),
     p('accept_order', 'รับใบออเดอร์จากลูกค้า', 2.2, [at(.55, 'order_accepted')]),
-    p('read_recipe', 'ถือใบออเดอร์ พลิกอ่านสูตรก่อนหนีบ', 6, [at(.18, 'recipe_opened'), at(.90, 'recipe_closed')]),
+    p('read_recipe', 'ถือใบออเดอร์ อ่านสูตรก่อนหนีบ', 3, [at(.18, 'recipe_opened'), at(.90, 'recipe_closed')]),
     p('clip_ticket', 'หนีบใบออเดอร์ที่อ่านแล้วบนราว', 1.6, [at(.64, 'ticket_clipped')]),
-    p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.18, 'heat_started')]),
+    p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.50, 'heat_started')]),
     p('oil_pan', 'หยิบขวดน้ำมัน เทลงกระทะ แล้วเก็บกลับ', 4.8, [at(.52, 'oil_contact'), at(.9, 'oil_returned')]),
     p('butter_pan', 'หยิบเนยจากถาดแล้ววางลงกระทะ', 4, [at(.58, 'butter_contact')]),
   ];

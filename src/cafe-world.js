@@ -123,8 +123,9 @@ export function sampleGuestPose(state,index) {
   // The paper remains pinched until the chef's contact event, not until an
   // arbitrary early point in the reach. Opening the fingers and lowering the
   // arm follow the handoff rather than pulling the ticket out of the chef's hand.
-  const ordering=current?(phase==='arrival'?smooth((p-.74)/.26):phase==='accept_order'?1-smooth((p-.55)/.45):0):0;
-  return {position,yaw,sit,scoot,walk,distance,visible,seatAge,ordering,lean:.12*ordering,order};
+  const ordering=current?(phase==='arrival'?smooth((p-.74)/.26):phase==='accept_order'?1-smooth((p-.58)/.42):0):0;
+  const paperRelease=current&&phase==='accept_order'?smooth((p-.55)/.035)*(1-smooth((p-.68)/.25)):0;
+  return {position,yaw,sit,scoot,walk,distance,visible,seatAge,ordering,paperRelease,lean:.12*ordering,order};
 }
 
 const PALM_LOCAL=V(0,-.035,0);
@@ -139,6 +140,9 @@ function guestOfferArm(pose) {
   // lowering an opened hand. A straight diagonal return cuts through wood.
   wrist.y+=Math.sin((pose.ordering||0)*Math.PI)*.17;
   const quaternion=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.05)).slerp(offerRotation,pose.ordering||0);
+  // Clear the paper's outside edge in its own plane before uncurling the
+  // donor index. A body-axis retreat can push a pad through the tilted page.
+  wrist.add(V(.026*(pose.paperRelease||0),0,0).applyQuaternion(quaternion));
   return {wrist,quaternion};
 }
 export function sampleOrderGrip(state={index:0,status:'running',phase:{id:'accept_order',progress:0},orders:[{acceptedAt:null}]},index=state?.index??0) {
@@ -263,10 +267,14 @@ function createHand(skin,nails,side) {
     box(pose,.062,.068,.025,skin,[0,-.035,0],.012);
     for(let i=0;i<4;i++){
       const lengths=[[.016,.012,.009],[.018,.014,.010],[.017,.013,.010],[.014,.011,.008]][i];
-      const angles=mode==='rim'?[.08,1.40,2.05]:mode==='ticket'?(i===0?[.39,1.48,1.94]:[.55,1.22,1.85]):[.07,.15,.25];
+      const angles=mode==='rim'?[.08,1.40,2.05]:mode==='ticket'?(i===0?[.39,1.48,1.94]:[.35,.72,1.18]):[.07,.15,.25];
       let at=V(-.0225+i*.015,-.069,0);const radius=i===3?.0051:.0057;
       for(let j=0;j<3;j++){
         const next=at.clone().add(V(0,-Math.cos(angles[j])*lengths[j],Math.sin(angles[j])*lengths[j]));
+        // The index hooks around the paper's side edge. Its pad retains the
+        // measured pinch point; the middle joint stays outside the sheet
+        // instead of cutting through it on the way back to that pad.
+        if(mode==='ticket'&&i===0&&side>0){next.x=-.0225+[.005,.010,0][j];next.z+=[0,.010,-.010][j];}
         rod(pose,at.toArray(),next.toArray(),radius*(1-j*.11),skin);
         bead(radius*(1-j*.11),skin,at.toArray());at=next;
       }
@@ -438,7 +446,7 @@ function createPerson(index,isServer=false) {
     arms.push({...arm,side,hand});
   }
   const palms=[new THREE.Vector3(),new THREE.Vector3()];
-  function update({position,yaw=0,walk=0,distance=0,sit=0,scoot=0,lean=0,crouch=0,time=0,handTargets=null,ordering=0,drinking=false,ticketGrip=0,rimGrip=0}) {
+  function update({position,yaw=0,walk=0,distance=0,sit=0,scoot=0,lean=0,crouch=0,time=0,handTargets=null,ordering=0,paperRelease=0,drinking=false,ticketGrip=0,rimGrip=0}) {
     root.position.copy(position);root.rotation.y=yaw;
     const stride=distance*11.6,hipY=lerp(.93,.595,sit)-crouch+(walk?Math.sin(stride*2)*.009:0);
     hips.position.y=hipY;spine.position.y=hipY;spine.rotation.x=lean+(sit>.98?.025:0);
@@ -466,7 +474,7 @@ function createPerson(index,isServer=false) {
         target=wrist.sub(spine.position).applyQuaternion(invSpine);
         handRotation.premultiply(invSpine);
       }else if(ordering&&arm.side>0){
-        const offer=guestOfferArm({distance,sit,walk,ordering});
+        const offer=guestOfferArm({distance,sit,walk,ordering,paperRelease});
         target=offer.wrist.sub(spine.position).applyQuaternion(invSpine);handRotation.copy(offer.quaternion).premultiply(invSpine);
       }else if(sit>.02){target=V(arm.side*.16,lerp(.64,.69,sit)-hipY,lerp(.04,.20,sit)).applyQuaternion(invSpine);handRotation.setFromEuler(new THREE.Euler(-.65,0,-arm.side*.08));}
       else{target=V(arm.side*.225,-.10,Math.sin(stride+(arm.side>0?0:Math.PI))*.095*walk+.025);handRotation.setFromEuler(new THREE.Euler(0,0,arm.side*.05));}
@@ -561,7 +569,7 @@ export function createCafeWorld() {
         }
       }
       const phase=state.phase?.id,p=state.phase?.progress||0;
-      const ticketGrip=i!==state.index?0:phase==='arrival'?1:phase==='accept_order'?1-smooth((p-.55)/.16):0;
+      const ticketGrip=i!==state.index?0:phase==='arrival'?1:phase==='accept_order'?1-smooth((p-.58)/.13):0;
       const palms=person.update({...pose,time,handTargets,drinking,lean:lean+(pose.lean||0),ticketGrip});
       if(handTargets?.[0])cupContactError=Math.max(cupContactError,palms[0].distanceTo(handTargets[0]));
     });

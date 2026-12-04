@@ -307,14 +307,15 @@ test('Canvas reads the physical held recipe before clipping, with no floating re
   const renderer=captureScene(v2Layout),state=stateAt('read_recipe');
   state.phase.progress=.5;state.ticket.side='recipe';
   const calls=renderer.render(state),frame=renderer.scene.lastFrame;
-  assert.equal(frame.ticket.owner,'chef');assert.equal(frame.ticket.side,'recipe');assert.equal(frame.ticket.held,true);
+  assert.equal(frame.ticket.owner,'chef');assert.equal(frame.ticket.side,'front');assert.equal(frame.ticket.reading,true);assert.equal(frame.ticket.held,true);
   assert.equal(state.ticket.clipped,false);assert.equal(calls.hand.length,2,'Both hands support the paper at its edges.');
-  assert.equal(calls.text.filter(text=>text==='RECIPE').length,1,'There is one recipe, printed on the actual paper.');
+  assert.equal(calls.text.filter(text=>text==='METHOD').length,1,'There is one method, printed on the actual order face.');
   assert.ok(calls.text.some(text=>text.startsWith('1. ')));assert.ok(calls.text.some(text=>text.startsWith('2. ')));assert.ok(calls.text.some(text=>text.startsWith('3. ')));
   assert.equal(calls.text.some(text=>/[\u0e00-\u0e7f]/.test(text)),false);
   assert.ok(frame.zoom>1,'The camera approaches the held recipe while it is read.');
-  const clipped=stateAt('heat_pan');renderer.render(clipped);
+  const clipped=stateAt('heat_pan'),clippedCalls=renderer.render(clipped);
   assert.equal(renderer.scene.lastFrame.ticket.owner,'rail');assert.equal(renderer.scene.lastFrame.ticket.side,'front');assert.equal(renderer.scene.lastFrame.ticket.held,false);
+  assert.ok(clippedCalls.text.includes('METHOD'),'The method remains on the same face after clipping.');
   assert.notDeepEqual(renderer.scene.lastFrame.ticket.worldPosition,frame.ticket.worldPosition,'The same paper moves from hand to rail after reading.');
 });
 

@@ -11,7 +11,7 @@ function advanceUntil(sim,predicate,step=.02){
   assert.fail('The requested physical stage was not reached.');
 }
 
-test('the received ticket stays in the chef hand while reading, then turns front and clips',()=>{
+test('the received ticket stays in the chef hand for a short read before clipping',()=>{
   const contacts=[];let sim;
   sim=new MorningSimulation({orderCount:1},event=>{
     if(['order_accepted','recipe_opened','recipe_closed','ticket_clipped','heat_started'].includes(event.type))contacts.push({event,ticket:structuredClone(sim.state.ticket)});
@@ -20,7 +20,7 @@ test('the received ticket stays in the chef hand while reading, then turns front
   advanceUntil(sim,state=>state.phase.id==='read_recipe'&&state.ticket.side==='recipe');
   assert.equal(sim.state.ticket.visible,true);
   assert.equal(sim.state.ticket.clipped,false);
-  assert.ok(sim.state.phase.duration>=5.8,'The physical recipe has an intentional reading hold.');
+  near(sim.state.phase.duration,3*sim.state.currentOrder.workingPace);
   sim.pause();const held=structuredClone(sim.state.ticket),time=sim.state.time;sim.update(50);
   assert.deepEqual(sim.state.ticket,held);assert.equal(sim.state.time,time);
   sim.launch();sim.update(999);
@@ -28,7 +28,7 @@ test('the received ticket stays in the chef hand while reading, then turns front
   assert.deepEqual(contacts.map(entry=>entry.ticket.clipped),[false,false,false,true,true]);
   assert.deepEqual(contacts.map(entry=>entry.ticket.side),['front','recipe','front','front','front']);
   const read=contacts[2].event.time-contacts[1].event.time;
-  assert.ok(read>4.1&&read<4.6,'The recipe back remains readable for over four seconds at 1×.');
+  assert.ok(read>2&&read<2.3,'The short reading window fits within a three-second action at 1×.');
 });
 
 test('each cheese slice owns a grill slot, flip, heat history and final assembly contact',()=>{

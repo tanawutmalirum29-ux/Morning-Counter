@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "build": "39c84cbd085299fdf83f",
-  "totalBytes": 1380051,
+  "build": "131050e730fac14fb7b4",
+  "totalBytes": 1395917,
   "assets": [
     {
       "path": "./assets/cormorant-garamond-latin-500-italic-x2m7Zw48.woff2",
@@ -24,9 +24,9 @@
       "bytes": 8416
     },
     {
-      "path": "./assets/index-BkrRy8fY.js",
-      "sha256": "bc6764fce5826eae39dd3c2aeaca96fc6ac5abb1af73cc270d5becec806693c9",
-      "bytes": 261152
+      "path": "./assets/index-Bgj3VtnT.js",
+      "sha256": "fe59a606a44c3db0c75a25d54a9883bbf214f3068c2fcf142d9c6eb85bdf7ca1",
+      "bytes": 278366
     },
     {
       "path": "./assets/index-ulS4ih9V.css",
@@ -79,9 +79,9 @@
       "bytes": 8812
     },
     {
-      "path": "./assets/three-6JTPL_En.js",
-      "sha256": "df541f9e4fbd5d19083a7dcdf24c7a6883f906dc6733ba1ccf04ca7f82e61c66",
-      "bytes": 530561
+      "path": "./assets/three-DPaWSJUQ.js",
+      "sha256": "d5e2e84cf18efd612bea569d9e585472c5a34615ffb9a79e38e934b1c5c10946",
+      "bytes": 529213
     },
     {
       "path": "./icon.svg",
@@ -90,7 +90,7 @@
     },
     {
       "path": "./index.html",
-      "sha256": "69bd48f0a7780e39b0722c26236b4513aab56624640d6e16781d0603b1c7bf18",
+      "sha256": "b8574e720e6d3a0d76dd959e15ddb6e4ab0fe202166053e3055b5c31a35ec347",
       "bytes": 912
     },
     {

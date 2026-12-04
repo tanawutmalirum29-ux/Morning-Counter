@@ -6,7 +6,7 @@ import { Vector3 } from 'three';
  */
 export function createChefReachFitter(){
   const up=new Vector3(0,1,0),offset=new Vector3(0,.28,-.10),lateral=new Vector3(),center=new Vector3(),names=['left','right'];
-  const reach=.493;
+  const reach=.493, minimumReach=.17;
   return function fit(position,target,grips){
     for(let iteration=0;iteration<16;iteration++){
       let correction=0;
@@ -19,6 +19,15 @@ export function createChefReachFitter(){
         if(Math.abs(dy)>reach*.96){const y=center.y+Math.sign(dy)*reach*.96;correction+=Math.abs(y-position.y);position.y=y;dy=position.y-center.y;}
         const radius=Math.sqrt(Math.max(0,reach*reach-dy*dy)),dx=position.x-center.x,dz=position.z-center.z,distance=Math.hypot(dx,dz);
         if(distance>radius){const scale=radius/distance;position.x=center.x+dx*scale;position.z=center.z+dz*scale;correction+=distance-radius;}
+        // Do not let an advancing body overtake an approaching free wrist.
+        // Near the shoulder the arm axis can invert in a single frame, even
+        // though the fingertip path itself is continuous. Keep the shoulder
+        // behind that wrist with enough room for a folded, fixed-length arm.
+        const closeX=position.x-center.x,closeZ=position.z-center.z;
+        if(closeX*closeX+dy*dy+closeZ*closeZ<minimumReach*minimumReach){
+          const z=center.z+Math.sqrt(Math.max(0,minimumReach*minimumReach-closeX*closeX-dy*dy));
+          correction+=Math.abs(z-position.z);position.z=z;
+        }
       }
       if(correction<1e-6)break;
     }

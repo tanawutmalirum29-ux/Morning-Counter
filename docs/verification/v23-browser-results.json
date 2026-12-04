@@ -1,0 +1,289 @@
+{
+  "release": "2.3.0",
+  "build": "131050e730fac14fb7b4",
+  "module": "index-Bgj3VtnT.js",
+  "renderer": "Canvas fallback; WebGL unavailable in the supported cloud browser",
+  "layoutChecks": [
+    {
+      "ratio": "Portrait",
+      "mode": "hosted",
+      "viewport": [
+        360,
+        640
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640,
+        "right": 360,
+        "bottom": 640
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Portrait",
+      "mode": "hosted",
+      "viewport": [
+        844,
+        390
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 312.31,
+        "y": 0,
+        "width": 219.36,
+        "height": 390,
+        "right": 531.67,
+        "bottom": 390
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Portrait",
+      "mode": "hosted",
+      "viewport": [
+        1280,
+        800
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 415,
+        "y": 0,
+        "width": 450,
+        "height": 800,
+        "right": 865,
+        "bottom": 800
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Landscape",
+      "mode": "hosted",
+      "viewport": [
+        360,
+        640
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 0,
+        "y": 218.75,
+        "width": 360,
+        "height": 202.5,
+        "right": 360,
+        "bottom": 421.25
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Landscape",
+      "mode": "hosted",
+      "viewport": [
+        844,
+        390
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 75.33,
+        "y": 0,
+        "width": 693.33,
+        "height": 390,
+        "right": 768.66,
+        "bottom": 390
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Landscape",
+      "mode": "hosted",
+      "viewport": [
+        1280,
+        800
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 0,
+        "y": 40,
+        "width": 1280,
+        "height": 720,
+        "right": 1280,
+        "bottom": 760
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Square",
+      "mode": "hosted",
+      "viewport": [
+        360,
+        640
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 0,
+        "y": 140,
+        "width": 360,
+        "height": 360,
+        "right": 360,
+        "bottom": 500
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Square",
+      "mode": "hosted",
+      "viewport": [
+        844,
+        390
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 227,
+        "y": 0,
+        "width": 390,
+        "height": 390,
+        "right": 617,
+        "bottom": 390
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Square",
+      "mode": "hosted",
+      "viewport": [
+        1280,
+        800
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 240,
+        "y": 0,
+        "width": 800,
+        "height": 800,
+        "right": 1040,
+        "bottom": 800
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Portrait",
+      "mode": "creator",
+      "viewport": [
+        1280,
+        800
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 497.42,
+        "y": 114,
+        "width": 337.5,
+        "height": 600,
+        "right": 834.92,
+        "bottom": 714
+      },
+      "pass": true
+    },
+    {
+      "ratio": "Portrait",
+      "mode": "creator",
+      "viewport": [
+        360,
+        640
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 36.28,
+        "y": 64,
+        "width": 287.42,
+        "height": 511,
+        "right": 323.7,
+        "bottom": 575
+      },
+      "pass": true
+    }
+  ],
+  "completed": {
+    "canvasLabel": "Morning Counter. Day 1. Daily goal reached. Thank you! Score 283 of 300. 3 of 3 dishes served.",
+    "score": 283,
+    "maxScore": 300,
+    "delivered": 3,
+    "hostStatus": "Current take requested stop after final hold",
+    "nextButton": {
+      "enabled": true,
+      "label": "Next day: start day 2",
+      "x": 97.2,
+      "y": 379,
+      "width": 165.59,
+      "height": 44,
+      "right": 262.8,
+      "bottom": 423
+    },
+    "viewport": [
+      360,
+      640
+    ],
+    "pageOverflow": [
+      0,
+      0
+    ]
+  },
+  "nextDay": {
+    "action": "Clicked the real Next day: start day 2 button",
+    "canvasLabel": "Morning Counter. Day 2. Take the next order. Score 0 of 300. 0 of 3 dishes served.",
+    "seedInputValue": "31",
+    "nextButtonVisible": false,
+    "pauseLabel": "Morning Counter. Day 2. Taking a little break. Score 0 of 300. 0 of 3 dishes served."
+  },
+  "seedSetup": {
+    "initialInputValue": "30",
+    "attemptedInputValue": "29",
+    "inputValueAtCompletion": "29",
+    "simulationSeedEditConfirmed": false,
+    "note": "The seed-field edit during fixture setup was not confirmed as applied to the simulation before the SDK restart. Browser evidence is used for full-shift completion, day/score/served reset and layout, not to claim a verified 29-to-30 seed increment. Deterministic seed checks are in the separate simulation audit."
+  }
+}

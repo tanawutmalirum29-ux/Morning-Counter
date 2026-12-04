@@ -1,0 +1,447 @@
+{
+  "release": "2.3.0",
+  "buildId": "131050e730fac14fb7b4",
+  "scope": "Actual Three.js meshes, skeletons and cameras rendered with CPU Blender. Not browser screenshots or an FPS measurement.",
+  "sourceSha256": {
+    "src/chef-kitchen.js": "48baf762a525ba366b3f19a4b8c5b28d630f5c3456d72770c407e4b748f46e84",
+    "src/chef-elbow.js": "ae75f04082ad55364b015940dffc2a59c4f51afdfb62ea129f3dded1343c2f91",
+    "src/chef-view.js": "1d5732885ec21013ec75d85997d5871598c69d88381224fe858117c9a22b04fb",
+    "src/hand-rig.js": "05c64dcbdf2e633660bdea118afd004a12a641695387052259c8d8b9cff2b21e",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/scene.js": "77083c11d4aa432d53d393933d56121f6b2b6e10c30c2a922ecb4e13a50f448e",
+    "src/simulation.js": "dea6db9179a68d2307e61e6fc2b427b4c352f6fbb6afd9e0ee7458eac041e4a3"
+  },
+  "finalStills": [
+    {
+      "name": "egg-read_recipe-0_50-portrait",
+      "state": {
+        "time": 6.597757071597497,
+        "menu": "egg",
+        "phase": "read_recipe",
+        "progress": 0.5000000000000001,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.14,
+          1.47,
+          0.4
+        ],
+        "target": [
+          -0.14,
+          1.32,
+          0.17
+        ],
+        "fov": 70
+      }
+    },
+    {
+      "name": "egg-heat_pan-0_50-portrait",
+      "state": {
+        "time": 10.339768545040931,
+        "menu": "egg",
+        "phase": "heat_pan",
+        "progress": 0.5,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.48,
+          0.24
+        ],
+        "target": [
+          -0.32108487808881747,
+          1.0139802512007248,
+          -0.09201960541769377
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-oil_pan-0_55-portrait",
+      "state": {
+        "time": 13.628799682225425,
+        "menu": "egg",
+        "phase": "oil_pan",
+        "progress": 0.55,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.48,
+          0.26
+        ],
+        "target": [
+          -0.3327486423086079,
+          1.0809035778132026,
+          -0.12623541307286865
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-butter_pan-0_40-portrait",
+      "state": {
+        "time": 17.33142156121173,
+        "menu": "egg",
+        "phase": "butter_pan",
+        "progress": 0.4,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.3871450167368534,
+          1.48,
+          0.09284742468415941
+        ],
+        "target": [
+          -0.3871450167368534,
+          1.0519992441421013,
+          -0.2871525753158406
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-crack_egg-0_44-portrait",
+      "state": {
+        "time": 21.601253600382705,
+        "menu": "egg",
+        "phase": "crack_egg",
+        "progress": 0.44,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.3805837087960168,
+          1.48,
+          0.20236120269461247
+        ],
+        "target": [
+          -0.35,
+          1.075,
+          -0.12
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-crack_egg-0_65-portrait",
+      "state": {
+        "time": 22.511153232346302,
+        "menu": "egg",
+        "phase": "crack_egg",
+        "progress": 0.65,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.48,
+          0.26
+        ],
+        "target": [
+          -0.35,
+          1.075,
+          -0.12
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-toast_down-0_18-portrait",
+      "state": {
+        "time": 24.61258809664294,
+        "menu": "egg",
+        "phase": "toast_down",
+        "progress": 0.18,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -1.4885199174825159,
+          1.48,
+          -0.11118856156165668
+        ],
+        "target": [
+          -1.475212700997354,
+          1.0177742723386933,
+          -0.42720740891512315
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "cheese-add_cheese-0_38-portrait",
+      "state": {
+        "time": 119.38956339465804,
+        "menu": "cheese",
+        "phase": "add_cheese",
+        "progress": 0.38,
+        "score": 94,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.06331028283183415,
+          1.48,
+          -0.07937761042645808
+        ],
+        "target": [
+          0.07555555555555526,
+          1.0382770919067215,
+          -0.37573388203017827
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "tomato-garnish-0_48-portrait",
+      "state": {
+        "time": 226.68398693228318,
+        "menu": "tomato",
+        "phase": "garnish",
+        "progress": 0.48,
+        "score": 188,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.49236002209891094,
+          1.48,
+          0.36211740923204677
+        ],
+        "target": [
+          0.48,
+          1.047,
+          0.02
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-grip_turner-0_70-portrait",
+      "state": {
+        "time": 56.40589926284955,
+        "menu": "egg",
+        "phase": "grip_turner",
+        "progress": 0.7,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.17597656249999993,
+          1.48,
+          0.3707421875000001
+        ],
+        "target": [
+          -0.1899226409522765,
+          1.1106270347613774,
+          0.0690788971657666
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "tomato-assemble_tomato-0_35-portrait",
+      "state": {
+        "time": 219.6308231625988,
+        "menu": "tomato",
+        "phase": "assemble_tomato",
+        "progress": 0.35,
+        "score": 188,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.499193780031629,
+          1.48,
+          0.22525010600520834
+        ],
+        "target": [
+          0.51,
+          1.035,
+          -0.1
+        ],
+        "fov": 74
+      }
+    },
+    {
+      "name": "egg-lift_plate-0_50-portrait",
+      "state": {
+        "time": 69.60656497925072,
+        "menu": "egg",
+        "phase": "lift_plate",
+        "progress": 0.5,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.51,
+          1.48,
+          0.28
+        ],
+        "target": [
+          0.51,
+          1.035,
+          -0.1
+        ],
+        "fov": 74
+      }
+    }
+  ],
+  "liveReplay": {
+    "stepSeconds": 0.016,
+    "poses": 16366,
+    "sampledSleeveIntrusion": null,
+    "heldWristMaxByPhase": {
+      "accept_order": {
+        "p": 0.539905407038547,
+        "side": 0,
+        "angle": 72.64572656369984,
+        "amt": 0
+      },
+      "read_recipe": {
+        "p": 0.49881549789963364,
+        "side": 1,
+        "angle": 48.73188818190387,
+        "amt": 0
+      },
+      "clip_ticket": {
+        "p": 0.6430207966168119,
+        "side": 0,
+        "angle": 79.06376193062769,
+        "amt": 0
+      },
+      "heat_pan": {
+        "p": 0.37648218200416933,
+        "side": 1,
+        "angle": 45.12086704300147,
+        "amt": 0
+      },
+      "oil_pan": {
+        "p": 0.5050427829637921,
+        "side": 1,
+        "angle": 66.55574646356007,
+        "amt": 0
+      },
+      "butter_pan": {
+        "p": 0.20218768111415072,
+        "side": 1,
+        "angle": 68.62068474459996,
+        "amt": 0
+      },
+      "crack_egg": {
+        "p": 0.3769345210564728,
+        "side": 0,
+        "angle": 73.94454020747818,
+        "amt": 0
+      },
+      "toast_down": {
+        "p": 0.7203647568152431,
+        "side": 1,
+        "angle": 66.31390708499131,
+        "amt": 0
+      },
+      "flip_toast": {
+        "p": 0.4350820660412808,
+        "side": 1,
+        "angle": 84.82078004437582,
+        "amt": 0
+      },
+      "toast_plate": {
+        "p": 0.4823229880593455,
+        "side": 1,
+        "angle": 79.49027554510424,
+        "amt": 0
+      },
+      "grip_turner": {
+        "p": 0.579664185328158,
+        "side": 1,
+        "angle": 84.00060593464207,
+        "amt": 0
+      },
+      "transfer_egg": {
+        "p": 0.47354727188126017,
+        "side": 1,
+        "angle": 63.17116019893854,
+        "amt": 0
+      },
+      "garnish": {
+        "p": 0.32167907408085855,
+        "side": 1,
+        "angle": 79.9397854543976,
+        "amt": 0
+      },
+      "lift_plate": {
+        "p": 0.84926103036406,
+        "side": 1,
+        "angle": 66.0186974441115,
+        "amt": 0
+      },
+      "serve_plate": {
+        "p": 0.22170335691422927,
+        "side": 0,
+        "angle": 39.55668072369017,
+        "amt": 0
+      },
+      "arrival": {
+        "p": 0.5195987396910992,
+        "side": 1,
+        "angle": 52.87598719937879,
+        "amt": 0
+      },
+      "add_cheese": {
+        "p": 0.20053280387113,
+        "side": 1,
+        "angle": 43.83651079303792,
+        "amt": 0
+      },
+      "assemble_cheese": {
+        "p": 0.5328558733706347,
+        "side": 1,
+        "angle": 75.8685817970634,
+        "amt": 0
+      },
+      "cut_cheese": {
+        "p": 0.6173859804991045,
+        "side": 1,
+        "angle": 70.71788404068893,
+        "amt": 0
+      },
+      "slice_tomato": {
+        "p": 0.26968344931933447,
+        "side": 0,
+        "angle": 73.05001694482586,
+        "amt": 0
+      },
+      "assemble_tomato": {
+        "p": 0.21513467210807885,
+        "side": 0,
+        "angle": 70.9464345509317,
+        "amt": 0
+      }
+    }
+  },
+  "continuousDevelopmentReview": {
+    "frames": 253,
+    "samplingFps": 12,
+    "simulationHz": 60,
+    "checkedHandTransforms": 344,
+    "checkedFingerJoints": 1032,
+    "maximumImportWorldErrorMeters": 1.7881393432617188e-07,
+    "scope": "Earlier continuous approach/hold/release review; the final nail-facing, secondary grip and camera refinements are covered by final-source stills and regression tests."
+  }
+}

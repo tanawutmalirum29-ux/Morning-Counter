@@ -1,11 +1,11 @@
 import { loadAsset } from './studio.js';
 import { Vector3 } from 'three';
-import { gameMenu, customerName } from './game-copy.js';
 import { CAFE, sampleGuestPose, sampleServerPose, sampleOrderGrip, plateAtTable } from './cafe-world.js';
 import { KITCHEN_ANCHORS, oilSweepPoint } from './chef-kitchen.js';
 import { computePlatePose } from './scene.js';
 import { activeServiceState, serviceStateForOrder } from './simulation.js';
 import { sampleTicketPose, TICKET_READING, TICKET_SIZE } from './ticket-motion.js';
+import { paintTicketFace } from './ticket-art.js';
 import { sampleBasilBundle, BASIL_PLACEMENTS } from './ingredient-motion.js';
 
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
@@ -431,10 +431,9 @@ export class CanvasKitchenScene {
     if(l.points?.timer){const q=ref('timer',[.64,.39]),tw=project?project.radius([.38,1.02,-.54],.055)*2:w*.054,th=tw*.44;round(c,q[0]-tw/2,q[1]-th/2,tw,th,1,'#315447');c.textAlign='center';c.textBaseline='middle';c.fillStyle=s.timerWarning?'#f3bf61':'#fff4d9';c.font=`500 ${tw*.33}px monospace`;const n=Math.ceil(o.timer);c.fillText(ready?'--:--':`${Math.floor(n/60).toString().padStart(2,'0')}:${(n%60).toString().padStart(2,'0')}`,q[0],q[1]);c.textBaseline='alphabetic';}
     if(paper.visible){
       const q=project?project(paper.position):id==='read_recipe'?[w*.49,h*.46]:ticket,tw=TICKET_SIZE[0]*1000,th=TICKET_SIZE[1]*1000;
-      const paperNormal=new Vector3(0,0,1).applyQuaternion(paper.quaternion),back=id==='read_recipe'&&paperNormal.z<0;
       const axis=(x,y)=>project?project(new Vector3(x,y,0).applyQuaternion(paper.quaternion).add(paper.position)):[q[0]+x*r*.88/TICKET_SIZE[0],q[1]-y*r*.88/TICKET_SIZE[0]];
       const right=axis(TICKET_SIZE[0]/2,0),left=axis(-TICKET_SIZE[0]/2,0),top=axis(0,TICKET_SIZE[1]/2),bottom=axis(0,-TICKET_SIZE[1]/2);
-      const xAxis=[(right[0]-left[0])/tw,(right[1]-left[1])/tw],yAxis=[(bottom[0]-top[0])/th,(bottom[1]-top[1])/th].map(value=>back?-value:value);
+      const xAxis=[(right[0]-left[0])/tw,(right[1]-left[1])/tw],yAxis=[(bottom[0]-top[0])/th,(bottom[1]-top[1])/th];
       if(paper.held){
         const reach=id==='accept_order'?smooth(range(p,.08,.55)):id==='clip_ticket'?1-smooth(range(p,.64,.78)):1;
         for(const [name,side]of [['left',-1],['right',1]]){
@@ -446,22 +445,9 @@ export class CanvasKitchenScene {
       c.save();c.transform(xAxis[0],xAxis[1],yAxis[0],yAxis[1],q[0],q[1]);
       c.shadowColor='#55432335';c.shadowBlur=5;c.shadowOffsetY=2;round(c,-tw/2,-th/2,tw,th,3,'#f1e5c7');c.shadowColor='transparent';
       c.strokeStyle='#c5b58a';c.lineWidth=1;c.strokeRect(-tw*.43,-th*.45,tw*.86,th*.90);c.fillStyle='#53614b';c.textAlign='center';c.textBaseline='middle';
-      if(back){
-        c.font='600 14px sans-serif';c.fillText('RECIPE',0,-th*.36);c.textAlign='left';c.font='500 12px sans-serif';
-        let lineY=-th*.23;
-        for(const [index,step]of gameMenu(o.menu).steps.entries()){
-          const words=`${index+1}. ${step}`.split(' '),lines=[];let line='';
-          for(const word of words){if(line&&`${line} ${word}`.length>22){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
-          for(const text of lines){c.fillText(text,-tw*.36,lineY,tw*.74);lineY+=14;}
-          lineY+=7;
-        }
-      }else{
-        c.font='500 16px Georgia';c.fillText(gameMenu(o.menu).name,0,-th*.26,tw*.82);
-        this._toast(c,0,th*.03,tw*.25,.7);if(o.menu==='egg')this._egg(c,0,0,tw*.23,1);else if(o.menu==='tomato')this._tomato(c,0,-th*.01,tw*.18);
-        c.font='500 12px sans-serif';c.fillText(`TABLE ${String(o.table).padStart(2,'0')} · ${customerName(o.index)}`,0,th*.33,tw*.82);
-      }
+      c.translate(-tw/2,-th/2);paintTicketFace(c,o,tw,th);c.translate(tw/2,th/2);
       if(paper.owner==='rail')round(c,-tw*.13,-th*.535,tw*.26,th*.085,2,'#b39757');
-      c.restore();this.lastFrame.ticket={owner:paper.owner,held:paper.held,side:back?'recipe':'front',position:q,worldPosition:paper.position.toArray()};
+      c.restore();this.lastFrame.ticket={owner:paper.owner,held:paper.held,side:'front',reading:id==='read_recipe',position:q,worldPosition:paper.position.toArray()};
     }
     c.restore();
     return this.canvas;

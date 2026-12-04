@@ -116,19 +116,194 @@ test('bottle grips fit the real oil, salt and pepper profiles through their whol
       const progress = frame / 180; simulation.state.phase = { id: phase, progress, elapsed: progress * 6.2, duration: 6.2 }; kitchen.update(simulation.state);
       for (const name of names) {
         const object = kitchen.objects[name]; if (object.userData.owner !== 'chef') continue;
-        heldFrames++; const inverse = object.matrixWorld.clone().invert(); let nearest = 1;
+        heldFrames++; const inverse = object.matrixWorld.clone().invert(), fingers = {}; let nearest = 1;
         for (const { mesh, indices } of hand) for (const i of indices) {
           mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
           const radius = profileValue(profiles[name], point.y); if (radius == null) continue;
           const depth = radius - Math.hypot(point.x, point.z); nearest = Math.min(nearest, Math.abs(depth));
+          const skinIndex = mesh.geometry.attributes.skinIndex, boneName = skinIndex ? kitchen.objects.rightHand.userData.skeleton.bones[skinIndex.getX(i)].name : mesh.parent.name;
+          const finger = boneName.startsWith('finger-') ? boneName.slice(0, 8) : boneName.startsWith('thumb') ? 'thumb' : null;
+          if (finger) fingers[finger] = Math.min(fingers[finger] ?? Infinity, Math.abs(depth));
           if (depth > worst.depth) worst = { name, progress, depth, mesh: mesh.name, point: point.toArray() };
         }
         assert.ok(nearest < .002, `${name} must be touched by an actual finger, not hover near the hand`);
+        for (const finger of ['finger-0', 'finger-1', 'finger-2', 'finger-3', 'thumb']) assert.ok(fingers[finger] < .002, `${name}: ${finger} must wrap the real surface, not form a loose decorative fist`);
+        const nail = kitchen.objects.rightHand.getObjectByName('Thumbnail · dorsal surface'), nailPosition = nail.getWorldPosition(new THREE.Vector3()).applyMatrix4(inverse);
+        const normal = new THREE.Vector3(0, 1, 0).transformDirection(nail.matrixWorld).transformDirection(inverse), towardBody = new THREE.Vector3(-nailPosition.x, 0, -nailPosition.z).normalize();
+        assert.ok(normal.dot(towardBody) < -.2, `${name}: the thumb pad must face the bottle and the nail must face away`);
       }
     }
   }
   assert.ok(heldFrames > 150);
   assert.ok(worst.depth < .001, `A finger penetrates its held bottle: ${JSON.stringify(worst)}`);
+});
+
+test('pepper grinding uses opposed pads on the lid and keeps the thumbnail facing away', t => {
+  canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation(); simulation.launch();
+  t.after(() => kitchen.dispose()); const hand = kitchen.objects.leftHand, samples = meshSamples(hand), point = new THREE.Vector3();
+  const body = [[0, .025], [.007, .029], [.032, .026], [.061, .017], [.094, .020], [.115, .029], [.123, .025]];
+  let worst = 0;
+  for (const progress of [.4601, .47, .48, .49, .499]) {
+    simulation.state.phase = { id: 'garnish', progress, elapsed: progress * 6.2, duration: 6.2 }; kitchen.update(simulation.state);
+    const pepper = kitchen.objects.pepper, cap = pepper.userData.cap, inverse = cap.matrixWorld.clone().invert(), inverseBody = pepper.matrixWorld.clone().invert(), contacts = {};
+    for (const { mesh, indices } of samples) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld); const world = point.clone(); point.applyMatrix4(inverse);
+      const radius = .029 - .002 * THREE.MathUtils.clamp((point.y + .005) / .020, 0, 1), depth = Math.min(radius - Math.hypot(point.x, point.z), point.y + .005, .015 - point.y);
+      worst = Math.max(worst, depth);
+      const attribute = mesh.geometry.attributes.skinIndex, bone = attribute ? hand.userData.skeleton.bones[attribute.getX(i)].name : mesh.parent.name;
+      const digit = bone.startsWith('finger-0') ? 'index' : bone.startsWith('thumb') ? 'thumb' : null;
+      if (digit) contacts[digit] = Math.min(contacts[digit] ?? Infinity, Math.abs(depth));
+      point.copy(world).applyMatrix4(inverseBody); const bodyRadius = profileValue(body, point.y);
+      if (bodyRadius != null) worst = Math.max(worst, bodyRadius - Math.hypot(point.x, point.z));
+    }
+    for (const digit of ['index', 'thumb']) assert.ok(contacts[digit] < .0015, `${digit} must really turn the mill cap`);
+    const nail = hand.getObjectByName('Thumbnail · dorsal surface'), normal = new THREE.Vector3(0, 1, 0).transformDirection(nail.matrixWorld);
+    const towardCap = cap.getWorldPosition(new THREE.Vector3()).sub(nail.getWorldPosition(new THREE.Vector3())).normalize();
+    assert.ok(normal.dot(towardCap) < -.2, 'The fleshy thumb pad faces the cap; the nail cannot be the pressing surface');
+  }
+  assert.ok(worst < .0007, `The cap hand enters the mill by ${worst * 1000} mm`);
+});
+
+test('butter is pinched at its upper sides with clear fingers above the source dish', t => {
+  canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation(); simulation.launch();
+  t.after(() => kitchen.dispose()); const hand = kitchen.objects.rightHand, samples = meshSamples(hand), point = new THREE.Vector3();
+  let worst = 0;
+  for (let order = 0; order < 3; order++) {
+    while (!(simulation.state.index === order && simulation.state.phase.id === 'butter_pan')) simulation.update(.02);
+    for (const progress of [.18, .28, .40, .49]) {
+      simulation.state.phase.progress = progress; kitchen.update(simulation.state);
+      const pat = kitchen.objects.butter[order], inverse = pat.matrixWorld.clone().invert(), contacts = {}; let lowest = Infinity;
+      for (const { mesh, indices } of samples) for (const i of indices) {
+        mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse); lowest = Math.min(lowest, point.y);
+        const qx = Math.abs(point.x) - .009, qy = Math.abs(point.y) - .005, qz = Math.abs(point.z) - .0085;
+        const distance = Math.hypot(Math.max(0, qx), Math.max(0, qy), Math.max(0, qz)) + Math.min(Math.max(qx, qy, qz), 0) - .004;
+        worst = Math.max(worst, -distance);
+        const attribute = mesh.geometry.attributes.skinIndex, bone = attribute ? hand.userData.skeleton.bones[attribute.getX(i)].name : mesh.parent.name;
+        const digit = bone.startsWith('finger-0') ? 'index' : bone.startsWith('thumb') ? 'thumb' : null;
+        if (digit) contacts[digit] = Math.min(contacts[digit] ?? Infinity, Math.abs(distance));
+      }
+      assert.ok(lowest > -.003, 'The shallow side pinch stays above the pat bottom and the butter dish');
+      for (const digit of ['index', 'thumb']) assert.ok(contacts[digit] < .0015, `${digit} must contact the butter portion`);
+      const nail = hand.getObjectByName('Thumbnail · dorsal surface'), normal = new THREE.Vector3(0, 1, 0).transformDirection(nail.matrixWorld);
+      const towardPat = pat.getWorldPosition(new THREE.Vector3()).sub(nail.getWorldPosition(new THREE.Vector3())).normalize();
+      assert.ok(normal.dot(towardPat) < -.2, 'The fleshy thumb pad presses the butter while its thumbnail faces away');
+    }
+  }
+  assert.ok(worst < .0007, `A fingertip enters the rounded butter pat by ${worst * 1000} mm`);
+});
+
+test('cheese is picked up through its lifted edge and released without crossing the thin slice', t => {
+  canvasEnvironment(t); const stage = createKitchenStage(), simulation = new MorningSimulation({ seed: 29 }); simulation.launch();
+  t.after(() => { stage.kitchen.dispose(); stage.world.dispose(); });
+  while (!(simulation.state.index === 1 && simulation.state.phase.id === 'add_cheese')) simulation.update(.02);
+  const state = simulation.state, dt = state.phase.duration / 400, hand = stage.kitchen.objects.rightHand, cheese = stage.kitchen.objects.cheese;
+  const samples = meshSamples(hand), point = new THREE.Vector3(), local = new THREE.Vector3(), dish = stage.kitchen.anchors.cheese.clone().setY(.956);
+  const roundedDistance = (point, width, height, depth, radius) => {
+    const x = Math.abs(point.x) - (width / 2 - radius), y = Math.abs(point.y) - (height / 2 - radius), z = Math.abs(point.z) - (depth / 2 - radius);
+    return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0) - radius;
+  };
+  stage.update(state, dt, { snap: true }); let worst = { depth: 0 }, supportDepth = 0, poses = 0;
+  while (state.phase.id === 'add_cheese') {
+    stage.update(state, dt); poses++;
+    const progress = state.phase.progress, inverse = cheese.matrixWorld.clone().invert(), contacts = {};
+    for (const { mesh, indices } of samples) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
+      supportDepth = Math.max(supportDepth, -roundedDistance(local.copy(point).sub(dish), .13, .012, .13, .006));
+      point.applyMatrix4(inverse); const distance = roundedDistance(point, .097, .0055, .105, .00275);
+      const attribute = mesh.geometry.attributes.skinIndex, bone = attribute ? hand.userData.skeleton.bones[attribute.getX(i)].name : mesh.parent.name;
+      if (-distance > worst.depth) worst = { depth: -distance, progress, bone };
+      const digit = bone.startsWith('finger-0') ? 'index' : bone.startsWith('thumb') ? 'thumb' : null;
+      if (digit) contacts[digit] = Math.min(contacts[digit] ?? Infinity, Math.abs(distance));
+    }
+    if (progress >= .20 && progress <= .64) for (const digit of ['index', 'thumb']) assert.ok(contacts[digit] < .0015, `${digit} supports the real cheese throughout its carry`);
+    if (progress >= .14 && progress <= .20) {
+      const farEdge = new THREE.Vector3(0, -.00275, .0525).applyMatrix4(cheese.matrixWorld);
+      assert.ok(Math.abs(farEdge.y - (stage.kitchen.anchors.cheese.y - .00275)) < 1e-8, 'The far edge stays on the dish as the grasped corner lifts');
+    }
+    simulation.update(dt);
+  }
+  assert.ok(poses > 390, 'The test includes closing, edge entry, carry and final release');
+  assert.ok(worst.depth < .0007, `The hand enters the thin slice: ${JSON.stringify(worst)}`);
+  assert.ok(supportDepth < .0003, `A finger enters the source dish by ${supportDepth * 1000} mm`);
+});
+
+test('the knob pinch contacts the real cylinder throughout its turn without entering the body', t => {
+  canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation(); simulation.launch();
+  t.after(() => kitchen.dispose());
+  const hand = kitchen.objects.rightHand, samples = meshSamples(hand), point = new THREE.Vector3(); let worst = 0;
+  for (let frame = 0; frame <= 32; frame++) {
+    const progress = .30 + .41 * frame / 32;
+    simulation.state.phase = { id: 'heat_pan', progress, elapsed: progress * 2, duration: 2 }; kitchen.update(simulation.state);
+    const inverse = kitchen.objects.knobs[0].matrixWorld.clone().invert(), contacts = {};
+    for (const { mesh, indices } of samples) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
+      const depth = Math.min(.014 - Math.hypot(point.x, point.y), .010 - Math.abs(point.z)); worst = Math.max(worst, depth);
+      const attribute = mesh.geometry.attributes.skinIndex, bone = attribute ? hand.userData.skeleton.bones[attribute.getX(i)].name : mesh.parent.name;
+      const digit = bone.startsWith('finger-0') ? 'index' : bone.startsWith('thumb') ? 'thumb' : null;
+      if (digit) contacts[digit] = Math.min(contacts[digit] ?? Infinity, Math.abs(depth));
+    }
+    for (const digit of ['index', 'thumb']) assert.ok(contacts[digit] < .0015, `${digit} must touch the knob rather than mime its turn`);
+  }
+  assert.ok(worst < .0007, `A finger enters the physical dial by ${worst * 1000} mm`);
+});
+
+test('cupped egg hands clear the entire shell with real skin triangles and opposed thumb contact', t => {
+  canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation(); simulation.launch();
+  t.after(() => kitchen.dispose());
+  const triangle = new THREE.Triangle(), nearest = new THREE.Vector3(), origin = new THREE.Vector3();
+  let worst = 0, triangles = 0;
+  for (const progress of [.17, .27, .37, .38]) {
+    simulation.state.phase = { id: 'crack_egg', progress, elapsed: progress * 4.4, duration: 4.4 }; kitchen.update(simulation.state);
+    const inverseEgg = kitchen.objects.wholeEgg.matrixWorld.clone().invert();
+    for (const hand of progress === .38 ? [kitchen.objects.leftHand, kitchen.objects.rightHand] : [kitchen.objects.rightHand]) {
+      let contact = Infinity;
+      hand.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const geometry = mesh.geometry, count = geometry.index?.count ?? geometry.attributes.position.count;
+        for (let i = 0; i < count; i += 3) {
+          for (const [j, vertex] of [[0, triangle.a], [1, triangle.b], [2, triangle.c]]) mesh.getVertexPosition(geometry.index ? geometry.index.getX(i + j) : i + j, vertex).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverseEgg);
+          if (triangle.getArea() < 1e-14) continue; // Closed poles can contain zero-area render triangles.
+          triangle.closestPointToPoint(origin, nearest); const distance = nearest.length() - .023;
+          worst = Math.max(worst, -distance); contact = Math.min(contact, Math.abs(distance)); triangles++;
+        }
+      });
+      assert.ok(contact < .0015, `A cupped hand must actually support the shell: ${hand.name}, p=${progress}, gap=${contact * 1000} mm`);
+    }
+  }
+  assert.ok(triangles > 20000, 'The test samples complete skin and nail triangles, including gaps between render vertices');
+  assert.ok(worst < .0007, `A hand triangle enters the actual shell by ${worst * 1000} mm`);
+});
+
+test('thin tomato slices settle after release and garnish fingers remain above the toast', t => {
+  canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation({ seed: 29 }); simulation.launch();
+  t.after(() => kitchen.dispose());
+  while (!(simulation.state.currentOrder.menu === 'tomato' && simulation.state.phase.id === 'assemble_tomato')) simulation.update(.02);
+  const state = simulation.state, samples = [kitchen.objects.leftHand, kitchen.objects.rightHand].map(meshSamples), point = new THREE.Vector3();
+  let worstBread = 0, worstSlice = 0;
+  const breadDepth = local => Math.min(.052 - Math.abs(local.x), .056 - Math.abs(local.z), local.y, .022 - local.y);
+  for (let i = 0; i < 6; i++) {
+    const start = .07 + i * .135, releaseAt = start + .115 - .026, end = start + .115;
+    for (const progress of [start, (start + releaseAt) / 2, releaseAt, end]) {
+      state.phase.progress = progress; kitchen.update(state);
+      const slice = kitchen.objects.slices[i], inverse = slice.matrixWorld.clone().invert(), hand = samples[i % 2 ? 0 : 1];
+      if (progress <= releaseAt) for (const { mesh, indices } of hand) for (const index of indices) {
+        mesh.getVertexPosition(index, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
+        worstSlice = Math.max(worstSlice, Math.min(.0305 - Math.hypot(point.x, point.z), point.y, .0076 - point.y));
+      }
+    }
+    state.phase.progress = releaseAt; kitchen.update(state); const releasedHeight = kitchen.objects.slices[i].position.y;
+    state.phase.progress = end; kitchen.update(state);
+    assert.ok(Math.abs(releasedHeight - kitchen.objects.slices[i].position.y - .018) < 1e-8, 'A thin slice settles 18 mm after the fingers release it');
+  }
+  while (state.phase.id !== 'garnish') simulation.update(.02);
+  for (const progress of [.73, .75, .82, .84, .91, .93, .95]) {
+    state.phase.progress = progress; kitchen.update(state); const inverseBread = kitchen.objects.breads[3].matrixWorld.clone().invert();
+    for (const { mesh, indices } of samples[1]) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverseBread); worstBread = Math.max(worstBread, breadDepth(point));
+    }
+  }
+  assert.ok(worstSlice < .0007, `Precision fingers enter the real tomato slice by ${worstSlice * 1000} mm`);
+  assert.ok(worstBread < .0007, `Garnish fingers enter the toast by ${worstBread * 1000} mm`);
 });
 
 function segmentDistance(a, b, c, d) {
@@ -154,6 +329,15 @@ test('real handle geometry stays between the fingers, including the thin spring-
     for (const { mesh, indices } of hand) for (const i of indices) {
       mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
       worstBox = Math.max(worstBox, Math.min(...center.map((value, axis) => half[axis] - Math.abs(point.getComponent(axis) - value))));
+    }
+  }
+  const leftHand = meshSamples(kitchen.objects.leftHand);
+  for (const [phase, values] of [['grip_turner', [.88, .94, 1]], ['transfer_egg', [0, .18, .38]]]) for (const progress of values) {
+    simulation.state.phase = { id: phase, progress, elapsed: progress * 6, duration: 6 }; kitchen.update(simulation.state);
+    const inverse = kitchen.objects.pan.matrixWorld.clone().multiply(new THREE.Matrix4().makeRotationY(-.80)).invert();
+    for (const { mesh, indices } of leftHand) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
+      worstBox = Math.max(worstBox, Math.min(.014 - Math.abs(point.x), .006 - Math.abs(point.y - .022), .095 - Math.abs(point.z - .225)));
     }
   }
   const fingers = kitchen.objects.rightHand.userData.skeleton.bones.filter(bone => bone.userData.contactCapsule);

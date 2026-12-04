@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createChefKitchen } from '../src/chef-kitchen.js';
+import { createKitchenStage } from '../src/scene.js';
 import { MorningSimulation } from '../src/simulation.js';
 
-function kitchenFixture(t) {
+function canvasEnvironment(t) {
   const previous = globalThis.document;
   globalThis.document = { createElement() {
     const context = new Proxy({
@@ -15,8 +16,13 @@ function kitchenFixture(t) {
     }, { get: (target, key) => key in target ? target[key] : () => {} });
     return { width: 1, height: 1, getContext: () => context };
   } };
+  t.after(() => { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
+}
+
+function kitchenFixture(t) {
+  canvasEnvironment(t);
   const kitchen = createChefKitchen();
-  t.after(() => { kitchen.dispose(); if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
+  t.after(() => kitchen.dispose());
   return kitchen;
 }
 
@@ -41,6 +47,38 @@ function eggSampler(kitchen) {
 }
 
 const snapshot = object => ({ position: object.position.clone(), quaternion: object.quaternion.clone(), scale: object.scale.clone(), visible: object.visible });
+
+test('held wrists never fold backwards against their forearms during the live 60 Hz shift', t => {
+  canvasEnvironment(t);
+  const stage = createKitchenStage(), simulation = new MorningSimulation({ seed: 29 });
+  t.after(() => { stage.kitchen.dispose(); stage.world.dispose(); });
+  stage.update(simulation.state, 1 / 60, { snap: true }); simulation.launch();
+  const hands = ['left', 'right'].map(side => {
+    const hand = stage.kitchen.objects[side + 'Hand'];
+    return { side, hand, arm: stage.kitchen.objects[side + 'Arm'], index: hand.userData.skeleton.bones.find(bone => bone.name === 'finger-0-0') };
+  });
+  const forward = new THREE.Vector3(), forearm = new THREE.Vector3(), elbow = new THREE.Vector3(), rotation = new THREE.Quaternion(), visited = new Set();
+  let heldFrames = 0, worst = { angle: 0 };
+  while (simulation.state.status !== 'complete' && simulation.state.time < 400) {
+    simulation.update(1 / 60); stage.update(simulation.state, 1 / 60);
+    for (const { side, hand, arm, index } of hands) {
+      const pose = hand.userData.poseKind, profile = hand.userData.poseProfiles[pose];
+      if (!arm.visible || pose === 'rest' || !profile) continue;
+      const amount = (index.rotation.x - .12) / (profile.fingers[0][0] - .12);
+      if (amount < .98) continue;
+      const joints = arm.userData.joints;
+      forward.set(0, 0, 1).applyQuaternion(hand.getWorldQuaternion(rotation));
+      forearm.fromArray(joints.wrist).sub(elbow.fromArray(joints.elbow)).normalize();
+      const angle = THREE.MathUtils.radToDeg(forward.angleTo(forearm));
+      if (angle > worst.angle) worst = { side, pose, phase: simulation.state.phase.id, progress: simulation.state.phase.progress, angle };
+      visited.add(pose); heldFrames++;
+    }
+  }
+  assert.equal(simulation.state.status, 'complete');
+  assert.ok(heldFrames > 5000, 'The anatomical check follows actual live camera and elbow motion throughout all three orders');
+  for (const pose of ['paper', 'knob', 'oil', 'butter', 'egg', 'bread', 'cheese', 'slice', 'plate', 'pepper_cap', 'pan_handle', 'tongs']) assert.ok(visited.has(pose), `${pose} must have a held-wrist sample`);
+  assert.ok(worst.angle < 90, `A closed grip bends backwards against the forearm: ${JSON.stringify(worst)}`);
+});
 
 test('egg pickup, rim tap, split, contact and shell release have continuous wrist and object transforms', t => {
   const kitchen = kitchenFixture(t), sample = eggSampler(kitchen), { leftHand, rightHand, egg, wholeEgg, shells } = kitchen.objects;
@@ -101,19 +139,79 @@ test('the egg accelerates into the pan and spreads on its surface without a scal
   }
 });
 
-test('forward-facing chef hands have opposing inner thumbs and gradual thumb closure', t => {
+test('egg thumbs face the seam, close at contact, and open before wrist roll on release', t => {
   const kitchen = kitchenFixture(t), sample = eggSampler(kitchen);
   sample(.38);
   for (const [hand, side] of [[kitchen.objects.leftHand, -1], [kitchen.objects.rightHand, 1]]) {
-    const thumb = hand.userData.skeleton.bones.find(bone => bone.name === 'thumb-opposition');
+    const bones = hand.userData.skeleton.bones, thumb = bones.find(bone => bone.name === 'thumb-opposition');
     const relative = thumb.getWorldPosition(new THREE.Vector3()).sub(hand.position);
-    assert.ok(relative.x * side < 0, 'Thumbs face the egg between the hands');
+    assert.ok(relative.x * side < 0, 'Thumbs face the seam between the two cupped hands');
+    const radial = bones.find(bone => bone.name === 'finger-0-0').getWorldPosition(new THREE.Vector3()).sub(bones.find(bone => bone.name === 'finger-3-0').getWorldPosition(new THREE.Vector3())).normalize();
+    assert.ok(radial.y > .99, 'The thumb side points up the shell instead of hanging beneath it');
+    const nail = hand.getObjectByName('Thumbnail · dorsal surface'), nailNormal = new THREE.Vector3(0, 1, 0).transformDirection(nail.matrixWorld);
+    const center = kitchen.objects.shells[side < 0 ? 0 : 1].getWorldPosition(new THREE.Vector3());
+    assert.ok(nailNormal.dot(center.sub(nail.getWorldPosition(new THREE.Vector3())).normalize()) < -.2, 'The thumb presses its fleshy pad against the shell, with the nail facing out');
   }
-  const right = kitchen.objects.rightHand, thumb = right.userData.skeleton.bones.find(bone => bone.name === 'thumb-opposition');
-  sample(.001); const open = thumb.rotation.x;
-  sample(.085); const half = thumb.rotation.x;
-  sample(.169); const closed = thumb.rotation.x;
-  assert.ok(open < half && half < closed, 'The thumb closes with the reach instead of snapping into a grip');
+  const right = kitchen.objects.rightHand, thumb = right.userData.skeleton.bones.find(bone => bone.name === 'thumb-opposition'), index = right.userData.skeleton.bones.find(bone => bone.name === 'finger-0-0');
+  sample(.001); const open = index.rotation.x;
+  sample(.10); assert.ok(Math.abs(index.rotation.x - open) < 1e-8, 'The fingers stay relaxed until the reach enters its final 30 percent');
+  sample(.13); const beginning = index.rotation.x;
+  sample(.15); const closing = index.rotation.x;
+  sample(.17); const heldIndex = index.rotation.x, heldThumb = thumb.quaternion.clone();
+  assert.ok(open < beginning && beginning < closing && closing < heldIndex, 'The fingers close progressively only as they meet the shell');
+  sample(.86); const heldRotation = right.quaternion.clone(), releasedShell = kitchen.objects.shells[1].position.clone();
+  sample(.87);
+  assert.ok(thumb.quaternion.angleTo(heldThumb) > 1e-5, 'The thumb loosens after the shell reaches the bowl');
+  assert.ok(heldRotation.angleTo(right.quaternion) < 1e-8, 'The wrist does not roll away while the pads are still releasing');
+  assert.ok(kitchen.objects.shells[1].position.distanceTo(releasedShell) < 1e-8, 'Releasing never drags the resting shell with the hand');
+});
+
+test('bottle thumbs follow the neck and utensil thumbs follow the working end through held turns', t => {
+  const kitchen = kitchenFixture(t), simulation = new MorningSimulation(); simulation.launch();
+  const hand = kitchen.objects.rightHand, bones = hand.userData.skeleton.bones;
+  const index = bones.find(bone => bone.name === 'finger-0-0'), little = bones.find(bone => bone.name === 'finger-3-0');
+  const cases = [
+    ['oil_pan', 'oil', [.18, .40, .56, .78, .89], [0, 1, 0]],
+    ['garnish', 'salt', [.13, .24, .33, .36], [0, 1, 0]],
+    ['garnish', 'pepper', [.41, .47, .53, .57], [0, 1, 0]],
+    ['transfer_egg', 'turner', [.05, .32, .58, .90], [0, 0, -1]],
+    ['cut_cheese', 'knife', [.14, .30, .58, .64], [0, 0, -1]],
+    ['flip_toast', 'tongs', [.13, .31, .51, .78, .90], [0, 0, -1]],
+  ];
+  for (const [phase, name, progressValues, expected] of cases) for (const progress of progressValues) {
+    simulation.state.phase = { id: phase, progress, elapsed: progress * 6.2, duration: 6.2 }; kitchen.update(simulation.state);
+    const object = kitchen.objects[name]; assert.equal(object.userData.owner, 'chef');
+    const radial = index.getWorldPosition(new THREE.Vector3()).sub(little.getWorldPosition(new THREE.Vector3())).normalize().applyQuaternion(object.quaternion.clone().invert());
+    assert.ok(radial.dot(new THREE.Vector3(...expected)) > .99, `${name} has an upside-down or backwards hand at ${progress}`);
+  }
+});
+
+test('the stove knob physically turns with an attached pinch and stays set after release', t => {
+  const kitchen = kitchenFixture(t), simulation = new MorningSimulation(); simulation.launch();
+  const state = simulation.state, hand = kitchen.objects.rightHand, knob = kitchen.objects.knobs[0];
+  let previous = 0;
+  for (const progress of [.30, .38, .45, .52, .60, .65, .71]) {
+    state.phase = { id: 'heat_pan', progress, elapsed: progress * 2, duration: 2 }; kitchen.update(state);
+    assert.ok(knob.rotation.z <= previous + 1e-8, 'The visible dial rotates steadily while the fingers grasp it'); previous = knob.rotation.z;
+    const contact = hand.userData.gripAnchors.knob.clone().applyMatrix4(hand.matrixWorld), expected = knob.position.clone().add(new THREE.Vector3(0, .00025, .01425).applyQuaternion(knob.quaternion));
+    assert.ok(contact.distanceTo(expected) < 1e-8, 'The finger pinch stays attached to the physical knob');
+  }
+  assert.ok(Math.abs(previous + .75) < 1e-8, 'The dial completes its visible quarter-turn gesture');
+  state.food.heat = .8; state.phase = { id: 'oil_pan', progress: 0, elapsed: 0, duration: 6.2 }; kitchen.update(state);
+  assert.ok(Math.abs(knob.rotation.z + .75) < 1e-8, 'The knob stays set after the hand leaves it');
+});
+
+test('returning tongs travel at a controlled speed after the final bread contact', t => {
+  const kitchen = kitchenFixture(t), simulation = new MorningSimulation(); simulation.launch();
+  advanceUntil(simulation, state => state.index === 1 && state.phase.id === 'toast_plate');
+  const state = simulation.state, step = 1 / 60 / state.phase.duration; let previous = null, largest = 0;
+  for (let progress = .84; progress <= .9601; progress += step) {
+    state.phase.progress = progress; kitchen.update(state);
+    const position = kitchen.objects.tongs.position.clone(); if (previous) largest = Math.max(largest, position.distanceTo(previous)); previous = position;
+  }
+  assert.ok(largest < .050, `The tongs jump ${largest * 1000} mm in one 60 Hz frame`);
+  state.phase.progress = .96; kitchen.update(state); const returned = kitchen.objects.tongs.position.clone();
+  state.phase.progress = .98; kitchen.update(state); assert.ok(kitchen.objects.tongs.position.distanceTo(returned) < 1e-8, 'The real tool stays on its rest while the hand releases it');
 });
 
 test('raw or paused eggs do not upload unchanged vertex colors every render frame', t => {
