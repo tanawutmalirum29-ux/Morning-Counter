@@ -4,9 +4,10 @@ import { KitchenScene } from './scene.js';
 import { CanvasKitchenScene } from './fallback-scene.js';
 import { createAudioEngine } from './audio.js';
 import { createStudioBridge, createRecorder } from './studio.js';
-import { drawHUD, formatTime } from './hud.js';
+import { drawHUD, formatTime, endingLayout } from './hud.js';
 import { gameAriaLabel, hostedNotice } from './game-copy.js';
 import { fitCanvasToBox } from './viewport.js';
+import { canRestartFromUI } from './shift-controls.js';
 
 const icons={
   sun:'<path d="M5 15a7 7 0 0 1 14 0M3 18h18M6 21h12M12 2v3M4.5 5.5l2 2M19.5 5.5l-2 2M1 12h3M20 12h3"/>',
@@ -56,6 +57,7 @@ app.innerHTML=`
         <div class="stage-loader" id="loader" role="status"><span class="loading-brand">Morning Counter</span><div class="loading-bar"></div><p id="loading-message">Setting the counter for a new morning…</p></div>
         <div class="record-badge hidden" id="record-badge"><span></span> REC</div>
         <button class="stage-fullscreen" id="fullscreen-button" aria-label="View full screen">${svg('full')}</button>
+        <button class="next-day" id="next-day-button" hidden disabled>Next day</button>
       </div>
       <div class="stage-caption"><span></span> YOUR LITTLE WINDOW INTO A SLOWER MORNING</div>
     </section>
@@ -72,7 +74,7 @@ app.innerHTML=`
     </aside>
   </main>
   <div class="mobile-dock"><button class="action-primary" id="mobile-play" disabled>${svg('play')}<span>เริ่มกะเช้า</span></button><span class="mobile-time" id="mobile-time">00:00</span><button class="mobile-record" id="mobile-record" disabled aria-label="บันทึกคลิป">${svg('camera')}</button></div>
-  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v1.0</a></div></footer>
+  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v2.2</a></div></footer>
   <div class="mobile-backdrop" id="settings-backdrop"></div>
   <audio id="live-audio" playsinline hidden></audio>
   <button class="hosted-unlock" id="hosted-unlock">${svg('volume')}<span>Tap to enable sound</span></button>
@@ -98,6 +100,7 @@ $('volume-value').textContent=`${settings.volume}%`;
 let ready=false,scene=null,studio=null,recorder=null,audio=null,hosted=false,noticeTimer=null,closingRealAt=null,autostopped=false,lastFrame=performance.now(),lastUITime=-1,lastUIPhase='',preparing=false,previousVolume=settings.volume||65,assetError=null;
 let recordingAttempt=0,closingHeldSeconds=0,lastClosingFrame=null,renderFallback=false;
 let fpsTime=0,fpsFrames=0,currentFPS=0,capturedOutput=null;
+let stageDisplay={width:canvas.width,height:canvas.height,ending:endingLayout(canvas.width,canvas.height)};
 const persist=()=>{try{localStorage.setItem('morning-counter-settings',JSON.stringify(settings));}catch{}};
 function notify(message){$('notice').textContent=hosted?hostedNotice(message):message;$('notice').classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.add('hidden'),5500);}
 
@@ -129,6 +132,10 @@ function updateViewportSize(){
 }
 function fitStage(){
   const column=document.querySelector('.stage-column'),stage=$('stage');if(!column||!stage)return;
+  if(document.fullscreenElement===stage){
+    const bounds=stage.getBoundingClientRect(),fitted=fitCanvasToBox(bounds.width,bounds.height,canvas.width/canvas.height);
+    cacheEndingLayout(fitted.width,fitted.height,(bounds.width-fitted.width)/2,(bounds.height-fitted.height)/2);return;
+  }
   const caption=document.querySelector('.stage-caption'),style=getComputedStyle(column);
   const captionHeight=caption&&getComputedStyle(caption).display!=='none'?caption.getBoundingClientRect().height:0;
   const gap=captionHeight?(parseFloat(style.rowGap)||0):0;
@@ -138,6 +145,19 @@ function fitStage(){
   const fitted=fitCanvasToBox(width,height,canvas.width/canvas.height);
   if(stage.style.width!==`${fitted.width}px`)stage.style.width=`${fitted.width}px`;
   if(stage.style.height!==`${fitted.height}px`)stage.style.height=`${fitted.height}px`;
+  cacheEndingLayout(fitted.width,fitted.height);
+}
+function cacheEndingLayout(width,height,left=0,top=0){
+  if(width<=0||height<=0)return;
+  const ending=endingLayout(canvas.width,canvas.height,{displayWidth:width,displayHeight:height});
+  stageDisplay={width,height,ending};
+  const button=$('next-day-button'),scale=ending.displayScale,buttonWidth=ending.button.width*scale;
+  button.style.left=`${left+ending.offsetX+ending.button.x*scale}px`;
+  button.style.top=`${top+ending.offsetY+ending.button.y*scale}px`;
+  button.style.width=`${buttonWidth}px`;button.style.height=`${ending.button.height*scale}px`;
+  button.style.setProperty('--next-day-padding',buttonWidth<140?'6px':'18px');
+  button.style.setProperty('--next-day-gap',buttonWidth<140?'6px':'18px');
+  button.style.setProperty('--next-day-font-size',`${Math.min(14,Math.max(10,buttonWidth*14/96))}px`);
 }
 let fitRequest=0;
 function requestStageFit(){
@@ -150,7 +170,16 @@ window.addEventListener('resize',requestStageFit,{passive:true});
 window.visualViewport?.addEventListener('resize',requestStageFit,{passive:true});
 document.addEventListener('fullscreenchange',requestStageFit);
 
-function lockCreator(){const locked=preparing||recorder?.busy||false;document.querySelectorAll('[data-ratio],#seed,#difficulty,#quality,#restart-button').forEach(el=>el.disabled=locked||!ready);$('speed').disabled=locked||!ready;}
+function uiRestartAllowed(){return canRestartFromUI({ready,preparing,recordingBusy:!!recorder?.busy,capturePending:!!studio?.capturePending,status:simulation.state.status,closingHeldSeconds});}
+function restartFromUI(overrides={}){if(!uiRestartAllowed())return false;prepareRestart(overrides);return true;}
+function lockCreator(){const locked=!uiRestartAllowed();document.querySelectorAll('[data-ratio],#seed,#difficulty,#quality,#restart-button').forEach(el=>el.disabled=locked);$('speed').disabled=locked;}
+function syncNextDayUI(){
+  const complete=simulation.state.status==='complete',button=$('next-day-button');
+  button.hidden=!complete;
+  button.disabled=!complete||!uiRestartAllowed();
+  button.setAttribute('aria-label',`Next day: start day ${(simulation.state.day||1)+1}`);
+  if(complete)for(const id of ['play-button','mobile-play'])$(id).disabled=!uiRestartAllowed();
+}
 function syncRecordingUI(){
   const state=recorder?.state||'idle',active=recorder?.active||false;
   $('record-badge').classList.toggle('hidden',!active);
@@ -161,12 +190,13 @@ function syncRecordingUI(){
   $('mobile-record').setAttribute('aria-label',label);
   $('preview-recording').disabled=preparing||recorder?.busy||false;
   lockCreator();
+  syncNextDayUI();
 }
 function updateUI(force=false){
   const s=simulation.state,phaseKey=`${s.status}:${s.index}:${s.phase.id}:${s.service?.index}:${s.service?.phase.id}:${s.orders.filter(o=>o.status==='delivered').length}`;
   if(!force&&phaseKey===lastUIPhase&&Math.floor(s.time)===lastUITime)return;lastUIPhase=phaseKey;lastUITime=Math.floor(s.time);
   const running=['running','closing'].includes(s.status),complete=s.status==='complete';const label=!ready?'กำลังเตรียมร้าน':running?'พักสักครู่':s.status==='paused'?'กลับมาทำต่อ':complete?'เริ่มเช้าใหม่':'เริ่มกะเช้า';
-  for(const id of ['play-button','mobile-play']){$(id).innerHTML=`${svg(running?'pause':'play')}<span>${label}</span>`;$(id).disabled=!ready||preparing||(complete&&recorder?.busy);}
+  for(const id of ['play-button','mobile-play']){$(id).innerHTML=`${svg(running?'pause':'play')}<span>${label}</span>`;$(id).disabled=!ready||preparing||(complete&&!uiRestartAllowed());}
   $('score').textContent=String(s.score);$('goal-fill').style.width=`${Math.min(100,s.score/300*100)}%`;
   $('delivered').textContent=`${s.orders.filter(o=>o.status==='delivered').length} จาก 3 จาน`;
   $('now-doing').textContent=complete?(s.reachedTarget?'เช้านี้ถึงเป้าหมายแล้ว ขอบคุณนะ':'พรุ่งนี้ลองจังหวะใหม่กันนะ'):s.status==='ready'?'ไม่ต้องกดทำอาหาร เชฟดูแลให้เอง':s.status==='paused'?'กะนี้หยุดรอคุณอยู่':s.phase.label;
@@ -180,7 +210,7 @@ function drawFrame(dt=1/60){
   if(!ready||!scene)return;
   const image=scene.render(simulation.state,dt);
   ctx.drawImage(image,0,0,canvas.width,canvas.height);
-  drawHUD(ctx,simulation.state,{width:canvas.width,height:canvas.height,recording:recorder?.active,soundReady:audio?.status?.unlocked});
+  drawHUD(ctx,simulation.state,{width:canvas.width,height:canvas.height,displayWidth:stageDisplay.width,displayHeight:stageDisplay.height,ending:stageDisplay.ending,recording:recorder?.active,soundReady:audio?.status?.unlocked});
 }
 
 function prepareRestart(overrides={}){
@@ -198,14 +228,25 @@ function pause(){simulation.pause();lastClosingFrame=null;audio?.update({playing
 async function play(){
   if(!ready||preparing)return;
   if(['running','closing'].includes(simulation.state.status)){pause();recorder?.pause();return;}
-  if(simulation.state.status==='complete'){if(recorder?.busy)return;prepareRestart();}
+  if(simulation.state.status==='complete'&&!restartFromUI())return;
   try{await audio?.unlock();}catch(error){notify(error.message||'แตะปุ่มเสียงอีกครั้งเพื่อเปิดเสียง');}
   if(recorder?.state==='paused')recorder.resume();launch();
+}
+
+async function nextDay(){
+  syncNextDayUI();
+  if($('next-day-button').disabled)return;
+  const day=(simulation.state.day||1)+1,seed=settings.seed%999999+1;
+  settings.seed=seed;$('seed').value=String(seed);persist();
+  restartFromUI({day,seed});
+  try{await audio?.unlock();}catch(error){notify(error.message||'แตะปุ่มเสียงอีกครั้งเพื่อเปิดเสียง');}
+  launch();
 }
 
 async function startRecording(restart){
   $('record-dialog').close();closeSettings();
   if(!ready||preparing||recorder?.busy)return;
+  if(restart&&!uiRestartAllowed())return;
   const token=++recordingAttempt;
   preparing=true;updateUI(true);
   try{
@@ -229,8 +270,8 @@ function record(){
 
 function setHostedUI(enabled){hosted=enabled;document.body.classList.toggle('hosted',enabled);if(enabled&&$('notice').textContent)$('notice').textContent=hostedNotice($('notice').textContent);fitStage();}
 function resetSetting(key,value){
-  if(recorder?.busy){notify('ตั้งค่ากะใหม่ได้หลังบันทึกคลิปเสร็จ');return;}
-  settings[key]=value;persist();prepareRestart();
+  if(!uiRestartAllowed()){$(key).value=settings[key];notify('ตั้งค่ากะใหม่ได้หลังบันทึกคลิปเสร็จ');return;}
+  settings[key]=value;persist();restartFromUI();
 }
 function setRatio(value){if(recorder?.busy)return;settings.ratio=value;persist();applyDimensions();drawFrame(1);}
 function setSpeed(value){settings.speed=Number(value);$('speed').value=String(value);persist();}
@@ -245,7 +286,7 @@ const controls=[
   {id:'quality',label:'รายละเอียดภาพ',group:'ภาพและเสียง',kind:'select',options:[{label:'สมดุล',value:'auto'},{label:'คมชัด',value:'high'},{label:'ประหยัด',value:'low'}],read:()=>settings.quality,apply:value=>['auto','high','low'].includes(value)&&setQuality(value),lockDuringRecording:true},
   {id:'speed',label:'จังหวะเวลา',group:'กะเช้า',kind:'select',options:[.5,1,2,4].map(value=>({label:`${value}×`,value:String(value)})),read:()=>String(settings.speed),apply:value=>[.5,1,2,4].includes(Number(value))&&setSpeed(value),lockDuringRecording:true},
   {id:'volume',label:'เสียงของร้าน',group:'ภาพและเสียง',kind:'number',min:0,max:100,step:1,read:()=>settings.volume,apply:setVolume},
-  {id:'restart',label:'เริ่มกะใหม่',group:'กะเช้า',kind:'action',apply:()=>prepareRestart(),lockDuringRecording:true},
+  {id:'restart',label:'เริ่มกะใหม่',group:'กะเช้า',kind:'action',apply:()=>restartFromUI(),lockDuringRecording:true},
   {id:'status',label:'สถานะร้าน',kind:'status',read:()=>`${simulation.state.phase.label} · ${simulation.state.score}/300 คะแนน · เสิร์ฟ ${simulation.state.orders.filter(o=>o.status==='delivered').length}/3 จาน`},
 ];
 
@@ -254,9 +295,10 @@ function closeSettings(){$('creator-panel').classList.remove('mobile-open');$('s
 $('settings-button').addEventListener('click',()=>{$('creator-panel').classList.contains('mobile-open')?closeSettings():openSettings();});
 $('close-settings').addEventListener('click',closeSettings);$('settings-backdrop').addEventListener('click',closeSettings);
 for(const id of ['play-button','mobile-play'])$(id).addEventListener('click',play);
+$('next-day-button').addEventListener('click',nextDay);
 for(const id of ['record-button','mobile-record'])$(id).addEventListener('click',record);
 $('record-current').addEventListener('click',()=>startRecording(false));$('record-new').addEventListener('click',()=>startRecording(true));
-$('restart-button').addEventListener('click',()=>{if(!recorder?.busy){prepareRestart();notify('กะใหม่พร้อมแล้ว แตะเริ่มเมื่อคุณพร้อม');}});
+$('restart-button').addEventListener('click',()=>{if(restartFromUI())notify('กะใหม่พร้อมแล้ว แตะเริ่มเมื่อคุณพร้อม');});
 $('seed').addEventListener('change',()=>{const n=Math.max(1,Math.min(999999,Math.floor(Number($('seed').value)||29)));$('seed').value=n;resetSetting('seed',n);});
 $('difficulty').addEventListener('change',()=>resetSetting('difficulty',$('difficulty').value));
 $('speed').addEventListener('change',()=>setSpeed($('speed').value));$('quality').addEventListener('change',()=>setQuality($('quality').value));
@@ -277,7 +319,7 @@ $('fullscreen-button').addEventListener('click',async()=>{try{if(document.fullsc
 $('audit-button').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...simulation.audit(),renderer:scene?.diagnostics(),client:{ratio:settings.ratio,quality:settings.quality}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Morning-Counter-seed-${settings.seed}-audit.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();return;}if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName||'')&&!document.querySelector('dialog[open]')){e.preventDefault();play();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!hosted&&['running','closing'].includes(simulation.state.status)){pause();recorder?.pause();notify('พักกะไว้ให้แล้ว กลับมาแตะทำต่อได้เลย');}lastFrame=performance.now();});
-document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();if(ready&&!recorder?.busy)prepareRestart();});
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();restartFromUI();});
 
 function loop(now){
   const realDt=Math.max(0,Math.min((now-lastFrame)/1000,.1));lastFrame=now;
@@ -291,6 +333,7 @@ function loop(now){
     }else lastClosingFrame=null;
     if(simulation.state.status==='complete'&&closingRealAt!==null&&closingHeldSeconds>=3){
       studio?.notifyOutroComplete();if(!autostopped&&recorder?.requestStop())autostopped=true;
+      syncNextDayUI();lockCreator();
     }
     fpsFrames++;fpsTime+=realDt;if(fpsTime>=1){currentFPS=Math.round(fpsFrames/fpsTime);fpsTime=0;fpsFrames=0;}
   }

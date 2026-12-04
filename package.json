@@ -1,9 +1,9 @@
 {
   "name": "morning-counter",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "A quiet, autonomous breakfast café for SimVerse Studio.",
+  "description": "A quiet, autonomous breakfast caf\u00e9 for SimVerse Studio.",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/build-offline.mjs && node scripts/validate-package.mjs",

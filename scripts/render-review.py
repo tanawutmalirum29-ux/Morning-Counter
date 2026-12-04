@@ -16,9 +16,10 @@ for item in items:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=item['file'])
     scene=bpy.context.scene
-    cameras=[o for o in scene.objects if o.type=='CAMERA']
-    camera=cameras[0] if cameras else bpy.data.objects.new('Review camera',bpy.data.cameras.new('Review camera'))
-    if not cameras:scene.collection.objects.link(camera)
+    # The exported viewpoint is already in world coordinates. Do not retain
+    # an imported camera's parent transform when applying that viewpoint.
+    camera=bpy.data.objects.new('Review camera',bpy.data.cameras.new('Review camera'))
+    scene.collection.objects.link(camera)
     convert=lambda p:Vector((p[0],-p[2],p[1]))
     camera.location=convert(item['camera']['position'])
     target=convert(item['camera']['target'])

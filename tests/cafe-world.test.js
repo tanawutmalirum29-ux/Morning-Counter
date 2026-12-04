@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { MorningSimulation,activeServiceState } from '../src/simulation.js';
-import { CAFE,createCafeWorld,plateAtTable,routeClearance,routeMetrics,sampleGuestPose,sampleRoute,sampleServerPose } from '../src/cafe-world.js';
+import { CAFE,createCafeWorld,plateAtTable,routeClearance,routeMetrics,sampleGuestPose,sampleOrderGrip,sampleRoute,sampleServerPose } from '../src/cafe-world.js';
 
 const near=(actual,expected,tolerance=1e-7)=>assert.ok(Math.abs(actual-expected)<=tolerance,`${actual} != ${expected}`);
 
@@ -38,7 +38,7 @@ test('seated hips sit on the cushion while bent knees and shoe soles stay above 
   }world.dispose();
 });
 
-test('one shared server path keeps both actual palms under the plate throughout all three deliveries',()=>{
+test('one shared server path keeps both actual palms at the rim grip throughout all three deliveries',()=>{
   const world=createCafeWorld(),sim=new MorningSimulation({seed:29});sim.launch();let frames=0,supported=0,maxError=0,cupError=0;
   const cups=world.mugs.map(m=>m.uuid);
   while(sim.state.status!=='complete'&&frames++<20000){
@@ -49,6 +49,99 @@ test('one shared server path keeps both actual palms under the plate throughout 
   assert.ok(supported>500);assert.ok(maxError<.002,`Plate lost palm support by ${maxError} metres`);
   assert.ok(cupError<.002,`Coffee cup lost hand contact by ${cupError} metres`);
   assert.deepEqual(world.mugs.map(m=>m.uuid),cups,'Coffee cups must move as the same physical objects.');world.dispose();
+});
+
+function eachActualVertex(root,visit) {
+  const vertex=new THREE.Vector3();
+  root.traverse(object=>{
+    if(!object.isMesh)return;
+    for(let i=0;i<object.geometry.attributes.position.count;i++){
+      // getVertexPosition includes the posed finger morphs. A bounding box or
+      // an IK wrist target alone would miss the fingertip/table regression.
+      object.getVertexPosition(i,vertex);vertex.applyMatrix4(object.matrixWorld);visit(vertex,object);
+    }
+  });
+}
+
+test('donor grip samples the real right palm before rendering and releases only at handoff',()=>{
+  const world=createCafeWorld(),sim=new MorningSimulation();sim.launch();let contactSamples=0,previous=null;
+  while(!['read_recipe','clip_ticket'].includes(sim.state.phase.id)){
+    sim.update(.008);const sample=sampleOrderGrip(sim.state),phase=sim.state.phase,p=phase.progress;
+    world.update(sim.state);
+    const wrist=world.guests[sim.state.index].getObjectByName('Right wrist');
+    const actualPalm=new THREE.Vector3(0,-.035,0).applyMatrix4(wrist.matrixWorld);
+    assert.ok(actualPalm.distanceTo(sample.palm)<1e-6,'Pure sampling must match this frame, not the previous render.');
+    eachActualVertex(world.guests[sim.state.index].getObjectByName('Right shoulder'),point=>{
+      const counter=CAFE.counter;
+      if(point.x>counter.minX&&point.x<counter.maxX&&point.z>counter.minZ&&point.z<counter.maxZ)
+        assert.ok(point.y>=counter.top+.012,'The guest must withdraw above the counter before lowering an open hand.');
+    });
+    if(phase.id==='accept_order'){
+      assert.equal(sample.held,p<.55);contactSamples++;
+      if(p<.55){
+        const actualPinch=new THREE.Vector3(-.0225,-.08165,.020775).applyMatrix4(wrist.matrixWorld);
+        assert.ok(actualPinch.distanceTo(sample.position)<1e-6,'Ticket edge meets the actual thumb/index gap.');
+        if(p>.35&&p<.36)for(const direction of [-1,1]){
+          const normal=new THREE.Vector3(0,0,direction).applyQuaternion(sample.quaternion);
+          const contact=new THREE.Raycaster(sample.position,normal).intersectObject(world.guests[sim.state.index].getObjectByName('Right hand'),true)[0];
+          assert.ok(contact?.distance>.00110&&contact.distance<.0014,'Both finger pads must bracket the 2.2 mm physical ticket without passing through it.');
+        }
+      }
+    }
+    if(previous&&phase.id==='accept_order')assert.ok(sample.palm.distanceTo(previous)<.018,'The donor arm must not snap away at .55.');
+    previous=sample.palm;
+  }
+  assert.ok(contactSamples>200);world.dispose();
+});
+
+test('actual fingers and forearms approach, grip and leave every table above its solid top and plate',()=>{
+  const world=createCafeWorld();let minimumSurfaceGap=Infinity,contactFrames=0;
+  for(let index=0;index<3;index++)for(const phase of ['server_pickup','customer_receive'])for(let frame=0;frame<=50;frame++){
+    const progress=frame/50,state={status:'running',index,time:1.3,phase:{id:phase,progress},orders:[],currentOrder:{id:`customer-${index+1}`,outcome:null}};
+    world.update(state);
+    for(const side of ['Left','Right']){
+      const hand=world.server.getObjectByName(`${side} hand`);
+      const shoulder=world.server.getObjectByName(`${side} shoulder`),elbow=world.server.getObjectByName(`${side} elbow`),wrist=world.server.getObjectByName(`${side} wrist`);
+      const shoulderPosition=shoulder.getWorldPosition(new THREE.Vector3()),elbowPosition=elbow.getWorldPosition(new THREE.Vector3()),wristPosition=wrist.getWorldPosition(new THREE.Vector3());
+      near(shoulderPosition.distanceTo(elbowPosition),.32,1e-6);near(elbowPosition.distanceTo(wristPosition),.30,1e-6);
+      eachActualVertex(shoulder,point=>{
+        const counter=CAFE.counter,table=CAFE.tables[index];let surface=null;
+        if(phase==='server_pickup'&&point.x>counter.minX&&point.x<counter.maxX&&point.z>counter.minZ&&point.z<counter.maxZ)surface=CAFE.surfaces.counter;
+        if(phase==='customer_receive'&&Math.hypot(point.x-table[0],point.z-table[2])<CAFE.tableRadius)surface=CAFE.tableHeight;
+        if(surface!==null){minimumSurfaceGap=Math.min(minimumSurfaceGap,point.y-surface);assert.ok(point.y>=surface-.0001,`${phase} ${progress}: ${side} fingers penetrated the solid top.`);}
+      });
+      if(phase==='customer_receive'&&Math.abs(progress-.54)<.0001){
+        const plate=plateAtTable(index);let nearestRim=Infinity;
+        eachActualVertex(hand,point=>{
+          const r=Math.hypot(point.x-plate.x,point.z-plate.z),height=point.y-plate.y;
+          // The real plate's highest rim is .016 m. No hand vertex inside
+          // its outer radius may cut through the porcelain, even by 1 mm.
+          if(r<.129)assert.ok(height>=.016-.0001,'Finger pad penetrated the plate rim.');
+          nearestRim=Math.min(nearestRim,Math.hypot(r-.127,height-.016));
+        });
+        assert.ok(nearestRim<.0015,`The plate is floating ${nearestRim} m away from the finger pads.`);contactFrames++;
+      }
+    }
+  }
+  assert.equal(contactFrames,6);assert.ok(minimumSurfaceGap>.01,'Table clearance must include the full fingers, not just their center.');world.dispose();
+});
+
+test('all four faces expose inset eyes below the hairline without floating eyeballs',()=>{
+  const world=createCafeWorld(),sim=new MorningSimulation();sim.launch();sim.update(1.35);world.update(sim.state);
+  for(const actor of [...world.guests,world.server]){
+    const head=actor.getObjectByName('Head and expression');
+    assert.ok(head.getObjectByName('Sculpted face and jaw'));assert.ok(head.getObjectByName('Nose bridge'));assert.ok(head.getObjectByName('Hair cap with open forehead'));
+    for(const side of [-1,1]){
+      const origin=new THREE.Vector3(side*.037,.024,.3).applyMatrix4(head.matrixWorld),direction=new THREE.Vector3(0,0,-1).transformDirection(head.matrixWorld);
+      const first=new THREE.Raycaster(origin,direction).intersectObject(head,true)[0];
+      assert.ok(first,`${actor.name} has no visible eye.`);
+      let object=first.object;while(object&&object!==head&&!object.name.includes('inset eye'))object=object.parent;
+      assert.ok(object?.name.includes('inset eye'),`${actor.name}: hair or skin covers the eye.`);
+      const local=head.worldToLocal(first.point.clone());
+      assert.ok(local.z<.104,'The eye should sit in its socket, not protrude through the head silhouette.');
+    }
+  }
+  world.dispose();
 });
 
 test('root-provided plate position is used for server hand targets',()=>{

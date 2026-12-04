@@ -24,11 +24,15 @@ test('finite capture completion retries a paused take and clears accepted or res
   let accept = false, calls = 0;
   const bridge = createStudioBridge({ canvas: {}, controls: [], prepareRestart() {}, launch() {}, setHostedUI() {} });
   bridge.registration.recording.onCaptureStart({ requestStop() { calls++; return accept; } });
+  assert.equal(bridge.capturePending, true, 'Next day must wait for the active capture callback');
   assert.equal(bridge.notifyOutroComplete(), false); assert.equal(calls, 1);
+  assert.equal(bridge.capturePending, true, 'A paused take has not finished');
   accept = true; assert.equal(bridge.notifyOutroComplete(), true); assert.equal(calls, 2);
+  assert.equal(bridge.capturePending, false);
   bridge.notifyOutroComplete(); assert.equal(calls, 2);
   bridge.registration.recording.onCaptureStart({ requestStop() { calls++; return true; } });
   bridge.registration.recording.prepareRestart(); bridge.notifyOutroComplete(); assert.equal(calls, 2);
+  assert.equal(bridge.capturePending, false);
 });
 
 test('Studio registration failure preserves the standalone controls', () => {

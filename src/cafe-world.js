@@ -19,7 +19,7 @@ export const CAFE = Object.freeze({
   tableRadius: .60, tableHeight: .76, seatHeight: .49,
   surfaces: {counter:.950,board:.975,table:.760,chairCushion:.5095,plateBottomOffset:-.002},
   seatedOffset: -1.02, openChairOffset: -1.29, standingSeatOffset: -.83,
-  pickup: [1.45,0,-.99], serverIdle: [1.45,0,-1.65], order: [-.50,0,-1.20],
+  pickup: [1.45,0,-.99], serverIdle: [1.45,0,-1.65], order: [-.50,0,-1.00],
   entrance: [-2.95,0,-1.85], room: { left:-3.4,right:3.4,back:-8.5,front:.45 },
   counter: { minX:-2.2,maxX:2.2,minZ:-.65,maxZ:.35,top:.95 },
   actorRadius: .20,
@@ -120,8 +120,34 @@ export function sampleGuestPose(state,index) {
       if(leaving>0){const a=sampleRoute('arrival',index,1-clamp(leaving/(arrivalRoutes[index].getLength()/1.05)));position=a.position;yaw=a.yaw+Math.PI;visible=leaving<arrivalRoutes[index].getLength()/1.05+.2;}
     }
   }
-  const ordering=current?(phase==='arrival'?smooth((p-.74)/.26):phase==='accept_order'?1-smooth((p-.24)/.48):0):0;
-  return {position,yaw,sit,scoot,walk,distance,visible,seatAge,ordering,order};
+  // The paper remains pinched until the chef's contact event, not until an
+  // arbitrary early point in the reach. Opening the fingers and lowering the
+  // arm follow the handoff rather than pulling the ticket out of the chef's hand.
+  const ordering=current?(phase==='arrival'?smooth((p-.74)/.26):phase==='accept_order'?1-smooth((p-.55)/.45):0):0;
+  return {position,yaw,sit,scoot,walk,distance,visible,seatAge,ordering,lean:.12*ordering,order};
+}
+
+const PALM_LOCAL=V(0,-.035,0);
+// The gap between the right index pad and thumb pad is 2.4 mm. Paper's local
+// +Y points upward and +Z toward the chef; this is its lower-right pinch point.
+const TICKET_PINCH=V(-.0225,-.08165,.020775);
+const offerRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.26,-.08,-.13));
+function guestOfferArm(pose) {
+  const stride=pose.distance*11.6,hipY=lerp(.93,.595,pose.sit)+(pose.walk?Math.sin(stride*2)*.009:0);
+  const wrist=V(.225,hipY-.10,Math.sin(stride)*.095*pose.walk+.025).lerp(V(.17,1.13,.54),pose.ordering||0);
+  // Lift before crossing the counter edge, and withdraw above it before
+  // lowering an opened hand. A straight diagonal return cuts through wood.
+  wrist.y+=Math.sin((pose.ordering||0)*Math.PI)*.17;
+  const quaternion=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.05)).slerp(offerRotation,pose.ordering||0);
+  return {wrist,quaternion};
+}
+export function sampleOrderGrip(state={index:0,status:'running',phase:{id:'accept_order',progress:0},orders:[{acceptedAt:null}]},index=state?.index??0) {
+  const pose=sampleGuestPose(state,index),arm=guestOfferArm(pose),rootQ=new THREE.Quaternion().setFromAxisAngle(up,pose.yaw);
+  const quaternion=rootQ.clone().multiply(arm.quaternion),wrist=arm.wrist.applyQuaternion(rootQ).add(pose.position);
+  const phase=state.phase?.id,p=state.phase?.progress||0;
+  const held=index===state.index&&state.status!=='ready'&&(phase==='arrival'||(phase==='accept_order'&&p<.55));
+  return {position:TICKET_PINCH.clone().applyQuaternion(quaternion).add(wrist),quaternion,held,
+    palm:PALM_LOCAL.clone().applyQuaternion(quaternion).add(wrist)};
 }
 
 const serverState = state => state.serviceView?state:Array.isArray(state.services)?activeServiceState(state):state;
@@ -226,19 +252,133 @@ function mergeStatic(group) {
   }
 }
 
-function createHand(skin,nails,side,grip=false) {
+function createHand(skin,nails,side) {
   const g=new THREE.Group();g.name=side<0?'Left hand':'Right hand';
-  box(g,.064,.070,.026,skin,[0,-.035,0],.014);
-  for(let i=0;i<4;i++){
-    const x=(-.023+i*.0155),length=[.035,.043,.041,.031][i];
-    const base=mesh(new THREE.CapsuleGeometry(.007,length-.014,3,7),skin,g,[x,-.075-length*.34,grip?.005:0]);
-    base.rotation.x=grip?-.55:-.10;
-    const tip=sphere(g,.0065,skin,[x,-.075-length*.83,grip?.018:.004],1,1.25,1);
-    const nail=sphere(g,.0048,nails,[x,-.073-length*.86,grip?.023:.008],.8,1.1,.18);nail.castShadow=false;
+  // Two draw calls per hand, with continuous finger morphs. A rim grip is not
+  // the hanging open hand rotated through a plate; the finger pads curl at its
+  // outside edge, while thumb and palm stay above the table surface.
+  function build(mode) {
+    const pose=new THREE.Group();
+    const bead=(r,mat,position,sx=1,sy=1,sz=1)=>{const part=mesh(new THREE.SphereGeometry(r,10,7),mat,pose,position);part.scale.set(sx,sy,sz);return part;};
+    box(pose,.062,.068,.025,skin,[0,-.035,0],.012);
+    for(let i=0;i<4;i++){
+      const lengths=[[.016,.012,.009],[.018,.014,.010],[.017,.013,.010],[.014,.011,.008]][i];
+      const angles=mode==='rim'?[.08,1.40,2.05]:mode==='ticket'?(i===0?[.39,1.48,1.94]:[.55,1.22,1.85]):[.07,.15,.25];
+      let at=V(-.0225+i*.015,-.069,0);const radius=i===3?.0051:.0057;
+      for(let j=0;j<3;j++){
+        const next=at.clone().add(V(0,-Math.cos(angles[j])*lengths[j],Math.sin(angles[j])*lengths[j]));
+        rod(pose,at.toArray(),next.toArray(),radius*(1-j*.11),skin);
+        bead(radius*(1-j*.11),skin,at.toArray());at=next;
+      }
+      bead(radius*.84,skin,at.toArray());
+      const nail=bead(.0042,nails,at.clone().add(V(0,.0005,.0039)).toArray(),.78,1.10,.22);nail.castShadow=false;
+    }
+    const thumb=mode==='ticket'?
+      [[-side*.034,-.030,.005],[-side*.039,-.050,.010],[-side*.031,-.069,.013],[-side*.0225,-.08165,.014]]:
+      mode==='rim'?[[-side*.034,-.030,.005],[-side*.040,-.049,.014],[-side*.032,-.067,.026],[-side*.019,-.079,.034]]:
+      [[-side*.034,-.030,.005],[-side*.043,-.046,.010],[-side*.039,-.062,.015],[-side*.029,-.074,.019]];
+    for(let j=0;j<3;j++){rod(pose,thumb[j],thumb[j+1],.0077-j*.001,skin);bead(.0077-j*.001,skin,thumb[j]);}
+    bead(.006,skin,thumb[3]);
+    const nail=bead(.0048,nails,V(...thumb[3]).add(V(-side*.003,.002,-.002)).toArray(),.20,1,.75);nail.castShadow=false;
+    mergeStatic(pose);return pose;
   }
-  const thumb=mesh(new THREE.CapsuleGeometry(.0095,.034,3,8),skin,g,[-side*.035,-.04,.007]);thumb.rotation.z=side*.7;thumb.rotation.x=grip?-.4:0;
-  // Static finger pose is one skin/nail batch; arm and wrist remain articulated.
-  mergeStatic(g);return g;
+  const neutral=build('neutral'),rim=build('rim'),ticket=build('ticket');
+  for(let i=0;i<neutral.children.length;i++){
+    const m=neutral.children[i],r=rim.children[i],t=ticket.children[i];
+    m.geometry.morphAttributes.position=[r.geometry.attributes.position.clone(),t.geometry.attributes.position.clone()];
+    m.geometry.morphAttributes.normal=[r.geometry.attributes.normal.clone(),t.geometry.attributes.normal.clone()];
+    m.updateMorphTargets();m.name=i?'Fingernails':'Palm and articulated finger pads';g.add(m.clone());
+  }
+  // clone shares neutral geometry/material; only the temporary alternatives
+  // need disposal. Morph data are owned by the final skin/nail geometry.
+  for(const pose of [rim,ticket])pose.children.forEach(m=>m.geometry.dispose());
+  g.setGrip=(mode,weight=1)=>{for(const m of g.children){m.morphTargetInfluences[0]=mode==='rim'?weight:0;m.morphTargetInfluences[1]=mode==='ticket'?weight:0;}};
+  return g;
+}
+
+function faceSurface(x,y) {
+  const lower=clamp((-y-.025)/.10),width=.112*(1-.18*lower),depth=.112*.98;
+  return depth*Math.sqrt(Math.max(.001,1-(x/width)**2-(y/(.112*1.25))**2));
+}
+function eyeSocket(x,y) {
+  return .0045*Math.max(...[-.037,.037].map(cx=>Math.exp(-(((x-cx)/.022)**2+((y-.024)/.016)**2))));
+}
+function facePatch(cx,cy,width,height,zOffset,material,parent,{almond=false}={}) {
+  const points=[cx,cy,faceSurface(cx,cy)-eyeSocket(cx,cy)+zOffset],indices=[],segments=32;
+  for(let i=0;i<=segments;i++){
+    const a=i/segments*Math.PI*2,x=cx+Math.cos(a)*width,y=cy+Math.sin(a)*height*(almond?Math.abs(Math.sin(a))**.32:1);
+    points.push(x,y,faceSurface(x,y)-eyeSocket(x,y)+zOffset);if(i<segments)indices.push(0,i+1,i+2);
+  }
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+  return mesh(geometry,material,parent);
+}
+function createFace(head,index,isServer,skin,hair) {
+  const shape=new THREE.SphereGeometry(.112,36,28),position=shape.attributes.position;
+  for(let i=0;i<position.count;i++){
+    let x=position.getX(i),y=position.getY(i)*1.25,z=position.getZ(i)*.98;
+    x*=1-.18*clamp((-y-.025)/.10);
+    if(z>0)z-=eyeSocket(x,y)*clamp(z/.075);
+    position.setXYZ(i,x,y,z);
+  }
+  shape.computeVertexNormals();const skull=mesh(shape,skin,head);skull.name='Sculpted face and jaw';
+  const earInner=material(['#aa7561','#c58f72','#855c49','#b7866f'][index],.88);
+  for(const side of [-1,1]){
+    const ear=sphere(head,.018,skin,[side*.108,-.008,-.004],.56,1.12,.68);ear.name='Ear';
+    sphere(head,.009,earInner,[side*.115,-.008,.003],.22,1,.61);
+  }
+  // The hairline rises above the eyebrows at the front, then descends around
+  // the temples and nape. A hemisphere cutoff at eye height hid half the face.
+  const vertices=[],indices=[],columns=48,rows=18;
+  for(let row=0;row<=rows;row++)for(let col=0;col<=columns;col++){
+    const phi=col/columns*Math.PI*2,front=Math.max(0,Math.sin(phi));
+    const edge=1.87-.79*front**1.8+(index===0?.045*Math.cos(phi)*front:0),theta=row/rows*edge;
+    const r=.1165+(index===2?.0022*Math.sin(phi*9+theta*5)*Math.sin(theta)**2:0);
+    vertices.push(-r*Math.cos(phi)*Math.sin(theta),.008+r*1.255*Math.cos(theta),-.007+r*.98*Math.sin(phi)*Math.sin(theta));
+    if(row<rows&&col<columns){const a=row*(columns+1)+col,b=a+columns+1;indices.push(a,b,a+1,b,b+1,a+1);}
+  }
+  const hairGeometry=new THREE.BufferGeometry();hairGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));hairGeometry.setIndex(indices);hairGeometry.computeVertexNormals();
+  const cap=mesh(hairGeometry,hair,head);cap.name='Hair cap with open forehead';
+  if(index===0){
+    const sweep=sphere(head,.072,hair,[-.025,.112,.034],1.19,.41,.83);sweep.rotation.z=-.20;sweep.name='Swept side part';
+    const hairHighlight=material('#423326',.98);
+    for(let i=0;i<3;i++){const curve=new THREE.QuadraticBezierCurve3(V(-.079+i*.014,.105,.066),V(-.025,.151+i*.002,.047),V(.075,.111,-.008-i*.012));const part=mesh(new THREE.TubeGeometry(curve,16,.0018,4,false),hairHighlight,head);part.name='Combed hair strand';}
+  }else if(index===1){
+    for(const side of [-1,1]){const lock=sphere(head,.041,hair,[side*.086,-.007,-.051],.62,1.48,.88);lock.rotation.z=side*.12;lock.name='Hair tucked behind ear';}
+    sphere(head,.052,hair,[0,.017,-.101],1,.94,.56);
+  }else if(index===2){
+    cap.userData.style='Short textured crop';hair.roughness=.96;
+  }else{
+    sphere(head,.049,hair,[0,.034,-.105],1,.86,.63);const bun=sphere(head,.039,hair,[.028,.070,-.123],1,1,.86);bun.name='Tied hair bun';
+    const tie=mesh(new THREE.TorusGeometry(.029,.0042,6,24),material('#74846b',.90),head,[.028,.067,-.121]);tie.rotation.x=.4;
+  }
+  const white=material('#e7dfcc',.78),iris=material(index===1?'#637367':'#534333',.70),pupil=material('#272b25',.74),catchlight=material('#f2efdf',.48);
+  const lid=material(['#b5856b','#c89e7e','#8b624e','#be9477'][index],.86),eyes=[];
+  for(const side of [-1,1]){
+    const cx=side*.037,cy=.024,eye=new THREE.Group();eye.name=side<0?'Left inset eye':'Right inset eye';head.add(eye);
+    // Curved almond patches follow the actual socket. No floating eyeball or
+    // pupil spheres can peek through the hair or silhouette of the head.
+    const sclera=facePatch(cx,cy,.0155,.0064,.00085,white,eye,{almond:true});sclera.name='Recessed eye white';
+    facePatch(cx,cy-.0002,.0050,.0054,.00115,iris,eye);facePatch(cx,cy-.0002,.0025,.0032,.00145,pupil,eye);
+    facePatch(cx-.0014,cy+.0018,.0011,.0012,.00165,catchlight,eye);
+    for(const upper of [true,false]){
+      const pts=[];for(let n=0;n<=16;n++){const t=n/16,x=cx+lerp(-.0155,.0155,t),y=cy+(upper?1:-1)*Math.sin(t*Math.PI)**1.32*.0064;pts.push(V(x,y,faceSurface(x,y)-eyeSocket(x,y)+.0013));}
+      const eyelid=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,upper?.0018:.0011,5,false),upper?lid:skin,eye);eyelid.name=upper?'Upper eyelid':'Lower eyelid';
+    }
+    const browCurve=new THREE.QuadraticBezierCurve3(V(cx-.017,.047,faceSurface(cx-.017,.047)+.0009),V(cx,.055,faceSurface(cx,.055)+.0011),V(cx+.017,.048,faceSurface(cx+.017,.048)+.0009));
+    const brow=mesh(new THREE.TubeGeometry(browCurve,14,.0023,5,false),hair,head);brow.name='Eyebrow below hairline';
+    eye.userData.center=[cx,cy];eyes.push(eye);
+  }
+  const bridge=sphere(head,.010,skin,[0,.006,.108],.73,1.95,.69);bridge.name='Nose bridge';
+  const tip=sphere(head,.011,skin,[0,-.013,.117],.96,.72,.82);tip.name='Nose tip';
+  for(const side of [-1,1])sphere(head,.0058,skin,[side*.008,-.017,.112],1,.66,.76);
+  const lips=material(['#986b58','#ad7d67','#785344','#a57864'][index],.84);
+  const smile=new THREE.QuadraticBezierCurve3(V(-.021,-.044,faceSurface(-.021,-.044)+.001),V(0,-.051,.100),V(.021,-.044,faceSurface(.021,-.044)+.001));
+  const mouth=mesh(new THREE.TubeGeometry(smile,18,.0017,5,false),lips,head);mouth.name='Soft smile';
+  if(index===2)for(const side of [-1,1]){
+    const moustache=new THREE.QuadraticBezierCurve3(V(side*.003,-.029,.109),V(side*.014,-.028,.107),V(side*.025,-.036,.100));
+    mesh(new THREE.TubeGeometry(moustache,12,.0027,5,false),hair,head);
+  }
+  return {eyes,skull,cap};
 }
 
 function makeLimb(parent,lengthA,lengthB,topRadius,bottomRadius,mat,hand=null) {
@@ -265,26 +405,24 @@ function createPerson(index,isServer=false) {
   const skin=material(['#be9277','#d4ab87','#946b52','#c99f7e'][index],.65),nails=material('#d1ac95',.52),hair=material(['#33291f','#72513b','#282a25','#4b3325'][index],.9);
   const shirt=material(isServer?'#f2ecdb':['#6d8791','#b7a36e','#a46952'][index],.95),pants=material(isServer?'#344d3f':['#4f5a50','#5c6064','#5c5148'][index],.92),shoes=material(isServer?'#463f32':'#4a4137',.73),sole=material('#c8b99c',.8);
   const spine=new THREE.Group();spine.name='Spine';root.add(spine);const hips=box(root,.29,.17,.20,pants,[0,.93,0],.06);hips.name='Pelvis';
-  const body=mesh(new THREE.LatheGeometry([[.14,.065],[.155,.12],[.17,.29],[.20,.43],[.17,.49],[.08,.52]].map(([x,y])=>new THREE.Vector2(x,y)),24),shirt,spine);body.scale.z=.64;
+  const body=mesh(new THREE.LatheGeometry([[.138,.055],[.150,.10],[.158,.21],[.176,.35],[.194,.425],[.185,.466],[.148,.497],[.078,.520]].map(([x,y])=>new THREE.Vector2(x,y)),32),shirt,spine);body.scale.z=.64;body.name='Tailored shirt';
   cylinder(spine,.050,.061,.10,skin,[0,.55,0],18);
   const collarMat=material(isServer?'#e1d9c6':'#d2c8b3',.9);const collar=mesh(new THREE.TorusGeometry(.060,.012,6,22),collarMat,spine,[0,.515,0]);collar.rotation.x=Math.PI/2;
-  const head=new THREE.Group();head.position.set(0,.65,0);spine.add(head);
-  sphere(head,.112,skin,[0,0,0],1,1.22,.94);sphere(head,.019,skin,[-.109,-.01,0],.55,1,.75);sphere(head,.019,skin,[.109,-.01,0],.55,1,.75);
-  const scalp=mesh(new THREE.SphereGeometry(.116,18,12,0,Math.PI*2,0,isServer?1.66:1.55),hair,head,[0,.009,-.006]);scalp.scale.set(1,1.25,.96);
-  if(index===1||isServer){sphere(head,.052,hair,[0,.035,-.096],1,.8,.7);if(isServer)sphere(head,.041,hair,[.045,.065,-.10],1,1,.9);}
-  else{const fringe=sphere(head,.08,hair,[-.025,.088,.035],1.15,.45,.75);fringe.rotation.z=-.18;}
-  const eyeWhite=material('#eae5d6',.6),iris=material('#3a3027',.46);
-  for(const x of [-.038,.038]){sphere(head,.012,eyeWhite,[x,.020,.097],1,.7,.43);sphere(head,.0067,iris,[x,.019,.103],1,1,.55);rod(head,[x-.014,.046,.093],[x+.014,.048,.093],.003,hair);}
-  sphere(head,.016,skin,[0,-.009,.108],.75,1.04,1.2);
-  const mouthCurve=new THREE.QuadraticBezierCurve3(V(-.020,-.044,.098),V(0,-.054,.106),V(.020,-.044,.098));mesh(new THREE.TubeGeometry(mouthCurve,8,.0025,5,false),material('#815c4b',.75),head);
-  if(index===2){const moustache=box(head,.042,.009,.006,hair,[0,-.032,.108],.003);moustache.rotation.z=.01;}
+  const head=new THREE.Group();head.name='Head and expression';head.position.set(0,.65,0);spine.add(head);
+  head.scale.fromArray([[1,1,1],[.96,1.025,.97],[1.035,.98,1.01],[.97,1.015,.98]][index]);
+  const face=createFace(head,index,isServer,skin,hair);
   if(isServer){
     const apron=material('#365642',.92);box(spine,.30,.40,.018,apron,[0,.25,.117],.045);box(spine,.24,.18,.019,apron,[0,-.02,.116],.025);
     box(spine,.115,.090,.012,material('#48664d',.95),[.04,.20,.131],.009);
     for(const x of [-.09,.09])rod(spine,[x,.48,.071],[x,.32,.12],.010,apron);
     for(const x of [-.083,.083])sphere(spine,.009,material('#ad9367',.40,.45),[x,.342,.134]);
     const badge=box(spine,.055,.020,.007,material('#dfd4ac',.40,.4),[-.078,.34,.139],.003);badge.name='Server name badge';
-  }else{box(spine,.073,.075,.008,shirt,[-.095,.35,.112],.008);for(const y of [.16,.25,.34])sphere(spine,.0045,collarMat,[0,y,.116]);}
+  }else{
+    box(spine,.071,.071,.008,shirt,[-.095,.35,.112],.008);
+    const placket=box(spine,.017,.295,.006,shirt,[0,.285,.117],.004);placket.name='Shirt placket';
+    for(const y of [.16,.25,.34,.43])sphere(spine,.0034,collarMat,[0,y,.122]);
+    for(const side of [-1,1]){const fold=box(spine,.060,.055,.012,shirt,[side*.043,.487,.072],.007);fold.rotation.z=side*.34;fold.rotation.x=.4;}
+  }
   const legs=[],arms=[];
   for(const side of [-1,1]){
     const leg=makeLimb(root,.435,.425,.082,.061,pants);const shoe=new THREE.Group();leg.end.add(shoe);
@@ -292,17 +430,22 @@ function createPerson(index,isServer=false) {
     box(shoe,.116,.065,.238,shoes,[0,-.034,.063],.027);box(shoe,.119,.014,.244,sole,[0,-.063,.063],.008);
     for(const z of [.033,.058,.083])rod(shoe,[-.032,-.002,z],[.032,-.002,z+.007],.0028,sole);
     legs.push({...leg,side});
-    const hand=createHand(skin,nails,side,isServer),arm=makeLimb(spine,isServer?.32:.30,isServer?.30:.28,.049,.035,skin,hand);
+    const hand=createHand(skin,nails,side),arm=makeLimb(spine,isServer?.32:.30,isServer?.30:.28,.047,.033,skin,hand);
+    arm.a.name=side<0?'Left shoulder':'Right shoulder';arm.b.name=side<0?'Left elbow':'Right elbow';arm.end.name=side<0?'Left wrist':'Right wrist';
+    const shoulderCap=sphere(arm.a,.071,shirt,[0,.007,0],1,.76,1);shoulderCap.name='Closed fabric shoulder';
     const sleeve=cylinder(arm.a,.071,.058,.19,shirt,[0,-.070,0],16);sleeve.name='Shirt sleeve';
     const cuff=cylinder(arm.a,.060,.060,.023,collarMat,[0,-.161,0],16);cuff.name='Sleeve cuff';
     arms.push({...arm,side,hand});
   }
   const palms=[new THREE.Vector3(),new THREE.Vector3()];
-  function update({position,yaw=0,walk=0,distance=0,sit=0,scoot=0,lean=0,crouch=0,time=0,handTargets=null,ordering=false,drinking=false}) {
+  function update({position,yaw=0,walk=0,distance=0,sit=0,scoot=0,lean=0,crouch=0,time=0,handTargets=null,ordering=0,drinking=false,ticketGrip=0,rimGrip=0}) {
     root.position.copy(position);root.rotation.y=yaw;
     const stride=distance*11.6,hipY=lerp(.93,.595,sit)-crouch+(walk?Math.sin(stride*2)*.009:0);
     hips.position.y=hipY;spine.position.y=hipY;spine.rotation.x=lean+(sit>.98?.025:0);
-    head.rotation.y=Math.sin(time*.33+index)*.035*(1-walk);head.rotation.z=Math.sin(time*.41+index)*.009;
+    head.rotation.x=ordering*.065+(drinking?.10:0)+lean*.08;
+    head.rotation.y=Math.sin(time*.33+index)*.035*(1-walk)-ordering*.025;head.rotation.z=Math.sin(time*.41+index)*.009;
+    const blinkAge=(time+index*1.31)%4.9,blink=blinkAge<.18?Math.sin(blinkAge/.18*Math.PI)**2:0;
+    face.eyes.forEach(eye=>{eye.scale.y=1-.88*blink;eye.position.y=eye.userData.center[1]*(1-eye.scale.y);});
     for(const leg of legs){
       const wave=Math.sin(stride+(leg.side>0?Math.PI:0)),lift=Math.max(0,Math.cos(stride+(leg.side>0?Math.PI:0)))*walk;
       const seatedFoot=lerp(.50,.40,scoot),target=V(leg.side*.108,.070+lift*.065,lerp(wave*.145*walk,seatedFoot,sit));
@@ -313,23 +456,24 @@ function createPerson(index,isServer=false) {
     arms.forEach((arm,i)=>{
       const shoulder=V(arm.side*.215,.43,0);let target;
       let handRotation=new THREE.Quaternion();
+      arm.hand.setGrip(isServer?'rim':'ticket',isServer?rimGrip:arm.side>0?ticketGrip:0);
       if(handTargets?.[i]){
         const palm=handTargets[i].clone().applyMatrix4(invRoot);
-        if(isServer)handRotation.setFromEuler(new THREE.Euler(-Math.PI/2,0,0)).premultiply(new THREE.Quaternion().setFromAxisAngle(up,arm.side<0?Math.PI/2:-Math.PI/2));
+        if(isServer)handRotation.setFromEuler(new THREE.Euler(0,0,arm.side*.05)).slerp(new THREE.Quaternion().setFromAxisAngle(up,arm.side<0?Math.PI/2:-Math.PI/2),rimGrip);
         else handRotation.setFromEuler(new THREE.Euler(drinking?-.10:0,arm.side<0?-.3:.3,arm.side*.10));
         // Derive the wrist from the actual palm offset, not an approximate arm endpoint.
-        const wrist=palm.clone().sub(V(0,-.035,0).applyQuaternion(handRotation));
+        const wrist=palm.clone().sub(PALM_LOCAL.clone().applyQuaternion(handRotation));
         target=wrist.sub(spine.position).applyQuaternion(invSpine);
         handRotation.premultiply(invSpine);
       }else if(ordering&&arm.side>0){
-        const gesture=V(.17,1.13,.32).sub(spine.position).applyQuaternion(invSpine);
-        target=V(arm.side*.225,-.10,.025).lerp(gesture,ordering);handRotation.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.3,0,-.16)),ordering);
+        const offer=guestOfferArm({distance,sit,walk,ordering});
+        target=offer.wrist.sub(spine.position).applyQuaternion(invSpine);handRotation.copy(offer.quaternion).premultiply(invSpine);
       }else if(sit>.02){target=V(arm.side*.16,lerp(.64,.69,sit)-hipY,lerp(.04,.20,sit)).applyQuaternion(invSpine);handRotation.setFromEuler(new THREE.Euler(-.65,0,-arm.side*.08));}
       else{target=V(arm.side*.225,-.10,Math.sin(stride+(arm.side>0?0:Math.PI))*.095*walk+.025);handRotation.setFromEuler(new THREE.Euler(0,0,arm.side*.05));}
       const pole=V(arm.side*.85,-.35,-.15);poseLimb(arm,shoulder,target,pole,handRotation);
     });
     root.updateMatrixWorld(true);
-    arms.forEach((arm,i)=>{palms[i].set(0,-.035,0).applyMatrix4(arm.end.matrixWorld);});
+    arms.forEach((arm,i)=>{palms[i].copy(PALM_LOCAL).applyMatrix4(arm.end.matrixWorld);});
     return palms;
   }
   return {root,update,palms,spine,legs,arms,head};
@@ -416,7 +560,9 @@ export function createCafeWorld() {
           handTargets=[rest.lerp(handle,Math.min(reach,withdraw)),null];drinking=true;lean=.12*reach*withdraw;
         }
       }
-      const palms=person.update({...pose,time,handTargets,drinking,lean});
+      const phase=state.phase?.id,p=state.phase?.progress||0;
+      const ticketGrip=i!==state.index?0:phase==='arrival'?1:phase==='accept_order'?1-smooth((p-.55)/.16):0;
+      const palms=person.update({...pose,time,handTargets,drinking,lean:lean+(pose.lean||0),ticketGrip});
       if(handTargets?.[0])cupContactError=Math.max(cupContactError,palms[0].distanceTo(handTargets[0]));
     });
     const service=serverState(state),pose=sampleServerPose(state);lastServerPose=pose;
@@ -427,9 +573,25 @@ export function createCafeWorld() {
     // outgoing service plate, never the current chef's preparation plate.
     let plate=(options.servicePlatePosition??(!Array.isArray(state.services)?options.platePosition:null))?.clone();
     if(!plate){plate=pose.plate.clone();if(id==='server_pickup')plate=new THREE.Vector3(...CAFE.pass).lerp(plate,smooth((p-.76)/.24));if(id==='customer_receive')plate.lerp(plateAtTable(service.index),smooth(p/.54));}
-    const across=V(.105,0,0).applyAxisAngle(up,pose.yaw),targets=supporting?[-1,1].map(side=>plate.clone().addScaledVector(across,side).add(V(0,-.012,0))):null;
-    const actual=server.update({...pose,time,handTargets:targets});
-    contactError=targets?Math.max(...targets.map((target,i)=>target.distanceTo(actual[i]))):0;
+    const across=V(.153,0,0).applyAxisAngle(up,pose.yaw);
+    const rimTargets=[-1,1].map(side=>plate.clone().addScaledVector(across,side).add(V(0,.0705,0)));
+    const restPalms=[-1,1].map(side=>{
+      const stride=pose.distance*11.6,hipY=.93-pose.crouch+(pose.walk?Math.sin(stride*2)*.009:0),spineQ=new THREE.Quaternion().setFromAxisAngle(V(1,0,0),pose.lean);
+      const wrist=V(side*.225,-.10,Math.sin(stride+(side>0?0:Math.PI))*.095*pose.walk+.025);
+      const restQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,side*.05));
+      return wrist.add(PALM_LOCAL.clone().applyQuaternion(restQ)).applyQuaternion(spineQ).add(V(0,hipY,0)).applyAxisAngle(up,pose.yaw).add(pose.position);
+    });
+    let targets=supporting?rimTargets:null,rimGrip=supporting?1:0;
+    if(id==='server_pickup'&&p<.52){
+      const reach=smooth((p-.28)/.24);rimGrip=smooth((p-.28)/.20);
+      targets=restPalms.map((rest,i)=>rest.clone().lerp(rimTargets[i],reach).add(V(0,Math.sin(reach*Math.PI)*.16,0)));
+    }else if(id==='customer_receive'&&p>=.54){
+      const retreat=smooth((p-.54)/.46);rimGrip=1-smooth((p-.75)/.25);
+      targets=restPalms.map((rest,i)=>rimTargets[i].clone().lerp(rest,retreat)
+        .add(V(0,Math.sin(retreat*Math.PI)*.12,0)).addScaledVector(across,(i?1:-1)*Math.sin(retreat*Math.PI)*.36));
+    }
+    const actual=server.update({...pose,time,handTargets:targets,rimGrip});
+    contactError=supporting&&targets?Math.max(...targets.map((target,i)=>target.distanceTo(actual[i]))):0;
     group.updateMatrixWorld(true);return {guests:lastPoses,server:pose,serverHandError:contactError,cupHandError:cupContactError};
   }
   function diagnostics(){
@@ -438,7 +600,7 @@ export function createCafeWorld() {
   }
   return {group,layout:CAFE,guests:guests.map(p=>p.root),server:server.root,chairs,mugs,
     update,serverPose:sampleServerPose,plateAtTable,diagnostics,
-    orderHand:()=>V(CAFE.order[0]+.17,1.13,CAFE.order[2]+.32).add(V(0,-.035,0).applyEuler(new THREE.Euler(-.3,0,-.16))),
+    orderHand:state=>sampleOrderGrip(state).palm,orderGrip:sampleOrderGrip,
     dispose(){const geometries=new Set(),materials=new Set();group.traverse(o=>{if(o.isMesh){geometries.add(o.geometry);materials.add(o.material);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>{m.map?.dispose();m.dispose();});},
   };
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { CAFE } from '../src/cafe-world.js';
+import { KITCHEN_ANCHORS } from '../src/chef-kitchen.js';
 import { CanvasKitchenScene } from '../src/fallback-scene.js';
 import { MorningSimulation,activeServiceState,serviceStateForOrder } from '../src/simulation.js';
 
@@ -63,7 +64,7 @@ test('fallback copy and physical contacts follow the same completed shift', () =
       cutHeights.push(calls.hand[0][1]);
     }
     if (event.type === 'garnish_contact') {
-      const after = structuredClone(state); after.phase.progress = .95;
+      const after = structuredClone(state); after.phase.progress = .999;
       assert.equal(renderer.render(after).hand.length, 0, 'Seasoning hand withdraws after the final contact');
     }
     if (event.type==='service_phase_changed'&&event.phase === 'server_return') {
@@ -250,16 +251,93 @@ test('foreground counter and own tabletop actually clip actors below their proje
   assert.ok(screenY([guest.pose.position.x, 1.245, guest.pose.position.z]) < guest.clipBottom, 'Seated face remains visible');
 });
 
-test('oil stream and melting butter target the surface that cooks each menu', () => {
-  const renderer = captureScene(v2Layout), view = v2Layout.portrait, radius = view.panRadius[0] * view.width;
+test('held oil sweeps both sides of the real cooking surface and butter melts on that same surface', () => {
+  const renderer = captureScene(v2Layout), view = v2Layout.portrait;
+  const camera=new PerspectiveCamera(view.camera.fov,view.width/view.height,.025,40);
+  camera.position.fromArray(view.camera.position);camera.lookAt(new Vector3(...view.camera.target));camera.updateMatrixWorld(true);
+  const screen=position=>{const p=new Vector3(...position).project(camera);return[(p.x+1)*view.width/2,(1-p.y)*view.height/2];};
   for (const menu of ['egg', 'cheese', 'tomato']) {
     const surface = view.points[menu === 'egg' ? 'pan' : 'grill'].map((n, i) => n * (i ? view.height : view.width));
-    const oil = stateAt('oil_pan', menu); oil.phase.progress = .56;
-    const poured = renderer.render(oil);
-    assert.equal(renderer.scene.lastFrame.oilStream, true);
-    assert.ok(poured.lines.some(([x, y]) => Math.abs(x - surface[0]) < 1e-8 && Math.abs(y - surface[1]) < 1e-8), `${menu} oil actually reaches its cooking surface`);
+    const oil = stateAt('oil_pan', menu),center=KITCHEN_ANCHORS[menu==='egg'?'pan':'grill'],landings=[];
+    for(const progress of Array.from({length:41},(_,i)=>.46+i*.005)){
+      oil.phase.progress=progress;
+      const poured=renderer.render(oil),frame=renderer.scene.lastFrame;
+      assert.equal(frame.oilStream,true);
+      assert.ok(poured.lines.some(([x,y])=>Math.abs(x-frame.oilTarget[0])<1e-8&&Math.abs(y-frame.oilTarget[1])<1e-8),'The stream terminates at its moving contact point.');
+      const local=frame.oilWorldTarget.map((value,i)=>value-center[i]);landings.push(local);
+      assert.ok(Math.abs(local[1]-(menu==='egg'?-.0028:.0002))<1e-8);
+      assert.equal(frame.oilContact,progress>=.52,'The falling stream reaches the floor at the shared oil_contact time.');
+      if(menu==='egg')assert.ok(Math.hypot(local[0],local[2])<.114,'Oil stays inside the pan floor.');
+      else assert.ok(Math.abs(local[0])<=.139&&Math.abs(local[2])<=.111,'Oil stays on the grill.');
+    }
+    assert.ok(Math.max(...landings.map(p=>p[0]))-Math.min(...landings.map(p=>p[0]))>(menu==='egg'?.17:.20),'The sweep reaches both sides, including both cheese slots.');
+    assert.ok(Math.max(...landings.map(p=>p[2]))-Math.min(...landings.map(p=>p[2]))>(menu==='egg'?.12:.15),'The bottle traces the depth of the surface as well.');
     const butter = stateAt('butter_pan', menu); butter.phase.progress = .65; butter.food.butter = .8;
     const melted = renderer.render(butter);
-    assert.ok(melted.stock.some(([name, x, y]) => name === 'butter' && Math.abs(x - (surface[0] - radius * .12)) < 1e-8 && Math.abs(y - surface[1]) < 1e-8), `${menu} butter melts on the same surface`);
+    const landing=screen([center[0]-.020,center[1]+(menu==='egg'?-.003:0)+.009*.8,center[2]+.010]);
+    assert.ok(melted.stock.some(([name, x, y]) => name === 'butter' && Math.abs(x - landing[0]) < 1e-8 && Math.abs(y - landing[1]) < 1e-8), `${menu} butter melts on the same surface`);
   }
+});
+
+test('Canvas shows two loose cheese slices in distinct grill slots and transfers each before stacking',()=>{
+  const renderer=captureScene(v2Layout),sim=new MorningSimulation();sim.launch();
+  const reach=predicate=>{let guard=0;while(!predicate(sim.state)&&guard++<20000)sim.update(.02);assert.ok(guard<20000);renderer.render(sim.state);return structuredClone(renderer.scene.lastFrame);};
+  const first=reach(state=>state.currentOrder.menu==='cheese'&&state.phase.id==='toast_down'&&state.phase.progress>=.20);
+  assert.equal(first.breads.length,1);assert.equal(first.breads[0].owner,'hand');
+  assert.equal(first.inventory.filter(item=>item.name==='bread').length,2,'Only the picked slice leaves the basket.');
+  const front=reach(state=>state.currentOrder.menu==='cheese'&&state.phase.id==='cook_front');
+  assert.equal(front.breads.length,2);assert.equal(new Set(front.breads.map(item=>item.id)).size,2);
+  assert.deepEqual(front.breads.map(item=>item.slot),[0,1]);
+  const separation=Math.hypot(...front.breads[0].position.map((value,i)=>value-front.breads[1].position[i]));
+  assert.ok(separation>front.breads[0].radius+front.breads[1].radius,'The two whole slices have a visible gap between their grill slots.');
+  const flip=reach(state=>state.currentOrder.menu==='cheese'&&state.phase.id==='flip_toast'&&state.phase.progress>=.23);
+  assert.equal(flip.breads[0].owner,'hand');assert.equal(flip.breads[1].owner,'grill');
+  assert.deepEqual(flip.breads[1].position,front.breads[1].position,'Flipping the first slice leaves the other slice on its own slot.');
+  assert.ok(flip.breads[0].position[1]<front.breads[0].position[1]-2,'The turned slice lifts visibly off the grill.');
+  const staged=reach(state=>state.currentOrder.menu==='cheese'&&state.phase.id==='assemble_cheese'&&state.phase.progress<.18);
+  assert.deepEqual(staged.breads.map(item=>item.owner),['plate','board']);
+  assert.ok(Math.hypot(...staged.breads[0].position.map((value,i)=>value-staged.breads[1].position[i]))>20);
+  const assembled=reach(state=>state.currentOrder.menu==='cheese'&&state.food.cheeseAssembled);
+  assert.deepEqual(assembled.breads.map(item=>item.owner),['plate','plate']);
+  assert.ok(Math.abs(assembled.breads[0].position[0]-assembled.breads[1].position[0])<.1,'Only the assembly contact stacks the two slices.');
+  assert.equal(assembled.inventory.filter(item=>item.name==='bread').length,1);
+});
+
+test('Canvas reads the physical held recipe before clipping, with no floating recipe panel',()=>{
+  const renderer=captureScene(v2Layout),state=stateAt('read_recipe');
+  state.phase.progress=.5;state.ticket.side='recipe';
+  const calls=renderer.render(state),frame=renderer.scene.lastFrame;
+  assert.equal(frame.ticket.owner,'chef');assert.equal(frame.ticket.side,'recipe');assert.equal(frame.ticket.held,true);
+  assert.equal(state.ticket.clipped,false);assert.equal(calls.hand.length,2,'Both hands support the paper at its edges.');
+  assert.equal(calls.text.filter(text=>text==='RECIPE').length,1,'There is one recipe, printed on the actual paper.');
+  assert.ok(calls.text.some(text=>text.startsWith('1. ')));assert.ok(calls.text.some(text=>text.startsWith('2. ')));assert.ok(calls.text.some(text=>text.startsWith('3. ')));
+  assert.equal(calls.text.some(text=>/[\u0e00-\u0e7f]/.test(text)),false);
+  assert.ok(frame.zoom>1,'The camera approaches the held recipe while it is read.');
+  const clipped=stateAt('heat_pan');renderer.render(clipped);
+  assert.equal(renderer.scene.lastFrame.ticket.owner,'rail');assert.equal(renderer.scene.lastFrame.ticket.side,'front');assert.equal(renderer.scene.lastFrame.ticket.held,false);
+  assert.notDeepEqual(renderer.scene.lastFrame.ticket.worldPosition,frame.ticket.worldPosition,'The same paper moves from hand to rail after reading.');
+});
+
+test('Canvas carries one real three-leaf bundle with one hand, then places each leaf without restocking',()=>{
+  const renderer=captureScene(v2Layout),sim=new MorningSimulation();sim.launch();
+  const reach=progress=>{let guard=0;while(!(sim.state.currentOrder.menu==='tomato'&&sim.state.phase.id==='garnish'&&sim.state.phase.progress>=progress)&&guard++<20000)sim.update(.02);assert.ok(guard<20000);const calls=renderer.render(sim.state);return{frame:structuredClone(renderer.scene.lastFrame),hands:calls.hand.length};};
+  const approaching=reach(.60);
+  assert.equal(approaching.frame.inventory.filter(item=>item.name==='basil').length,3);
+  assert.equal(approaching.frame.herbs.length,0);
+  assert.equal(approaching.frame.tools.find(item=>item.name==='pepper').owner,'counter','Pepper is returned before the hand reaches for basil.');
+  assert.equal(approaching.hands,1);
+  let heldState;
+  for(const [progress,placed]of [[.68,0],[.76,1],[.85,2],[.94,3]]){
+    const {frame,hands}=reach(progress);
+    if(placed===0)heldState=structuredClone(sim.state);
+    assert.equal(frame.inventory.filter(item=>item.name==='basil').length,0,'Picked leaves do not remain on the plant.');
+    assert.equal(frame.herbs.length,3);assert.equal(new Set(frame.herbs.map(item=>item.id)).size,3);
+    assert.equal(frame.herbs.filter(item=>item.owner==='plate').length,placed);
+    assert.equal(frame.herbs.filter(item=>item.owner==='chef').length,3-placed);
+    assert.equal(hands,1,'Only the right hand carries and releases the bundle.');
+  }
+  const expired=heldState;expired.currentOrder.outcome='expired';expired.currentOrder.expiredAt=expired.time-2.2;expired.phase={id:'cleanup',progress:.2,elapsed:2.2,duration:13.7};
+  renderer.render(expired);
+  assert.equal(renderer.scene.lastFrame.inventory.filter(item=>item.name==='basil').length,0,'Discarding a missed dish never resurrects picked stock.');
+  assert.equal(renderer.scene.lastFrame.herbs.length,0);
 });

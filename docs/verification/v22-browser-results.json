@@ -1,0 +1,659 @@
+{
+  "release": "2.2.0",
+  "date": "2026-12-04",
+  "scope": "Observed DOM and UI results from the built game in the supported cloud browser; Canvas fallback because WebGL is unavailable.",
+  "harness": "tests/browser-harness.html?build=1",
+  "layoutBuild": "6f1781e6c19e3116acf5",
+  "finalFlowBuild": "39c84cbd085299fdf83f",
+  "buildDifference": "Final build adds only the tongs grip correction after layout checks; HUD, main, style, simulation and Studio source remained unchanged.",
+  "layoutChecks": [
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        360,
+        640
+      ],
+      "stage": [
+        360,
+        640
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        390,
+        844
+      ],
+      "stage": [
+        390,
+        693.33
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        844,
+        390
+      ],
+      "stage": [
+        219.36,
+        390
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        667,
+        320
+      ],
+      "stage": [
+        180,
+        320
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        360,
+        800
+      ],
+      "stage": [
+        360,
+        640
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        768,
+        1024
+      ],
+      "stage": [
+        576,
+        1024
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        1280,
+        800
+      ],
+      "stage": [
+        450,
+        800
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "9:16",
+      "viewport": [
+        1364,
+        936
+      ],
+      "stage": [
+        526.5,
+        936
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        360,
+        640
+      ],
+      "stage": [
+        360,
+        202.5
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        390,
+        844
+      ],
+      "stage": [
+        390,
+        219.36
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        844,
+        390
+      ],
+      "stage": [
+        693.33,
+        390
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        667,
+        320
+      ],
+      "stage": [
+        568.88,
+        320
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        360,
+        800
+      ],
+      "stage": [
+        360,
+        202.5
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        768,
+        1024
+      ],
+      "stage": [
+        768,
+        432
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        1280,
+        800
+      ],
+      "stage": [
+        1280,
+        720
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "16:9",
+      "viewport": [
+        1364,
+        936
+      ],
+      "stage": [
+        1364,
+        767.25
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        360,
+        640
+      ],
+      "stage": [
+        360,
+        360
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        390,
+        844
+      ],
+      "stage": [
+        390,
+        390
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        844,
+        390
+      ],
+      "stage": [
+        390,
+        390
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        667,
+        320
+      ],
+      "stage": [
+        320,
+        320
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        360,
+        800
+      ],
+      "stage": [
+        360,
+        360
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        768,
+        1024
+      ],
+      "stage": [
+        768,
+        768
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        1280,
+        800
+      ],
+      "stage": [
+        800,
+        800
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "hosted",
+      "ratio": "1:1",
+      "viewport": [
+        1364,
+        936
+      ],
+      "stage": [
+        936,
+        936
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        360,
+        640
+      ],
+      "stage": [
+        287.42,
+        511
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        390,
+        844
+      ],
+      "stage": [
+        366,
+        650.66
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        844,
+        390
+      ],
+      "stage": [
+        162.55,
+        289
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        667,
+        320
+      ],
+      "stage": [
+        123.17,
+        219
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        360,
+        800
+      ],
+      "stage": [
+        336,
+        597.33
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        768,
+        1024
+      ],
+      "stage": [
+        444,
+        789.33
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        1280,
+        800
+      ],
+      "stage": [
+        337.5,
+        600
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    },
+    {
+      "mode": "creator",
+      "ratio": "9:16",
+      "viewport": [
+        1364,
+        936
+      ],
+      "stage": [
+        414,
+        736
+      ],
+      "overflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "pass": true
+    }
+  ],
+  "endingChecks": [
+    {
+      "mode": "hosted",
+      "viewport": [
+        360,
+        640
+      ],
+      "stage": [
+        0,
+        0,
+        360,
+        640
+      ],
+      "button": [
+        97.2,
+        379,
+        165.59,
+        44
+      ],
+      "enabled": true,
+      "insideStage": true
+    },
+    {
+      "mode": "creator",
+      "viewport": [
+        667,
+        320
+      ],
+      "stage": [
+        271.91,
+        50,
+        123.17,
+        219
+      ],
+      "button": [
+        285.38,
+        165.55,
+        96.22,
+        44
+      ],
+      "enabled": true,
+      "insideStage": true
+    }
+  ],
+  "finalFlow": {
+    "before": {
+      "day": 1,
+      "seed": 29,
+      "score": 285,
+      "delivered": 3,
+      "hostStatus": "Current take requested stop after final hold",
+      "nextDayEnabled": true
+    },
+    "action": "Click the visible Next day: start day 2 button",
+    "after": {
+      "day": 2,
+      "seed": 30,
+      "score": 0,
+      "delivered": 0,
+      "status": "A new guest arrives",
+      "nextDayVisible": false
+    },
+    "pauseAfter": "Taking a little break"
+  },
+  "sourceHashes": {
+    "src/main.js": "17700bdbbc5c55d3226937ad3eaa34b19aa55972538ab6880fb2711e8edad184",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/style.css": "4614c9c4b3cd7e1521c7ee5794e4dd32a79d540db51b1fe58a4855292782108d",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/simulation.js": "12deb996932812166070fe11e5e0be45b8a8ad8e9cecade9a342d810441f7685",
+    "src/chef-kitchen.js": "4c377917404f21695a830bd279744708721c2cd73867be054d085a665daee722"
+  }
+}

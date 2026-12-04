@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MorningSimulation } from '../src/simulation.js';
-import { drawHUD } from '../src/hud.js';
+import { drawHUD, endingLayout } from '../src/hud.js';
 import { gameMenu, gameAriaLabel, gameServiceStatus, hostedNotice, phaseLabel } from '../src/game-copy.js';
 import { fitCanvasToBox } from '../src/viewport.js';
 
@@ -40,7 +40,7 @@ test('captured HUD never inherits Thai simulation recipe, customer, or phase lab
   assert.ok(checked.size > 65, 'All recipes and phase families must be exercised');
   simulation.reset(); simulation.launch(); simulation.pause(); verify();
   simulation.reset({ deadlineScale: .001 }); simulation.launch(); simulation.update(999); verify();
-  assert.ok(captureText(simulation.state).includes('Timed out'));
+  assert.ok(captureText(simulation.state).some(value=>/3 timed out/.test(value)));
 });
 
 test('international recipe copy covers three real recipes and all new actions', () => {
@@ -64,18 +64,44 @@ test('the service cue names the outgoing table without replacing the next chef o
   const state=simulation.state;
   assert.equal(state.index,1);assert.equal(state.service.index,0);
   assert.match(gameServiceStatus(state),/table 01/i);
-  assert.ok(captureText(state).includes('Golden grilled cheese'));
+  assert.ok(captureText(state).join(' ').includes(phaseLabel(state.phase.id)));
+  assert.ok(!captureText(state).some(value=>/table 01/i.test(value)), 'Background service stays out of the quiet visual HUD');
   assert.match(gameAriaLabel(state),/table 01/i);
 });
 
-test('the final timer says served at actual table contact and waiting remains accurate after expiry', () => {
+test('time stays on the physical clock while the HUD keeps the active task after expiry', () => {
   const simulation=new MorningSimulation();simulation.launch();
   for(let i=0;i<20000&&!(simulation.state.index===2&&simulation.state.food.plateLocation==='customer'&&simulation.state.currentOrder.deliveredAt===null);i++)simulation.update(.02);
   assert.equal(simulation.state.currentOrder.deliveredAt,null);assert.equal(simulation.state.food.plateLocation,'customer');
-  const labels=captureText(simulation.state);assert.ok(labels.includes('Served'));assert.ok(!labels.includes('On the pass'));
+  const labels=captureText(simulation.state);
+  assert.ok(!labels.some(label=>/^\d\d:\d\d$|^\d+\s*\/\s*\d+$/.test(label)), 'No duplicate timer, order count or live score counter');
+  assert.ok(!labels.includes('Served')&&!labels.includes('On the pass'));
   const failed=new MorningSimulation({serviceDurationScale:12});failed.launch();
   for(let i=0;i<10000&&failed.state.phase.id!=='waiting_service';i++)failed.update(.1);
   assert.equal(failed.state.currentOrder.outcome,'expired');assert.ok(captureText(failed.state).includes('Finishing service'));
+});
+
+test('recipe reading uses physical paper and the task cue stays in the upper-right',()=>{
+  const simulation=new MorningSimulation();simulation.launch();
+  for(let i=0;i<5000&&!(simulation.state.phase.id==='read_recipe'&&simulation.state.ticket.side==='recipe');i++)simulation.update(.02);
+  const labels=captureText(simulation.state);
+  assert.ok(labels.includes('Read the recipe'));
+  assert.ok(!labels.some(label=>/FROM OUR RECIPE BOOK|THREE SIMPLE STEPS|INGREDIENTS|timer keeps running/.test(label)));
+  const text=[];const c=new Proxy({fillText:(value,x,y)=>text.push({value,x,y}),measureText:value=>({width:value.length*5}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}});
+  drawHUD(c,simulation.state,{width:360,height:640});
+  const cue=text.find(row=>row.value==='Read the recipe');
+  assert.ok(cue.x>180&&cue.y<70);
+  assert.ok(text.length<=4,'Only the brand, day and current task occupy the running screen');
+});
+
+test('the compact ending reserves a bounded next-day control in every capture ratio',()=>{
+  for(const [width,height]of [[720,1280],[1280,720],[900,900]]){
+    const ending=endingLayout(width,height);
+    assert.ok(ending.x>=16&&ending.y>=16);
+    assert.ok(ending.x+ending.width<=ending.w-16&&ending.y+ending.height<=ending.h-16);
+    assert.ok(ending.button.x-70>=ending.x&&ending.button.x+70<=ending.x+ending.width);
+    assert.ok(ending.button.y-22>ending.y+157&&ending.button.y+22<ending.y+ending.height);
+  }
 });
 
 test('capture bounds never exceed the available portrait, tablet, desktop or landscape viewport', () => {

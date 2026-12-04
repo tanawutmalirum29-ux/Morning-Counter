@@ -13,7 +13,7 @@ export const MENU = Object.freeze({
   cheese: Object.freeze({
     id: 'cheese', name: 'แซนด์วิชชีสย่าง', english: 'GOLDEN GRILLED CHEESE', timeLimit: 180,
     ingredients: ['ขนมปังซาวร์โด 2 แผ่น', 'เชดดาร์ชีส 1 แผ่น', 'เนย 1 ก้อน', 'สมุนไพรเล็กน้อย'],
-    steps: ['ประกบขนมปังกับชีสแล้วทาเนย', 'ย่างสองด้านจนกรอบและชีสละลาย', 'ตัดครึ่ง จัดจาน แล้วส่งให้ลูกค้า'],
+    steps: ['วางขนมปังแยกกันในช่องย่างทั้งสอง', 'กลับทีละแผ่น วางชีส และย่างอีกด้าน', 'ประกบหลังย่าง ตัดครึ่ง จัดจาน แล้วส่งให้ลูกค้า'],
   }),
   tomato: Object.freeze({
     id: 'tomato', name: 'โทสต์มะเขือเทศโหระพา', english: 'TOMATO & BASIL TOAST', timeLimit: 165,
@@ -27,9 +27,9 @@ const CLAMP = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const CUSTOMER_NAMES = ['คุณนที', 'คุณมะลิ', 'คุณอรุณ'];
 // Full standing/reverse-walk/exit bounds for the three physical guest routes.
 // Failure recovery reserves the entrance until the outgoing guest is outside.
-const CUSTOMER_EXIT_CLEARANCE = Object.freeze([9.6, 10.9, 13.3]);
+const CUSTOMER_EXIT_CLEARANCE = Object.freeze([9.9, 11.2, 13.7]);
 const DEFAULTS = Object.freeze({
-  seed: 29, difficulty: 'standard', orderCount: 3, target: 240,
+  seed: 29, day: 1, difficulty: 'standard', orderCount: 3, target: 240,
   deadlineScale: 1, heatMultiplier: 1, gripBlocked: false, pathBlocked: false,
   closingDuration: 3, serviceDurationScale: 1,
 });
@@ -51,20 +51,37 @@ function randomGenerator(seed) {
   };
 }
 
-function freshFood() {
+function freshFood(menu) {
   return {
     heat: 0, heatTarget: 0, sizzle: 0, oilFilm: 0, butter: 0, butterFilm: 0,
     eggDoneness: 0, eggLocation: 'none', eggOnTurner: false,
     toastSides: [0, 0], toastSide: 0, toastLocation: 'board', toastOnHeat: false,
-    cheeseMelt: 0, cheeseAssembled: false, cheeseCut: false,
-    tomatoTaken: false, tomatoCuts: 0, tomatoPlated: false, basilLeaves: 0, salted: false, peppered: false, plated: false,
+    // Each physical slice owns its heat history and location. Cheese uses both
+    // grill slots; no cooked sandwich exists until the two slices are assembled.
+    toasts: Array.from({ length: menu === 'cheese' ? 2 : 1 }, () => ({
+      location: 'basket', side: 0, onHeat: false, sides: [0, 0], dose: [0, 0],
+    })),
+    cheeseMelt: 0, cheeseAdded: false, cheeseAssembled: false, cheeseCut: false,
+    tomatoTaken: false, tomatoCuts: 0, tomatoPlated: false, basilPicked: false, basilLeaves: 0, salted: false, peppered: false, plated: false,
     plateLocation: 'board', seasoning: false, eggDose: 0, toastDose: [0, 0],
   };
 }
 
+// Keep the legacy aggregate fields available to timers, recipe diagnostics and
+// old export consumers while rendering/scoring the actual individual slices.
+function syncToastFood(food) {
+  const slices = food.toasts;
+  food.toastSides = [0, 1].map(side => slices.reduce((sum, slice) => sum + slice.sides[side], 0) / slices.length);
+  food.toastDose = [0, 1].map(side => slices.reduce((sum, slice) => sum + slice.dose[side], 0) / slices.length);
+  food.toastSide = Math.min(...slices.map(slice => slice.side));
+  food.toastOnHeat = slices.some(slice => slice.onHeat);
+  food.toastLocation = slices.some(slice => slice.location === 'grill') ? 'grill' : slices.some(slice => slice.location === 'hand') ? 'hand'
+    : slices[0].location === 'plate' ? 'plate' : 'board';
+}
+
 function scoreQuality(order, food) {
   const quality = (value, ideal, tolerance) => CLAMP(1 - Math.abs(value - ideal) / tolerance);
-  const toast = (quality(food.toastSides[0], .8, .95) + quality(food.toastSides[1], .8, .95)) / 2;
+  const toast = food.toasts.reduce((sum, slice) => sum + slice.sides.reduce((both, side) => both + quality(side, .8, .95), 0), 0) / (food.toasts.length * 2);
   let cooking = toast;
   if (order.menu === 'egg') cooking = toast * .35 + quality(food.eggDoneness, .86, .8) * .65;
   if (order.menu === 'cheese') cooking = toast * .6 + quality(food.cheeseMelt, .96, 1) * .4;
@@ -84,8 +101,8 @@ function orderPhases(order) {
   const list = [
     p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', [3.0, 3.6, 4.3][order.index] || 3.6),
     p('accept_order', 'รับใบออเดอร์จากลูกค้า', 2.2, [at(.55, 'order_accepted')]),
-    p('clip_ticket', 'หนีบใบออเดอร์ที่ราว', 1.3, [at(.64, 'ticket_clipped')]),
-    p('read_recipe', 'พลิกอ่านสูตรก่อนเริ่มทำ', 3, [at(.2, 'recipe_opened'), at(.88, 'recipe_closed')]),
+    p('read_recipe', 'ถือใบออเดอร์ พลิกอ่านสูตรก่อนหนีบ', 6, [at(.18, 'recipe_opened'), at(.90, 'recipe_closed')]),
+    p('clip_ticket', 'หนีบใบออเดอร์ที่อ่านแล้วบนราว', 1.6, [at(.64, 'ticket_clipped')]),
     p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.18, 'heat_started')]),
     p('oil_pan', 'หยิบขวดน้ำมัน เทลงกระทะ แล้วเก็บกลับ', 4.8, [at(.52, 'oil_contact'), at(.9, 'oil_returned')]),
     p('butter_pan', 'หยิบเนยจากถาดแล้ววางลงกระทะ', 4, [at(.58, 'butter_contact')]),
@@ -94,12 +111,28 @@ function orderPhases(order) {
     list.push(p('crack_egg', 'หยิบไข่ ตอก และแยกเปลือกเหนือกระทะ', 4.4, [at(.38, 'egg_cracked'), at(.62, 'egg_contact')]));
   }
   if (order.menu === 'cheese') {
-    list.push(p('assemble_cheese', 'หยิบขนมปังและชีสมาประกบ', 5, [at(.90, 'cheese_assembled')]));
-  }
-  list.push(
-    p('toast_down', 'หยิบขนมปังจากตะกร้าแล้ววางลงย่าง', 3.3, [at(.6, 'toast_contact')]),
+    list.push(
+      p('toast_down', 'วางขนมปังทีละแผ่นในช่องย่างแยกกัน', 6, [
+        at(.12, 'toast_picked', { slice: 0 }), at(.34, 'toast_contact', { slice: 0 }),
+        at(.56, 'toast_picked', { slice: 1 }), at(.78, 'toast_contact', { slice: 1 }),
+      ]),
+      p('cook_front', 'ย่างขนมปังสองแผ่นในช่องของตัวเอง', 9),
+      p('flip_toast', 'คีบกลับขนมปังทีละแผ่น', 5.8, [
+        at(.16, 'toast_lifted', { slice: 0, action: 'flip' }), at(.32, 'toast_flipped', { slice: 0 }),
+        at(.62, 'toast_lifted', { slice: 1, action: 'flip' }), at(.78, 'toast_flipped', { slice: 1 }),
+      ]),
+      p('add_cheese', 'วางเชดดาร์บนขนมปังแผ่นล่าง', 2.8, [at(.66, 'cheese_added')]),
+      p('cook_back', 'ย่างอีกด้านและรอให้ชีสละลาย', 8.4),
+      p('toast_plate', 'คีบขนมปังทีละแผ่นออกจากช่องย่าง', 7, [
+        at(.18, 'toast_lifted', { slice: 0 }), at(.38, 'toast_plated', { slice: 0, location: 'plate' }),
+        at(.62, 'toast_lifted', { slice: 1 }), at(.84, 'toast_plated', { slice: 1, location: 'board' }),
+      ]),
+      p('assemble_cheese', 'ประกบขนมปังที่ย่างเสร็จแล้วบนจาน', 3.4, [at(.18, 'toast_lifted', { slice: 1, action: 'assemble' }), at(.78, 'cheese_assembled')]),
+    );
+  } else list.push(
+    p('toast_down', 'หยิบขนมปังจากตะกร้าแล้ววางลงย่าง', 3.3, [at(.16, 'toast_picked', { slice: 0 }), at(.6, 'toast_contact')]),
     p('cook_front', order.menu === 'egg' ? 'เฝ้าไข่ พร้อมเช็กขนมปังด้านแรก' : 'ย่างขนมปังด้านแรก', 10.5),
-    p('flip_toast', 'กลับขนมปังอีกด้านด้วยอุปกรณ์', 3.2, [at(.57, 'toast_flipped')]),
+    p('flip_toast', 'กลับขนมปังอีกด้านด้วยอุปกรณ์', 3.2, [at(.30, 'toast_lifted', { slice: 0, action: 'flip' }), at(.57, 'toast_flipped')]),
     p('cook_back', 'รอจนผิวขนมปังเหลืองกรอบ', 9.5),
     p('toast_plate', 'ย้ายขนมปังลงจาน', 5.4, [at(.34, 'toast_lifted'), at(.78, 'toast_plated')]),
   );
@@ -121,7 +154,11 @@ function orderPhases(order) {
     list.push(p('assemble_tomato', 'หยิบมะเขือเทศทีละแว่นเรียงบนขนมปัง', 5, [at(.86, 'tomato_plated')]));
   }
   list.push(
-    p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', 6.2, [at(.28, 'salt_contact'), at(.50, 'pepper_contact'), ...(order.menu === 'tomato' ? [.67,.75,.83].map((f,i) => at(f,'basil_placed',{leaf:i+1})) : []), at(.90, 'garnish_contact')]),
+    p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', order.menu === 'tomato' ? 8 : 6.2, [
+      at(.28, 'salt_contact'), at(.50, 'pepper_contact'),
+      ...(order.menu === 'tomato' ? [at(.65, 'basil_picked'), ...[.75,.84,.93].map((f,i) => at(f,'basil_placed',{leaf:i+1}))] : []),
+      at(order.menu === 'tomato' ? .97 : .90, 'garnish_contact'),
+    ]),
     p('lift_plate', 'สอดนิ้วรองจานแล้วยก', 2.4, [at(.62, 'plate_lifted')]),
     p('serve_plate', 'ก้าวไปวางจานที่โต๊ะส่ง', 3.8, [at(.2, 'footstep'), at(.68, 'plate_table_contact'), at(.86, 'chef_released_plate')]),
     p('cleanup', 'เก็บอุปกรณ์ เตรียมรับใบต่อไป', 3.2, [at(.6, 'cleanup_complete')]),
@@ -171,6 +208,7 @@ export class MorningSimulation {
   reset(overrides = {}) {
     this.config = { ...DEFAULTS, ...(this.config || {}), ...overrides };
     delete this.config.onEvent;
+    this.config.day = Number.isFinite(Number(this.config.day)) ? CLAMP(Math.floor(Number(this.config.day)), 1, Number.MAX_SAFE_INTEGER) : 1;
     this.config.orderCount = Math.max(1, Math.min(3, Math.floor(Number(this.config.orderCount) || 3)));
     this.config.deadlineScale = Math.max(.001, Number(this.config.deadlineScale) || 1);
     this.config.heatMultiplier = CLAMP(Number(this.config.heatMultiplier) || 1, .05, 3);
@@ -192,7 +230,10 @@ export class MorningSimulation {
     const difficulty = this.config.difficulty;
     const orders = ['egg', 'cheese', 'tomato'].slice(0, this.config.orderCount).map((menu, index) => {
       const paceRoll = random(), heatRoll = random(), placementRoll = random();
-      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .40 : 1);
+      // The held recipe and separate toast contacts now have real screen time.
+      // Rush retains tight, seed-sensitive deadlines without making every day
+      // fail simply because those necessary actions became physically longer.
+      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .44 : 1);
       return {
         id: `MC-${hashSeed(this.config.seed).toString(36)}-${index + 1}`,
         customerId: `customer-${index + 1}`, customerName: CUSTOMER_NAMES[index],
@@ -205,11 +246,11 @@ export class MorningSimulation {
         placementError: difficulty === 'calm' ? .006 + placementRoll * .008 : difficulty === 'rush' ? .015 + placementRoll * .055 : .007 + placementRoll * .025,
         gripWillBlock: Boolean(this.config.gripBlocked), pathWillBlock: Boolean(this.config.pathBlocked),
         gripRetries: 0, routeRetries: 0, chefReleased: false, serverHolding: false,
-        finalFood: null, food: freshFood(),
+        finalFood: null, food: freshFood(menu),
       };
     });
     this.state = {
-      seed: this.config.seed, difficulty, run: this._run, status: 'ready', time: 0, elapsed: 0,
+      seed: this.config.seed, day: this.config.day, difficulty, run: this._run, status: 'ready', time: 0, elapsed: 0,
       score: 0, target: this.config.target, maxScore: orders.length * 100,
       index: 0, orders, currentOrder: orders[0], food: orders[0].food,
       phase: null, visual: {}, ticket: { visible: false, clipped: false, side: 'front' },
@@ -351,11 +392,14 @@ export class MorningSimulation {
         food.eggDose += heatDose;
         food.eggDoneness = CLAMP(food.eggDose / 26, 0, 1.8);
       }
-      if (food.toastOnHeat) {
-        food.toastDose[food.toastSide] += heatDose;
-        food.toastSides[food.toastSide] = CLAMP(food.toastDose[food.toastSide] / 10.4, 0, 1.8);
-        if (order.menu === 'cheese') food.cheeseMelt = CLAMP(food.cheeseMelt + heatDose / 17, 0, 1.5);
+      for (const toast of food.toasts) {
+        if (!toast.onHeat) continue;
+        toast.dose[toast.side] += heatDose;
+        toast.sides[toast.side] = CLAMP(toast.dose[toast.side] / 10.4, 0, 1.8);
       }
+      syncToastFood(food);
+      // A thin cheddar slice melts only after it actually touches hot bread.
+      if (food.cheeseAdded && food.toasts[0].onHeat) food.cheeseMelt = CLAMP(food.cheeseMelt + heatDose / 8, 0, 1.5);
       const moisture = food.eggLocation === 'pan' ? .44 + .5 * (1 - CLAMP(food.eggDoneness)) : food.toastOnHeat ? .36 : food.butterFilm > 0 ? .13 : 0;
       food.sizzle = CLAMP(food.heat * moisture);
     }
@@ -377,11 +421,23 @@ export class MorningSimulation {
       case 'oil_contact': f.oilFilm = 1; break;
       case 'butter_contact': f.butter = 1; break;
       case 'egg_contact': f.eggLocation = 'pan'; break;
-      case 'cheese_assembled': f.cheeseAssembled = true; break;
-      case 'toast_contact': f.toastLocation = 'grill'; f.toastOnHeat = true; f.toastSide = 0; break;
-      case 'toast_flipped': f.toastSide = 1; break;
-      case 'toast_lifted': f.toastOnHeat = false; f.toastLocation = 'hand'; break;
-      case 'toast_plated': f.toastLocation = 'plate'; if (o.menu === 'cheese') f.plated = true; break;
+      case 'cheese_added': f.cheeseAdded = true; break;
+      case 'cheese_assembled':
+        f.cheeseAssembled = true; f.toasts[1].location = 'plate'; f.plated = true; syncToastFood(f); break;
+      case 'toast_picked': f.toasts[detail.slice ?? 0].location = 'hand'; syncToastFood(f); break;
+      case 'toast_contact': {
+        const toast = f.toasts[detail.slice ?? 0];
+        toast.location = 'grill'; toast.onHeat = true; toast.side = 0; syncToastFood(f); break;
+      }
+      case 'toast_flipped': {
+        const toast = f.toasts[detail.slice ?? 0];
+        toast.side = 1; toast.location = 'grill'; toast.onHeat = true; syncToastFood(f); break;
+      }
+      case 'toast_lifted': {
+        const toast = f.toasts[detail.slice ?? 0];
+        toast.onHeat = false; toast.location = 'hand'; syncToastFood(f); break;
+      }
+      case 'toast_plated': f.toasts[detail.slice ?? 0].location = detail.location || 'plate'; syncToastFood(f); break;
       case 'turner_gripped': s.chef.holding = o.gripWillBlock ? null : 'turner'; break;
       case 'grip_blocked': s.chef.holding = null; break;
       case 'grip_retried':
@@ -395,6 +451,7 @@ export class MorningSimulation {
       case 'tomato_plated': f.tomatoPlated = true; f.plated = true; break;
       case 'salt_contact': f.salted = true; break;
       case 'pepper_contact': f.peppered = true; break;
+      case 'basil_picked': f.basilPicked = true; break;
       case 'basil_placed': f.basilLeaves = Math.max(f.basilLeaves, detail.leaf || 0); break;
       case 'garnish_contact': f.seasoning = f.salted && f.peppered; break;
       case 'plate_lifted': f.plateLocation = 'chef'; s.chef.holding = 'plate'; break;
@@ -434,7 +491,9 @@ export class MorningSimulation {
     o.customerClearAt = o.expiredAt + clearanceDuration;
     o.score = 0; o.finalFood = JSON.parse(JSON.stringify(this.state.food));
     this.state.diagnostics.expired++;
-    this.state.food.heatTarget = 0; this.state.food.toastOnHeat = false;
+    this.state.food.heatTarget = 0;
+    for (const toast of this.state.food.toasts) toast.onHeat = false;
+    syncToastFood(this.state.food);
     this.state.chef.holding = null; this.state.customers[o.index].status = 'left';
     // Install cleanup before notifying subscribers; a subscriber can safely reset.
     this._phases = [phase('cleanup', 'เก็บจานและรอให้ลูกค้าออกก่อนรับคนถัดไป', clearanceDuration, [at(2.2 / clearanceDuration, 'cleanup_complete')])];
@@ -599,7 +658,7 @@ export class MorningSimulation {
     if (['arrival', 'accept_order'].includes(id)) { focus = 'customer'; rightPose = id === 'accept_order' ? 'pinch' : 'rest'; }
     if (['clip_ticket', 'read_recipe'].includes(id)) { focus = 'ticket'; rightPose = 'pinch'; }
     if (['butter_pan', 'crack_egg'].includes(id)) { rightPose = 'pinch'; leftPose = id === 'crack_egg' ? 'pinch' : 'rest'; }
-    if (['toast_down', 'flip_toast', 'toast_plate', 'assemble_cheese', 'assemble_tomato', 'garnish'].includes(id)) rightPose = 'pinch';
+    if (['toast_down', 'flip_toast', 'toast_plate', 'add_cheese', 'assemble_cheese', 'assemble_tomato', 'garnish'].includes(id)) rightPose = 'pinch';
     if (['grip_turner', 'grip_retry', 'transfer_egg'].includes(id)) { leftPose = 'handle'; rightPose = 'handle'; tool = 'turner'; }
     if (id === 'transfer_egg' && p > .48) focus = 'plate';
     if (['slice_tomato', 'cut_cheese'].includes(id)) { focus = 'board'; leftPose = 'pinch'; rightPose = 'handle'; tool = 'knife'; }

@@ -48,6 +48,7 @@ export function createStudioBridge({
   return {
     registration,
     get registered() { return registered; },
+    get capturePending() { return requestStop !== null; },
     /** Call after the ending has been rendered and its three-second hold is complete. */
     notifyOutroComplete() {
       outroComplete = true;

@@ -16,9 +16,9 @@ function randomSource(seed) {
 const contactSounds = Object.freeze({
   order_accepted: 'paper', ticket_clipped: 'clip', recipe_opened: 'paper', recipe_closed: 'paper',
   oil_contact: 'pour', oil_returned: 'ceramic', butter_contact: 'butter', egg_cracked: 'crack', egg_contact: 'wet',
-  toast_contact: 'toast', toast_flipped: 'toast', toast_plated: 'toast',
-  turner_contact: 'scrape', egg_plated: 'soft', cheese_assembled: 'soft',
-  cheese_cut: 'chop', tomato_taken: 'soft', tomato_cut: 'chop', tomato_plated: 'wet', salt_contact: 'season', pepper_contact: 'grind', basil_placed: 'soft', garnish_contact: 'soft',
+  toast_picked: 'soft', toast_contact: 'toast', toast_flipped: 'toast', toast_plated: 'toast',
+  turner_contact: 'scrape', egg_plated: 'soft', cheese_added: 'soft', cheese_assembled: 'soft',
+  cheese_cut: 'chop', tomato_taken: 'soft', tomato_cut: 'chop', tomato_plated: 'wet', salt_contact: 'season', pepper_contact: 'grind', basil_picked: 'soft', basil_placed: 'soft', garnish_contact: 'soft',
   plate_lifted: 'ceramic', plate_table_contact: 'plate', server_plate_contact: 'ceramic',
   footstep: 'step', customer_plate_contact: 'plate', shift_closing: 'complete',
 });

@@ -16,9 +16,9 @@ const recipes = Object.freeze({
     id: 'cheese', name: 'Golden grilled cheese', english: 'GOLDEN GRILLED CHEESE',
     ingredients: Object.freeze(['Two sourdough slices', 'Cheddar', 'Butter & olive oil', 'Sea salt & pepper']),
     steps: Object.freeze([
-      'Layer cheddar between two slices of bread.',
-      'Grill both sides until golden and melted.',
-      'Cut in half. Finish the plate and serve.',
+      'Toast two slices in separate grill slots.',
+      'Flip each slice. Add cheese and finish toasting.',
+      'Stack, cut in half, season and serve.',
     ]),
   }),
   tomato: Object.freeze({
@@ -41,7 +41,8 @@ const phases = Object.freeze({
   oil_pan: 'Oil the cooking surface',
   butter_pan: 'Melt a pat of butter',
   crack_egg: 'Crack the egg into the pan',
-  assemble_cheese: 'Layer bread and cheddar',
+  add_cheese: 'Add cheddar to the open toast',
+  assemble_cheese: 'Stack the toasted sandwich',
   toast_down: 'Lay the bread on the grill',
   cook_front: 'Let the first side turn golden',
   flip_toast: 'Turn the toast',
@@ -98,7 +99,7 @@ export function gameServiceStatus(state) {
 
 export function gameAriaLabel(state) {
   const service = gameServiceStatus(state), status = gameStatus(state);
-  return `Morning Counter. ${status}${/[.!?]$/.test(status) ? '' : '.'} ${service ? service + '. ' : ''}Score ${state.score} of ${state.maxScore || 300}. ${state.orders.filter(order => order.status === 'delivered').length} of ${state.orders.length} dishes served.`;
+  return `Morning Counter. Day ${state.day||1}. ${status}${/[.!?]$/.test(status) ? '' : '.'} ${service ? service + '. ' : ''}Score ${state.score} of ${state.maxScore || 300}. ${state.orders.filter(order => order.status === 'delivered').length} of ${state.orders.length} dishes served.`;
 }
 
 /** Notices rendered over a hosted game must follow the capture language too. */
