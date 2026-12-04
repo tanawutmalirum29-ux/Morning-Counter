@@ -37,23 +37,34 @@ const records=[];
 stage.scene.traverse(node=>{
   node.userData.reviewOriginalName=node.name;node.name=`review_${records.length}`;
   if(node.isDirectionalLight)node.lookAt(node.target.position);
-  records.push({node,positions:[],quaternions:[],scales:[],weights:[],size:node.morphTargetInfluences?.length||0});
+  const dynamic=node.isMesh&&node.geometry?.attributes.position.usage===THREE.DynamicDrawUsage;
+  records.push({node,positions:[],quaternions:[],scales:[],weights:[],size:node.morphTargetInfluences?.length||0,
+    dynamicPositions:dynamic?[]:null,dynamicNormals:dynamic?[]:null});
 });
 const frames=[],times=[],start=sim.state.time;
 const handNodes={left:stage.kitchen.objects.leftHand.name,right:stage.kitchen.objects.rightHand.name},probe=new THREE.Vector3();
 const jointNodes=Object.fromEntries(['left','right'].map(side=>[side,stage.kitchen.objects[side+'Hand'].userData.skeleton.bones.filter(bone=>['thumb-tip','finger-0-2','finger-1-2'].includes(bone.userData.reviewOriginalName))]));
+const nailNodes=Object.fromEntries(['left','right'].map(side=>{const nodes=[];stage.kitchen.objects[side+'Hand'].traverse(node=>{if(node.userData.reviewOriginalName==='Thumbnail · dorsal surface')nodes.push(node);});return[side,nodes];}));
 while(sim.state.currentOrder.menu===menu&&phases.includes(sim.state.phase.id)){
   const i=frames.length;
   times.push(i/fps);
   const hands=Object.fromEntries(['left','right'].map(side=>[side,{visible:stage.kitchen.objects[side+'Arm'].visible,position:stage.kitchen.objects[side+'Hand'].getWorldPosition(probe).toArray()}]));
   const joints=Object.fromEntries(['left','right'].flatMap(side=>hands[side].visible?jointNodes[side].map(bone=>[bone.name,bone.getWorldPosition(probe).toArray()]):[]));
-  frames.push({frame:i+1,time:sim.state.time-start,phase:sim.state.phase.id,progress:sim.state.phase.progress,hands,joints,camera:{position:stage.camera.position.toArray(),target:pose.cameraTarget.toArray(),fov:stage.camera.fov}});
+  const nails=Object.fromEntries(['left','right'].flatMap(side=>hands[side].visible?nailNodes[side].map(node=>[node.name,{position:node.getWorldPosition(probe).toArray(),normal:probe.set(0,1,0).transformDirection(node.matrixWorld).toArray()}]):[]));
+  const surfaces={};
+  for(const r of records.filter(r=>r.dynamicPositions)){
+    let visible=true;for(let n=r.node;n;n=n.parent)if(!n.visible){visible=false;break;}
+    if(visible){const count=r.node.geometry.attributes.position.count;
+      surfaces[r.node.name]=[0,Math.floor(count/2),count-1].map(index=>({index,position:r.node.getVertexPosition(index,probe).applyMatrix4(r.node.matrixWorld).toArray()}));}
+  }
+  frames.push({frame:i+1,time:sim.state.time-start,phase:sim.state.phase.id,progress:sim.state.phase.progress,hands,joints,nails,surfaces,camera:{position:stage.camera.position.toArray(),target:pose.cameraTarget.toArray(),fov:stage.camera.fov}});
   for(const r of records){
     const n=r.node;r.positions.push(...n.position.toArray());
     const q=n.quaternion.toArray(),previous=r.quaternions.slice(-4);
     if(previous.length&&q.reduce((v,x,k)=>v+x*previous[k],0)<0)q.forEach((x,k)=>q[k]=-x);
     r.quaternions.push(...q);r.scales.push(...(n.visible?n.scale.toArray():[0,0,0]));
     if(r.size)r.weights.push(...n.morphTargetInfluences);
+    if(r.dynamicPositions){r.dynamicPositions.push(n.geometry.attributes.position.array.slice());r.dynamicNormals.push(n.geometry.attributes.normal.array.slice());}
   }
   // Sample a 60 Hz live replay without advancing the scene again merely to
   // export a frame. Stateful elbow/camera motion must retain its real history.
@@ -64,6 +75,18 @@ while(sim.state.currentOrder.menu===menu&&phases.includes(sim.state.phase.id)){
 const changed=(values,size)=>values.some((v,i)=>i>=size&&Math.abs(v-values[i%size])>1e-8);
 const tracks=[];
 for(const r of records){
+  // A curved wrist bridge deforms its reused vertex buffer in the runtime.
+  // Preserve those samples as offline-only morphs; a transform-only export
+  // would otherwise freeze both wrists at the final frame of the sequence.
+  if(r.dynamicPositions){
+    const g=r.node.geometry,base=r.dynamicPositions[0],baseNormals=r.dynamicNormals[0],count=frames.length-1;
+    g.attributes.position.array.set(base);g.attributes.normal.array.set(baseNormals);
+    g.morphTargetsRelative=true;
+    g.morphAttributes.position=r.dynamicPositions.slice(1).map(values=>new THREE.Float32BufferAttribute(values.map((x,i)=>x-base[i]),3));
+    g.morphAttributes.normal=r.dynamicNormals.slice(1).map(values=>new THREE.Float32BufferAttribute(values.map((x,i)=>x-baseNormals[i]),3));
+    r.node.updateMorphTargets();r.size=count;r.weights=[];
+    for(let frame=0;frame<frames.length;frame++)for(let target=0;target<count;target++)r.weights.push(frame===target+1?1:0);
+  }
   for(const[property,key,size,Track]of[['position','positions',3,THREE.VectorKeyframeTrack],['quaternion','quaternions',4,THREE.QuaternionKeyframeTrack],['scale','scales',3,THREE.VectorKeyframeTrack],['morphTargetInfluences','weights',r.size,THREE.NumberKeyframeTrack]]){
     if(size&&changed(r[key],size))tracks.push(new Track(`${r.node.uuid}.${property}`,times,r[key]).optimize());
   }

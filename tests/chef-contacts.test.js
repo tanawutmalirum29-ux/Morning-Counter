@@ -143,7 +143,7 @@ test('pepper grinding uses opposed pads on the lid and keeps the thumbnail facin
   t.after(() => kitchen.dispose()); const hand = kitchen.objects.leftHand, samples = meshSamples(hand), point = new THREE.Vector3();
   const body = [[0, .025], [.007, .029], [.032, .026], [.061, .017], [.094, .020], [.115, .029], [.123, .025]];
   let worst = 0;
-  for (const progress of [.4601, .47, .48, .49, .499]) {
+  for (const progress of [.4801, .49, .50, .51, .519]) {
     simulation.state.phase = { id: 'garnish', progress, elapsed: progress * 6.2, duration: 6.2 }; kitchen.update(simulation.state);
     const pepper = kitchen.objects.pepper, cap = pepper.userData.cap, inverse = cap.matrixWorld.clone().invert(), inverseBody = pepper.matrixWorld.clone().invert(), contacts = {};
     for (const { mesh, indices } of samples) for (const i of indices) {
@@ -245,6 +245,54 @@ test('the knob pinch contacts the real cylinder throughout its turn without ente
     for (const digit of ['index', 'thumb']) assert.ok(contacts[digit] < .0015, `${digit} must touch the knob rather than mime its turn`);
   }
   assert.ok(worst < .0007, `A finger enters the physical dial by ${worst * 1000} mm`);
+});
+
+test('both stove controls leave room for the real thumb, nail and sleeve outside their housings and spindles', t => {
+  canvasEnvironment(t); const stage = createKitchenStage(), simulation = new MorningSimulation({ seed: 29 }); simulation.launch();
+  t.after(() => { stage.kitchen.dispose(); stage.world.dispose(); });
+  const kitchen = stage.kitchen, samples = meshSamples(kitchen.objects.rightArm), point = new THREE.Vector3();
+  kitchen.group.updateMatrixWorld(true);
+  const housings = ['Pan hob housing', 'Grill housing'].map(name => ({ name, bounds: new THREE.Box3().setFromObject(kitchen.staticGroup.getObjectByName(name)) }));
+  // Static steel fittings are batched for rendering. Recover each complete
+  // cylinder from those baked surface rings, so this uses its real radius
+  // and front/back surfaces rather than copies of construction dimensions.
+  const mounts = kitchen.objects.knobs.flatMap((knob, index) => {
+    const rings = new Map(), front = housings[index].bounds.max.z;
+    kitchen.staticGroup.traverse(mesh => {
+      if (!mesh.isMesh || mesh.material.color?.getHex() !== 0x83968c) return;
+      for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+        mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
+        const radius = Math.hypot(point.x - knob.position.x, point.y - knob.position.y);
+        if (radius < .001 || radius > .012 || point.z < front - .000001 || point.z > knob.position.z - .007) continue;
+        const key = Math.round(radius * 100000), ring = rings.get(key) || { x: knob.position.x, y: knob.position.y, radius: 0, minZ: Infinity, maxZ: -Infinity };
+        ring.radius = Math.max(ring.radius, radius); ring.minZ = Math.min(ring.minZ, point.z); ring.maxZ = Math.max(ring.maxZ, point.z); rings.set(key, ring);
+      }
+    });
+    assert.equal(rings.size, 2, 'Both real bezel and spindle must be present in the rendered geometry');
+    return [...rings.values()];
+  });
+  let clearance = Infinity, worstMount = 0, checked = 0;
+  for (const order of [0, 1]) {
+    while (!(simulation.state.index === order && simulation.state.phase.id === 'heat_pan')) simulation.update(.02);
+    const state = simulation.state, duration = state.phase.duration;
+    for (let frame = 0; frame <= 180; frame++) {
+      const progress = frame / 180; state.phase = { id: 'heat_pan', progress, elapsed: progress * duration, duration }; stage.update(state, duration / 180, { snap: frame === 0 });
+      if (!kitchen.objects.rightArm.visible) continue;
+      for (const { mesh, indices } of samples) for (const i of indices) {
+        mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld); checked++;
+        // Bounds come from the complete rendered housing, including the pan
+        // base that the hot-pan rim-only test does not cover. Clearing this
+        // enclosing front plane also clears its rounded ceramic/metal edge.
+        for (const { bounds } of housings) if (point.x > bounds.min.x && point.x < bounds.max.x && point.y > bounds.min.y && point.y < bounds.max.y && point.z > bounds.min.z) clearance = Math.min(clearance, point.z - bounds.max.z);
+        for (const mount of mounts) {
+          worstMount = Math.max(worstMount, Math.min(mount.radius - Math.hypot(point.x - mount.x, point.y - mount.y), point.z - mount.minZ, mount.maxZ - point.z));
+        }
+      }
+    }
+  }
+  assert.ok(checked > 500000, 'The test covers complete posed skin, thumbnails, cuffs and sleeves through both dial turns and releases');
+  assert.ok(clearance > .002, `The hand must remain visibly ahead of the real appliance front; clearance is ${clearance * 1000} mm`);
+  assert.ok(worstMount < .0003, `The thumb cannot pass through a new spindle or bezel: ${worstMount * 1000} mm`);
 });
 
 test('cupped egg hands clear the entire shell with real skin triangles and opposed thumb contact', t => {
@@ -360,25 +408,82 @@ test('real handle geometry stays between the fingers, including the thin spring-
   assert.ok(worstSteel < .0007, `Spring steel enters a finger volume by ${worstSteel * 1000} mm`);
 });
 
-test('stock and discarded shells sit inside the real bowl profiles without intersecting ceramic', t => {
+test('bowls have outward walls, upward inner floors and real feet above the rendered beveled counter', t => {
+  canvasEnvironment(t); const stage = createKitchenStage();
+  t.after(() => { stage.kitchen.dispose(); stage.world.dispose(); });
+  stage.scene.updateMatrixWorld(true);
+  // Extract the actual tabletop triangles, including its bevel. Checking only
+  // an anchor at .95 missed the reversed bowl surfaces visible during pans.
+  const positions = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  stage.world.group.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const geometry = mesh.geometry, index = geometry.index, count = index?.count || geometry.attributes.position.count;
+    for (let i = 0; i < count; i += 3) {
+      [a, b, c].forEach((point, k) => mesh.getVertexPosition(index ? index.getX(i + k) : i + k, point).applyMatrix4(mesh.matrixWorld));
+      if (Math.max(a.y, b.y, c.y) < .94 || Math.max(a.y, b.y, c.y) > .951 || Math.min(a.y, b.y, c.y) < .89) continue;
+      if ([a, b, c].some(point => Math.abs(point.x) > 2.21 || point.z < -.66 || point.z > .36)) continue;
+      positions.push(...a.toArray(), ...b.toArray(), ...c.toArray());
+    }
+  });
+  assert.ok(positions.length > 18, 'The real counter includes its curved bevel, not just an assumed height');
+  const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const counter = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
+  t.after(() => { geometry.dispose(); counter.material.dispose(); }); counter.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), point = new THREE.Vector3(), normal = new THREE.Vector3(), direction = new THREE.Vector3();
+  for (const [kind, bowl] of Object.entries(stage.kitchen.objects.bowls)) {
+    const samples = meshSamples(bowl), bounds = new THREE.Box3().setFromObject(bowl), base = bowl.getWorldPosition(new THREE.Vector3());
+    let feet = 0;
+    for (const { mesh, indices } of samples) for (const i of indices) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
+      assert.ok(point.y >= bounds.min.y - 1e-8, 'The minimum includes every rendered ceramic vertex');
+      if (point.y > bounds.min.y + 1e-7) continue;
+      ray.set(point.clone().setY(bounds.min.y + .005), direction.set(0, -1, 0));
+      const contact = ray.intersectObject(counter)[0]; assert.ok(contact, `${kind} has a real tabletop beneath its foot`);
+      const clearance = point.y - contact.point.y;
+      assert.ok(clearance >= .00035 && clearance <= .00045, `${kind} foot/table separation is ${clearance * 1000} mm`); feet++;
+    }
+    assert.ok(feet >= 48, `${kind} rests on a complete annular ceramic foot`);
+    ray.set(base.clone().add(new THREE.Vector3(0, .10, 0)), direction.set(0, -1, 0));
+    const floor = ray.intersectObject(bowl, true)[0]; assert.ok(floor, `${kind} has a visible closed interior floor`);
+    normal.copy(floor.face.normal).transformDirection(floor.object.matrixWorld);
+    assert.ok(normal.y > .999, `${kind} inner floor faces the bowl opening instead of the tabletop`);
+    assert.ok(Math.abs(floor.point.y - (base.y + .008 * bowl.scale.y)) < 1e-7);
+    const radius = kind === 'egg' ? .085 : kind === 'shells' ? .071 : .074;
+    for (let turn = 0; turn < 8; turn++) {
+      const angle = turn * Math.PI / 4, outward = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle));
+      for (const [height, minRadius, maxRadius] of [kind === 'egg' ? [.031, 1.03, 1.05] : [.031, .88, .92], [.002, .55, .58]]) {
+        ray.set(base.clone().addScaledVector(outward, .15).add(new THREE.Vector3(0, height * bowl.scale.y, 0)), direction.copy(outward).negate());
+        const side = ray.intersectObject(bowl, true)[0]; assert.ok(side, `${kind} wall and foot remain visible at low camera angles`);
+        const distance = side.point.clone().sub(base).dot(outward) / radius;
+        assert.ok(distance >= minRadius && distance <= maxRadius, `${kind} shows its outside wall/foot, not a culled interior (${distance})`);
+        normal.copy(side.face.normal).transformDirection(side.object.matrixWorld);
+        assert.ok(normal.dot(outward) > .35, 'Exterior ceramic faces outward at every camera azimuth');
+      }
+    }
+  }
+});
+
+test('stock and discarded shells touch the real bowl interiors without ceramic penetration or hovering', t => {
   canvasEnvironment(t); const kitchen = createChefKitchen(), simulation = new MorningSimulation();
   t.after(() => kitchen.dispose()); kitchen.update(simulation.state);
-  const check = (object, anchor, radius, verticalScale) => {
-    let worst = 0; const point = new THREE.Vector3();
+  const check = (object, bowl) => {
+    let nearest = Infinity; const point = new THREE.Vector3(), ray = new THREE.Raycaster(), direction = new THREE.Vector3(0, -1, 0);
+    const bounds = new THREE.Box3().setFromObject(bowl);
     for (const { mesh, indices } of meshSamples(object)) for (const i of indices) {
       mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
-      const y = (point.y - .95) / verticalScale, r = Math.hypot(point.x - anchor.x, point.z - anchor.z);
-      if (y >= .052) continue;
-      const ceramic = profileValue([[0, .004], [radius * .54, .004], [radius * .73, .021], [radius, .050]], r);
-      assert.notEqual(ceramic, null, `${object.name} stays inside its bowl below the rim`);
-      worst = Math.max(worst, (ceramic - y) * verticalScale);
+      if (point.y >= bounds.max.y) continue;
+      ray.set(point.clone().setY(bounds.max.y + .01), direction);
+      const contact = ray.intersectObject(bowl, true)[0]; assert.ok(contact, `${object.name} stays inside its bowl below the rim`);
+      const separation = point.y - contact.point.y;
+      assert.ok(separation > -.00005, `${object.name} intersects real ceramic by ${-separation * 1000} mm`);
+      nearest = Math.min(nearest, separation);
     }
-    assert.ok(worst < .0002, `${object.name} intersects its bowl by ${worst * 1000} mm`);
+    assert.ok(nearest < .00025, `${object.name} floats ${nearest * 1000} mm above the bowl`);
   };
-  check(kitchen.objects.wholeEgg, kitchen.anchors.egg, .070, .65);
-  check(kitchen.objects.tomato, kitchen.anchors.tomato, .074, .65);
+  check(kitchen.objects.wholeEgg, kitchen.objects.bowls.egg);
+  check(kitchen.objects.tomato, kitchen.objects.bowls.tomato);
   simulation.launch(); simulation.state.phase = { id: 'crack_egg', progress: .95, elapsed: 4.18, duration: 4.4 }; simulation.state.food.eggLocation = 'pan'; kitchen.update(simulation.state);
-  kitchen.objects.shells.forEach(shell => check(shell, kitchen.anchors.shells, .071, 1));
+  kitchen.objects.shells.forEach(shell => check(shell, kitchen.objects.bowls.shells));
 });
 
 test('the basil bundle retains all three stock leaves until each physical placement', () => {

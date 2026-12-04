@@ -95,6 +95,15 @@ test('rush seed suite includes both reached and missed daily goals with honest z
   assert.deepEqual([...outcomes].sort(), [false, true]);
 });
 
+test('physical handling time preserves the established playable rush day without disabling expiry', () => {
+  const playable = finish({ seed: 29, difficulty: 'rush' });
+  assert.equal(playable.state.orders.filter(order => order.status === 'delivered').length, 3);
+  assert.equal(playable.state.reachedTarget, true);
+  const difficult = finish({ seed: 101, difficulty: 'rush' });
+  assert.ok(difficult.state.orders.some(order => order.outcome === 'expired'));
+  assert.equal(difficult.state.reachedTarget, false);
+});
+
 test('order clock starts at hand acceptance and keeps running while the bot reads the recipe', () => {
   const sim = new MorningSimulation({ seed: 29 });
   sim.launch();

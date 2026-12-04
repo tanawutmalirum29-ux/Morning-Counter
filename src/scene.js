@@ -89,7 +89,7 @@ export function createKitchenStage({aspect=9/16}={}){
     const reading=vec(TICKET_READING),readingCamera=V(-.14,1.47,.40),anchors=kitchen.anchors;
     if(s.status==='ready'){position.set(-.13,1.78,1.45);target.set(-.18,1.06,-.35);fov=68;}
     else if(['arrival','accept_order'].includes(id)){
-      const receiptCamera=V(-.40,1.48,-.17),receiptTarget=V(-.425,1.162,-.455);
+      const receiptCamera=V(-.40,1.48,-.17),receiptTarget=V(-.425,1.262,-.455);
       if(id==='arrival'){const q=ease(clamp((p-.62)/.38));position.set(-.2,1.69,1.12).lerp(receiptCamera,q);target.set(-.4,1.22,-.9).lerp(receiptTarget,q);fov=THREE.MathUtils.lerp(60,74,q);}
       else{const q=ease(clamp((p-.55)/.45));position.copy(receiptCamera).lerp(readingCamera,q);target.copy(receiptTarget).lerp(reading,q);fov=THREE.MathUtils.lerp(74,70,q);}
     }
@@ -134,14 +134,15 @@ export function createKitchenStage({aspect=9/16}={}){
       target.copy(lookPath(p,[[0,anchors.tomato],[.12,anchors.tomato],[.30,anchors.board],[1,anchors.board]]));target.y+=.05;
     }else if(id==='garnish'){
       const finish=s.currentOrder.menu==='tomato'?[[.65,anchors.basil],[.75,anchors.plate],[1,anchors.plate]]:[[1,anchors.pepper]];
-      target.copy(lookPath(p,[[0,anchors.salt],[.12,anchors.salt],[.23,anchors.plate],[.30,anchors.plate],[.37,anchors.salt],[.40,anchors.pepper],[.46,anchors.plate],[.50,anchors.plate],[.58,anchors.pepper],...finish]));target.y+=.07;
+      target.copy(lookPath(p,[[0,anchors.salt],[.12,anchors.salt],[.23,anchors.plate],[.30,anchors.plate],[.37,anchors.salt],[.43,anchors.pepper],[.48,anchors.plate],[.52,anchors.plate],[.58,anchors.pepper],...finish]));target.y+=.07;
     }
     const activeWork=s.status!=='ready'&&!['arrival','accept_order','read_recipe','clip_ticket','waiting_service','closing','server_pickup','server_reroute','server_walk','customer_receive','server_return'].includes(id)&&s.status!=='complete';
     if(activeWork){
       if(id==='cleanup')target.copy(anchors.board).add(V(0,.07,0));
-      // Place the eyes above the same reachable work area as the shoulders.
-      // Wide lenses retain peripheral tools without stretching the arms.
-      position.set(target.x,1.48,target.z+.38);fov=id==='transfer_egg'?88:74;
+      // A standing working height leaves the elbow below the shoulder even
+      // while a utensil clears cookware. The reach fitter moves the actual
+      // body toward both contacts instead of lowering it into the wrist.
+      position.set(target.x,1.60,target.z+.38);fov=id==='transfer_egg'?88:74;
     }
     if(camera.aspect>1.25){fov=Math.max(35,fov-11);}else if(camera.aspect>.85){fov-=4;}
     return{position,target,fov};
@@ -162,7 +163,15 @@ export function createKitchenStage({aspect=9/16}={}){
     const shot=framing(s),key=`${s.run}:${s.index}:${s.phase.id}`;
     if(key!==lastPhase){cameraOrigin=camera.position.clone();targetOrigin=cameraTarget.clone();fovOrigin=camera.fov;lastPhase=key;}
     if(lastRun!==s.run||snap||s.status==='ready'||!cameraOrigin){camera.position.copy(shot.position);cameraTarget.copy(shot.target);camera.fov=shot.fov;cameraOrigin=shot.position.clone();targetOrigin=shot.target.clone();fovOrigin=shot.fov;lastRun=s.run;}
-    else if(s.status!=='paused'){const transition=ease(clamp(s.phase.elapsed/Math.min(.60,s.phase.duration*.18)));camera.position.copy(cameraOrigin).lerp(shot.position,transition);cameraTarget.copy(targetOrigin).lerp(shot.target,transition);camera.fov=THREE.MathUtils.lerp(fovOrigin,shot.fov,transition);}
+    else if(s.status!=='paused'){
+      // Keep an actual head-turn beat even for a short action. Scaling this
+      // to 18% of the phase whipped the eyes and shoulders across the counter
+      // during the first stove reach, which then jerked the elbow chain.
+      const transition=ease(clamp(s.phase.elapsed/.60));
+      camera.position.copy(cameraOrigin).lerp(shot.position,transition);
+      cameraTarget.copy(targetOrigin).lerp(shot.target,transition);
+      camera.fov=THREE.MathUtils.lerp(fovOrigin,shot.fov,transition);
+    }
     camera.lookAt(cameraTarget);camera.updateProjectionMatrix();
     const motion=kitchen.update(s,dt,{snap:resetArmPose,platePosition:plate.position,platePoses,tablePositions:[0,1,2].map(i=>world.plateAtTable(i)),serverCarrying:plate.serverCarrying,cameraPosition:camera.position,cameraTarget,...ticket});
     if(s.status!=='ready'){
@@ -172,7 +181,7 @@ export function createKitchenStage({aspect=9/16}={}){
         const distance=contactDelta.length(),entry=snap?1:ease(clamp(s.phase.elapsed/.60));
         if(distance>.18)cameraTarget.addScaledVector(contactDelta,(distance-.18)/distance*entry);
       }
-      fitReach(camera.position,cameraTarget,grips);
+      fitReach(camera.position,cameraTarget,grips,{deltaSeconds:dt,snap:resetArmPose});
       camera.lookAt(cameraTarget);camera.updateProjectionMatrix();
       kitchen.reframeArms({snap:resetArmPose,cameraPosition:camera.position,cameraTarget});
     }

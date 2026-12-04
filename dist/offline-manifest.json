@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "build": "131050e730fac14fb7b4",
-  "totalBytes": 1395917,
+  "build": "5ff05a0a52125d90229a",
+  "totalBytes": 1791105,
   "assets": [
     {
       "path": "./assets/cormorant-garamond-latin-500-italic-x2m7Zw48.woff2",
@@ -20,13 +20,13 @@
     },
     {
       "path": "./assets/fallback-layout.json",
-      "sha256": "3fb21e6e414188c00bcba6950e8ba2b5cb1293f427f6e21f1a01943c5f11965f",
-      "bytes": 8416
+      "sha256": "76edd6bde891878ccc1b9b4e707e1e64e173e729e2000a7e008ad3a6c582570f",
+      "bytes": 9197
     },
     {
-      "path": "./assets/index-Bgj3VtnT.js",
-      "sha256": "fe59a606a44c3db0c75a25d54a9883bbf214f3068c2fcf142d9c6eb85bdf7ca1",
-      "bytes": 278366
+      "path": "./assets/index-CV5k9Edl.js",
+      "sha256": "da299d9b5f0aa82b8005969d01a2c41203a7aee139fa50cd53e0eef8bd4e5b32",
+      "bytes": 293773
     },
     {
       "path": "./assets/index-ulS4ih9V.css",
@@ -35,18 +35,18 @@
     },
     {
       "path": "./assets/kitchen-landscape.webp",
-      "sha256": "b50746fa6c91dbcfe4d05024359f56c6e3eadb60abc73af2ae05979c6a303a57",
-      "bytes": 124938
+      "sha256": "e5db1b610f392c05712d88937584ba61ee3d59714b77e1b90f02a72c5320a235",
+      "bytes": 259878
     },
     {
       "path": "./assets/kitchen-portrait.webp",
-      "sha256": "204b318edf8c80a87992b3578c4bfeae3bed355b44a2949ef25b096a33b72e1d",
-      "bytes": 169482
+      "sha256": "d7fc8981f3678de0249c6d5f8edf7d2c5f15c411709b408d8ace6f8a85bfc511",
+      "bytes": 285022
     },
     {
       "path": "./assets/kitchen-square.webp",
-      "sha256": "a6c5ddfd620f251ae9af6d9a1b5797f4c44f235ee38674bff68894327f018a04",
-      "bytes": 117528
+      "sha256": "90b986ed281470d3c3428c6cbf4b3ac835bab8803a3dd3e41b325b446c1795c2",
+      "bytes": 244780
     },
     {
       "path": "./assets/noto-sans-thai-latin-400-normal-B4cg85oB.woff2",
@@ -79,9 +79,9 @@
       "bytes": 8812
     },
     {
-      "path": "./assets/three-DPaWSJUQ.js",
-      "sha256": "d5e2e84cf18efd612bea569d9e585472c5a34615ffb9a79e38e934b1c5c10946",
-      "bytes": 529213
+      "path": "./assets/three-BroIHbEg.js",
+      "sha256": "d7ca9f07fa328b143b4f22f080c5f102685f5bf43b490f32e03675e0c4e414f5",
+      "bytes": 530481
     },
     {
       "path": "./icon.svg",
@@ -90,7 +90,7 @@
     },
     {
       "path": "./index.html",
-      "sha256": "b8574e720e6d3a0d76dd959e15ddb6e4ab0fe202166053e3055b5c31a35ec347",
+      "sha256": "c1c0758cafd98bb61b6dcc7d0011cda5871eb8ba78be2f81b62c57c706232f6f",
       "bytes": 912
     },
     {

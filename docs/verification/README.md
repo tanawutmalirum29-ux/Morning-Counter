@@ -1,4 +1,4 @@
-> Latest release evidence: [Morning Counter 2.1 results](V21-RESULTS.md). The records below are historical.
+> Latest release evidence: [Morning Counter 2.4 results](V24-RESULTS.md). The records below are historical.
 
 # Verification records
 

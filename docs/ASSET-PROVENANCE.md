@@ -2,7 +2,7 @@
 
 ## Current v2 runtime
 
-Morning Counter 2 constructs its actual 3D scene from project source: `src/cafe-world.js`, `src/chef-kitchen.js` and `src/scene.js`. The café architecture, tables, chairs, characters, skinned chef hands, pantry, utensils and food are procedural Three.js geometry. Labels, order-ticket faces and wood detail use local Canvas textures. No external model service or runtime GLB download is required.
+Morning Counter 2 constructs its actual 3D scene from project source: `src/cafe-world.js`, `src/chef-kitchen.js` and `src/scene.js`, with the chef's skin and skeleton in `src/hand-rig.js` and `src/chef-arm.js`. Contact fits are shared through `src/hand-grips.js`. The café architecture, tables, chairs, characters, skinned chef hands, pantry, utensils and food are procedural Three.js geometry. Labels, order-ticket faces and wood detail use local Canvas textures. No external model service or runtime GLB download is required.
 
 The same item objects are reused through preparation and service. The shared metric anchors in the café and kitchen modules, object identities, skin weights, route clearance and plate support are covered by the procedural scene and café tests. Model counts are derived from the current graph through `diagnostics()`; v1 GLB counts are not specifications for the new scene.
 
@@ -10,6 +10,8 @@ The same item objects are reused through preparation and service. The shared met
 - `public/assets/fallback-layout.json` records each camera's normalized projections of cookware, the preparation plate, ticket, pass and customer tables. Image origin is top-left; radius X is relative to image width and radius Y to image height. Some projected points may lie outside the image when a camera crops a location.
 - The fallback adds live food, utensils, actors and HUD from the current simulation. It shares timers, scoring, audio and recording with WebGL, but is explicitly a 2D backup renderer.
 - Audio is generated locally by the project's Web Audio Foley code. No physical Foley recordings or sampled commercial audio are included.
+
+The three fallback backgrounds and their projected anchors were regenerated from the v2.4 scene together, including the solid ceramic bowls, raised order rail and reoriented utensil rests. They use the exporter's `--view fallback --background` camera, full output resolution and 32 CPU samples, then WebP quality 90. The supplied bug-recording video is a private review reference; it is not included in the game or its public assets.
 
 The two unused v1 files, `public/assets/morning-counter-scene.glb` and `public/assets/breakfast-props.glb`, are removed from the v2 source assets and must not be copied into `dist/`. Review exports may use GLB as an intermediate format; those files are not game dependencies.
 

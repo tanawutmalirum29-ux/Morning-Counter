@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createChefHand,HAND_POSE_NAMES} from '../src/hand-rig.js';
+import {createChefHand,HAND_POSE_NAMES,THUMB_JOINT_LIMITS} from '../src/hand-rig.js';
+import {GRIP_FITS,UPRIGHT_GRIP_Q} from '../src/hand-grips.js';
 
 function dispose(hand){hand.traverse(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});}
-const precision={paper:.0026,basil:.003,plate:.003,cheese:.006,slice:.006,pinch:.018,butter:.018,bread:.022,knob:.028};
+const precision={paper:.0026,basil:.003,plate:.003,cheese:.006,slice:.006,pinch:.018,butter:.018,bread:.022};
 
 test('the two anatomical rigs mirror real pad contacts and use object-sized precision gaps',t=>{
  const left=createChefHand(-1),right=createChefHand(1);t.after(()=>{dispose(left);dispose(right);});
@@ -89,4 +90,46 @@ test('the thumb can prepare its opposition during approach before the index clos
  hand.userData.pose('oil',0,0,1);
  bones.filter(b=>b.name.startsWith('thumb')).forEach((bone,i)=>assert.ok(bone.quaternion.angleTo(closedThumb[i])<1e-7,'The thumb prepares its opposed grip independently'));
  bones.filter(b=>b.name.startsWith('finger-')).forEach((bone,i)=>assert.ok(bone.quaternion.angleTo(openFingers[i])<1e-7,'The index and spare fingers remain relaxed until contact'));
+});
+
+test('the thumb has CMC, MCP and IP links with positive flexion throughout every calibrated grasp',t=>{
+ for(const side of [-1,1]){
+  const hand=createChefHand(side);t.after(()=>dispose(hand));
+  for(const [name,profile]of Object.entries(GRIP_FITS))hand.userData.configurePose(name,profile);
+  const bones=hand.userData.skeleton.bones,cmc=bones.find(b=>b.name==='thumb-opposition'),mcp=bones.find(b=>b.name==='thumb-mcp'),ip=bones.find(b=>b.name==='thumb-tip');
+  assert.equal(mcp.parent,cmc);assert.equal(ip.parent,mcp);
+  assert.ok(Math.abs(mcp.position.z-.035)<1e-12&&Math.abs(ip.position.z-.031)<1e-12,'Thumb segments keep their anatomical lengths');
+  const jointState=hand.userData.jointState,coordinates=jointState.thumb;
+  for(const name of Object.keys(hand.userData.poseProfiles)){
+   let previous=null;
+   for(let frame=0;frame<=64;frame++){
+    hand.userData.pose(name,frame/64);hand.updateMatrixWorld(true);
+    assert.equal(hand.userData.jointState,jointState);assert.equal(jointState.thumb,coordinates,'Pose animation reuses its joint buffer');
+    coordinates.forEach((angle,i)=>assert.ok(angle>=THUMB_JOINT_LIMITS[i][0]-1e-9&&angle<=THUMB_JOINT_LIMITS[i][1]+1e-9,`${name}: thumb joint ${i} stays inside its anatomical range`));
+    assert.ok(mcp.rotation.x>=0&&ip.rotation.x>=0,`${name}: MCP and IP cannot bend through the back of the thumb`);
+    assert.ok(cmc.rotation.z*side>=-1.751&&cmc.rotation.z*side<=-.099,`${name}: opposition never takes a 180-degree Euler branch`);
+    const current=[cmc,mcp,ip].map(b=>b.quaternion.clone());
+    if(previous)current.forEach((q,i)=>assert.ok(q.angleTo(previous[i])<.04,`${name}: thumb link ${i} must move continuously during approach`));
+    previous=current;
+   }
+  }
+  assert.throws(()=>hand.userData.configurePose('impossible',{thumb:[.3,.5,.2,.4,-.3]}),RangeError,'A backwards IP profile cannot silently enter the rig');
+ }
+});
+
+test('the oil grasp keeps a neutral sideways palm and a gently flexed thumb during preshape',t=>{
+ const hand=createChefHand(1);t.after(()=>dispose(hand));hand.userData.configurePose('oil',GRIP_FITS.oil);
+ const cmc=hand.userData.skeleton.bones.find(b=>b.name==='thumb-opposition'),ip=hand.userData.skeleton.bones.find(b=>b.name==='thumb-tip'),nail=hand.getObjectByName('Thumbnail · dorsal surface');
+ const dorsal=new THREE.Vector3(0,1,0).applyQuaternion(UPRIGHT_GRIP_Q);
+ assert.ok(Math.abs(dorsal.y)<1e-12,'Grasping an upright bottle does not turn the palm up');
+ let firstNormal=null;
+ for(let i=0;i<=40;i++){
+  hand.userData.pose('oil',i/40);hand.updateMatrixWorld(true);
+  const normal=new THREE.Vector3(0,1,0).transformDirection(nail.matrixWorld);
+  firstNormal??=normal.clone();assert.ok(firstNormal.dot(normal)>.85,'The thumbnail stays on one natural dorsal side instead of flipping during closure');
+  assert.ok(ip.rotation.x>=0&&ip.rotation.x<.35,'The bottle uses a gently flexed distal pad');
+  assert.ok(Math.abs(cmc.rotation.z)<Math.PI/2,'Oil opposition does not hide a half-turn at the palm');
+ }
+ const nails=[];hand.traverse(o=>{if(o.name.includes('dorsal surface'))nails.push(o);});
+ assert.equal(new Set(nails.map(n=>n.geometry)).size,1,'All nail plates share one static sculpted geometry');
 });

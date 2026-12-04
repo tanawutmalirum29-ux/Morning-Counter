@@ -101,7 +101,7 @@ function orderPhases(order) {
   const list = [
     p('arrival', 'ลูกค้าคนถัดไปกำลังเข้ามา', [3.0, 3.6, 4.3][order.index] || 3.6),
     p('accept_order', 'รับใบออเดอร์จากลูกค้า', 2.2, [at(.55, 'order_accepted')]),
-    p('read_recipe', 'ถือใบออเดอร์ อ่านสูตรก่อนหนีบ', 3, [at(.18, 'recipe_opened'), at(.90, 'recipe_closed')]),
+    p('read_recipe', 'ถือใบออเดอร์ อ่านสูตรก่อนหนีบ', 1.4, [at(.18, 'recipe_opened'), at(.90, 'recipe_closed')]),
     p('clip_ticket', 'หนีบใบออเดอร์ที่อ่านแล้วบนราว', 1.6, [at(.64, 'ticket_clipped')]),
     p('heat_pan', 'อุ่นกระทะด้วยไฟกลาง', 1.4, [at(.50, 'heat_started')]),
     p('oil_pan', 'หยิบขวดน้ำมัน เทลงกระทะ แล้วเก็บกลับ', 4.8, [at(.52, 'oil_contact'), at(.9, 'oil_returned')]),
@@ -150,11 +150,11 @@ function orderPhases(order) {
   }
   if (order.menu === 'cheese') list.push(p('cut_cheese', 'หยิบมีด ผ่าชีสย่าง แล้วเก็บมีด', 5, [at(.45, 'cheese_cut'), at(.78, 'cheese_stretched')]));
   if (order.menu === 'tomato') {
-    list.push(p('slice_tomato', 'หยิบมะเขือเทศแล้วหั่น 6 แว่นบนเขียง', 5.2, [at(.18, 'tomato_taken'), ...Array.from({ length: 6 }, (_, i) => at(.36 + i * .10, 'tomato_cut', { slice: i + 1 }))]));
+    list.push(p('slice_tomato', 'หยิบมะเขือเทศแล้วหั่น 6 แว่นบนเขียง', 7.2, [at(.18, 'tomato_taken'), ...Array.from({ length: 6 }, (_, i) => at(.46 + i * .08, 'tomato_cut', { slice: i + 1 }))]));
     list.push(p('assemble_tomato', 'หยิบมะเขือเทศทีละแว่นเรียงบนขนมปัง', 5, [at(.86, 'tomato_plated')]));
   }
   list.push(
-    p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', order.menu === 'tomato' ? 8 : 6.2, [
+    p('garnish', 'หยิบเกลือ พริกไทย และสมุนไพรมาใช้', order.menu === 'tomato' ? 11 : 9, [
       at(.28, 'salt_contact'), at(.50, 'pepper_contact'),
       ...(order.menu === 'tomato' ? [at(.65, 'basil_picked'), ...[.75,.84,.93].map((f,i) => at(f,'basil_placed',{leaf:i+1}))] : []),
       at(order.menu === 'tomato' ? .97 : .90, 'garnish_contact'),
@@ -230,10 +230,16 @@ export class MorningSimulation {
     const difficulty = this.config.difficulty;
     const orders = ['egg', 'cheese', 'tomato'].slice(0, this.config.orderCount).map((menu, index) => {
       const paceRoll = random(), heatRoll = random(), placementRoll = random();
+      const workingPace = difficulty === 'calm' ? .98 : difficulty === 'rush' ? .94 + paceRoll * .16 : .97 + paceRoll * .08;
       // The held recipe and separate toast contacts now have real screen time.
       // Rush retains tight, seed-sensitive deadlines without making every day
       // fail simply because those necessary actions became physically longer.
-      const timeLimit = MENU[menu].timeLimit * this.config.deadlineScale * (difficulty === 'rush' ? .44 : 1);
+      // Credit only the extra authored handling time: the shorter reading
+      // offsets part of the staged seasoning/knife reaches. This keeps the
+      // existing rush challenge from becoming harder just because hands now
+      // follow physically clear paths; heat and placement difficulty stay intact.
+      const handlingAllowance = difficulty === 'rush' ? (menu === 'tomato' ? 3.4 : 1.2) * workingPace : 0;
+      const timeLimit = (MENU[menu].timeLimit * (difficulty === 'rush' ? .44 : 1) + handlingAllowance) * this.config.deadlineScale;
       return {
         id: `MC-${hashSeed(this.config.seed).toString(36)}-${index + 1}`,
         customerId: `customer-${index + 1}`, customerName: CUSTOMER_NAMES[index],
@@ -241,7 +247,7 @@ export class MorningSimulation {
         status: 'queued', outcome: null, timeLimit, timer: timeLimit, remaining: timeLimit,
         acceptedAt: null, expiresAt: null, expiredAt: null, customerClearAt: null, handoffAt: null, deliveredAt: null,
         score: 0, scoreBreakdown: { completion: 0, cooking: 0, plating: 0 },
-        workingPace: difficulty === 'calm' ? .98 : difficulty === 'rush' ? .94 + paceRoll * .16 : .97 + paceRoll * .08,
+        workingPace,
         heatSetting: (.72 + (heatRoll - .5) * (difficulty === 'calm' ? .025 : difficulty === 'rush' ? .22 : .09)) * this.config.heatMultiplier,
         placementError: difficulty === 'calm' ? .006 + placementRoll * .008 : difficulty === 'rush' ? .015 + placementRoll * .055 : .007 + placementRoll * .025,
         gripWillBlock: Boolean(this.config.gripBlocked), pathWillBlock: Boolean(this.config.pathBlocked),

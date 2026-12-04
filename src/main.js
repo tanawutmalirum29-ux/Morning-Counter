@@ -74,7 +74,7 @@ app.innerHTML=`
     </aside>
   </main>
   <div class="mobile-dock"><button class="action-primary" id="mobile-play" disabled>${svg('play')}<span>เริ่มกะเช้า</span></button><span class="mobile-time" id="mobile-time">00:00</span><button class="mobile-record" id="mobile-record" disabled aria-label="บันทึกคลิป">${svg('camera')}</button></div>
-  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v2.3</a></div></footer>
+  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v2.4</a></div></footer>
   <div class="mobile-backdrop" id="settings-backdrop"></div>
   <audio id="live-audio" playsinline hidden></audio>
   <button class="hosted-unlock" id="hosted-unlock">${svg('volume')}<span>Tap to enable sound</span></button>

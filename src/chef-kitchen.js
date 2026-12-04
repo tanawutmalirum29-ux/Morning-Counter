@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sampleBasilBundle, BASIL_PLACEMENTS } from './ingredient-motion.js';
-import { createChefHand } from './hand-rig.js';
-import { createChefElbowSolver } from './chef-elbow.js';
+import { createChefArm } from './chef-arm.js';
+import { UPRIGHT_GRIP_Q, TOOL_GRIP_Q, GRIP_FITS, KNOB_GRIP_Q, KNOB_CONTACT, BREAD_GRIP_Q, BREAD_ASSEMBLY_Q, PEPPER_CAP_Q, PEPPER_CAP_CONTACT, plateHandQ, plateContact } from './hand-grips.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -14,209 +14,18 @@ const orientReach = t => smooth(range(t, .05, .72));
 const lerp = (a, b, t) => a.clone().lerp(b, smooth(t));
 const Y = V(0, 1, 0), Z = V(0, 0, 1), IDENTITY = new THREE.Quaternion();
 const qEuler = (x = 0, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-// A neutral right-hand wrap keeps the thumb toward an upright container's neck.
-// The previous -Y thumb frame made every bottle pickup an inverted grip.
-const UPRIGHT_GRIP_Q = qEuler(0, Math.PI, Math.PI / 2);
-// Thumb follows the working end, palm faces the handle, fingers curl beneath.
-const TOOL_GRIP_Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(1, 0, 0), V(0, -1, 0)));
-// Each wrap is fitted to the actual skin, nails and the object's measured profile.
-// Opposed thumb pads face the object. Their equivalent Euler branches reduce
-// rotation while the thumb prepares its opposition before the final contact.
-const GRIP_FITS = {
-  oil: {
-    thumb: [1.0375, -0.12, -3.271592654, -1.1],
-    fingers: [
-      [0.3082, 0.437, 0.437],
-      [0.3484, 0.494, 0.494],
-      [0.3283, 0.4655, 0.4655],
-      [0.2814, 0.399, 0.399],
-    ],
-    anchor: [0, -0.064, 0.082],
-  },
-  salt: {
-    thumb: [1.06, -0.11, -3.271592654, -0.85],
-    fingers: [
-      [0.3752, 0.532, 0.532],
-      [0.4355, 0.6175, 0.6175],
-      [0.402, 0.57, 0.57],
-      [0.31434725, 0.44571625, 0.44571625],
-    ],
-    anchor: [0, -0.048, 0.078],
-  },
-  pepper: {
-    thumb: [0.75, -0.255, -3.271592654, -1.05],
-    fingers: [
-      [0.4368065, 0.6193525, 0.6193525],
-      [0.5545925, 0.7863625, 0.7863625],
-      [0.49621875, 0.70359375, 0.70359375],
-      [0.28955725, 0.41056625, 0.41056625],
-    ],
-    anchor: [0, -0.039, 0.078],
-  },
-  turner: {
-    thumb: [0.3, -0.22625, -0.13, 0],
-    fingers: [
-      [0.65249625, 0.92518125, 0.92518125],
-      [0.7361625, 1.0438125, 1.0438125],
-      [0.672721875, 0.953859375, 0.953859375],
-      [0.561418125, 0.796040625, 0.796040625],
-    ],
-    anchor: [0, -0.038, 0.071],
-  },
-  knife: {
-    thumb: [0.2, -0.12, -0.13, 0.384375],
-    fingers: [
-      [0.6231, 0.8835, 0.8835],
-      [0.6968, 0.988, 0.988],
-      [0.6483925, 0.9193625, 0.9193625],
-      [0.549923438, 0.779742188, 0.779742188],
-    ],
-    anchor: [0, -0.04, 0.071],
-  },
-  tongs: {
-    thumb: [0.471875, -0.12, -0.13, 0.425],
-    fingers: [
-      [0.38717625, 0.54898125, 0.54898125],
-      [0.64722, 0.9177, 0.9177],
-      [0.633694375, 0.898521875, 0.898521875],
-      [0.65124, 0.9234, 0.9234],
-    ],
-    anchor: [0.01440625, -0.04240625, 0.07509375],
-  },
-  egg: {
-    fingers: [
-      [0.536129, 0.910759, 0.520531],
-      [0.482214, 1.00471, 0.739297],
-      [0.2951, 0.920017, 0.62],
-      [0.3, 0.699978, 0.65],
-    ],
-    spread: [-0.340229, -0.140521, 0.019963, -0.21968],
-    thumb: [0.78162, -0.519982, 2.961611654, -0.650142],
-    anchor: [-0.015, -0.034, 0.076],
-  },
-  tomato: {
-    spread: [-0.4, -0.12, 0.06, 0.3],
-    thumb: [0.73, -0.28, -0.13, 1.02],
-    fingers: [
-      [0.3552005, 0.5036425, 0.5036425],
-      [0.36582, 0.5187, 0.5187],
-      [0.3283, 0.4655, 0.4655],
-      [0.2814, 0.399, 0.399],
-    ],
-    anchor: [0, -0.058, 0.082],
-    pinchGap: null,
-  },
-  slice: {
-    fingers: [
-      [0.845905512, 1.27984252, 0.914112339],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-    ],
-    pinchGap: 0.0076,
-  },
-  plate: {
-    fingers: [
-      [0.822165, 1.540276, 0.606883],
-      [0.25, 1.2, 1.1],
-      [0.3, 1.3, 1.15],
-      [0.35, 1.25, 1.1],
-    ],
-    spread: [0.455, 0.025, -0.025, -0.06],
-    pinchGap: 0.003,
-  },
-  pan_handle: {
-    pinchGap: null,
-    thumb: [0.193125, -0.12, -0.13, 0.28],
-    fingers: [
-      [0.6557625, 0.9298125, 0.9298125],
-      [0.7411875, 1.0509375, 1.0509375],
-      [0.702453125, 0.996015625, 0.996015625],
-      [0.63315, 0.89775, 0.89775],
-    ],
-    anchor: [0, -0.0385, 0.068],
-  },
-  knob: {
-    fingers: [
-      [0.56, 1.30875, 1.272842654],
-      [0.65, 1.05, 0.75],
-      [0.75, 1.12, 0.78],
-      [0.85, 1.2, 0.8],
-    ],
-    spread: [0.38, 0.025, -0.025, -0.06],
-    thumb: [-0.15, 0.090666582, 0.006104196, 0],
-    pinchGap: null,
-  },
-  paper: {
-    abduction: [-0.7, 0, 0, 0],
-  },
-  butter: {
-    fingers: [
-      [0.7, 0.7, 0.4],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-    ],
-    spread: [0.22, 0.025, -0.025, -0.06],
-    thumb: [0.711613302, 0.06, -3.193908656, -0.95099389],
-    anchor: [0.03809774, -0.0506278, 0.073774957],
-    pinchGap: null,
-  },
-  bread: {
-    fingers: [
-      [0.55, 0.9, 0.4],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-    ],
-    spread: [0.22, 0.025, -0.025, -0.06],
-    abduction: [-0.7, 0, 0, 0],
-    thumb: [0.700071895, -0.038830352, 0.633549944, 0.339229993],
-    pinchGap: null,
-    anchor: [0.027829718, -0.049226034, 0.076783615],
-  },
-  cheese: {
-    fingers: [
-      [0.845905512, 1.27984252, 0.914112339],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-      [1.4, 1.5, 0.9],
-    ],
-    pinchGap: 0.006,
-  },
-  pepper_cap: {
-    fingers: [
-      [0.8, 0.5, 0.35],
-      [1.2, 1.4, 0.9],
-      [1.25, 1.45, 0.95],
-      [1.3, 1.45, 0.95],
-    ],
-    spread: [0.16, 0.025, -0.025, -0.06],
-    abduction: [0, 0, 0, 0],
-    thumb: [-1.301102849, 3.13865935, -0.01340896, 0.7],
-    pinchGap: null,
-    anchor: [0.035726126, -0.055072096, 0.059878118],
-  },
-};
-const KNOB_GRIP_Q = new THREE.Quaternion(-0.44219800388572295, -0.39116094591991096, 0.620616353033084, -0.5160323459769136);
-const KNOB_CONTACT = V(0, .00025, .01425);
-const BREAD_GRIP_Q = new THREE.Quaternion(-.1693467147411802, .7023716891604771, .21590706319757835, -.656795128280977);
-const BREAD_ASSEMBLY_Q = new THREE.Quaternion(-.32427825423867346, .945685213963166, -.016382881501923623, .015959044866577128);
-const PEPPER_CAP_Q = new THREE.Quaternion(-.07567278173688519, .7203140426759816, .07828436658911858, .685049536877244);
-const PEPPER_CAP_CONTACT = V(-.002, .013, -.005);
-const plateHandQ = side => qEuler(0, side * .28).multiply(qEuler(0, 0, side * .2264)).multiply(qEuler(0, side * 2.861925)).multiply(qEuler(.229925));
-const plateContact = side => V(side * .1324825, .014, 0).applyAxisAngle(Y, side * .28);
 const point = p => p?.isVector3 ? p.clone() : V(...p);
 const mat = (color, roughness = .55, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const BOWL_BASE_Y = .9504;
 
 export const KITCHEN_ANCHORS = Object.freeze({
   pan: [-.35, 1.005, -.12], grill: [-1, 1.005, -.15], board: [.50, .975, -.10],
   grillLeft: [-1.064, 1.005, -.15], grillRight: [-.936, 1.005, -.15], toastStaging: [.725, .9755, -.10],
   plate: [.48, .977, .02], pass: [1.45, .952, -.38],
   oil: [-.08, .947, -.48], salt: [.15, .949, -.48], pepper: [.33, .95, -.48],
-  bread: [-1.48, .9775, -.43], egg: [-.76, .9825, -.48], butter: [-.43, .977, -.48],
-  cheese: [.62, .96475, -.49], tomato: [.96, .9845, -.47], basil: [1.23, 1.08, -.49],
-  turner: [.20, .9623, .23], knife: [.84, .9595, .23], tongs: [-.98, .967, .17],
+  bread: [-1.48, .9775, -.43], egg: [-.76, .9855, -.48], butter: [-.43, .977, -.48],
+  cheese: [.62, .96475, -.49], tomato: [.96, .9875, -.47], basil: [1.23, 1.08, -.49],
+  turner: [.20, .9623, .10], knife: [.84, .9595, .10], tongs: [-.98, .967, .04],
   shells: [-1.10, .985, -.53], sparePlates: [1.79, .952, .07],
 });
 
@@ -272,12 +81,21 @@ function cruiseEase(t) {
 // Hands clear the front edge before entering or leaving the worktop. A diagonal
 // rest-to-contact line previously sent the fingers straight through the counter.
 function benchReach(a, b, t) {
-  const curve = new THREE.CubicBezierCurve3(a, a.clone().add(V(0, .34, 0)), b.clone().add(V(0, .15, .20)), b);
+  const ceiling = Math.max(a.y, b.y, 1.25);
+  const first = a.clone().add(V(0, .34, 0)), last = b.clone().add(V(0, .15, .20));
+  first.y = Math.min(first.y, ceiling); last.y = Math.min(last.y, ceiling);
+  const curve = new THREE.CubicBezierCurve3(a, first, last, b);
   curve.arcLengthDivisions = 32;
   return curve.getPointAt(cruiseEase(t));
 }
 function benchWithdraw(a, b, t) {
   return benchReach(b.clone().setX(a.x), a, 1 - clamp(t));
+}
+function plateApproach(which, rest, target, t) {
+  // Form the pinch outside the plate, then enter from its side. A descending
+  // curled index cannot pass through a raised rim to reach its underside.
+  const outside = target.clone().add(plateContact(which === 'left' ? -1 : 1).setY(0).normalize().multiplyScalar(.035));
+  return t < .82 ? benchReach(rest, outside, range(t, 0, .82)) : lerp(outside, target, range(t, .82, 1));
 }
 // A held ingredient first leaves its dish vertically, crosses at clearance,
 // then lowers. Both ends have zero velocity; changing stations never drags a
@@ -338,44 +156,6 @@ function halfGeometry(source, side) {
   geometry.dispose(); if (positions.length === 0) return null; const result = new THREE.BufferGeometry(); result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); result.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3)); result.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); result.computeBoundingSphere(); return result;
 }
 
-function createArm(side) {
-  const group = new THREE.Group(); group.name = side < 0 ? 'Chef left arm' : 'Chef right arm';
-  const linen = mat('#b4aa8b', .94), cuffMaterial = mat('#dfd6be', .92), skin = mat('#b98768', .59);
-  const upper = mesh(new THREE.CylinderGeometry(.051, .037, 1, 18), linen, null, group);
-  const lower = mesh(new THREE.CylinderGeometry(.038, .025, 1, 18), linen, null, group);
-  upper.name = 'Chef upper arm · 28 cm'; lower.name = 'Chef forearm · 25 cm';
-  const elbowJoint = ellipsoid(.038, [1, 1, 1], linen, null, group, 18);
-  const cuff = cylinder(.027, .030, .032, cuffMaterial, null, group, 18);
-  const wristSkin = cylinder(.0215, .024, .047, skin, null, group, 16);
-  const seam = cylinder(.0278, .028, .002, mat('#918b73', .95), null, group, 18);
-  const hand = createChefHand(side);
-  for (const [pose, fit] of Object.entries(GRIP_FITS)) hand.userData.configurePose(pose, fit);
-  const elbowSolver = createChefElbowSolver(side);
-  group.add(hand);
-  let lastElbow = V();
-  const between = (m, a, b) => { const d = b.clone().sub(a); m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(Y, d.clone().normalize()); m.scale.set(1, d.length(), 1); };
-  const place = (wrist, quaternion, kind, curl = 1, options = {}, freeCurl = curl, thumbCurl = curl) => {
-    hand.position.copy(wrist); hand.quaternion.copy(quaternion); hand.userData.pose(kind, curl, freeCurl, thumbCurl);
-    const camera = options.cameraPosition ? point(options.cameraPosition) : V(wrist.x, 1.64, 1.10);
-    const view = options.cameraTarget ? point(options.cameraTarget).sub(camera).normalize() : V(0, -.45, -1).normalize();
-    const lateral = view.clone().cross(Y).normalize();
-    // Reach is solved as a real 28 cm / 25 cm chain. Leaning moves the shoulder;
-    // it never stretches the sleeve to the camera after the IK has been solved.
-    const bodyShoulder = camera.clone().addScaledVector(lateral, side * .22).add(V(0, -.28, .10));
-    const toShoulder = bodyShoulder.clone().sub(wrist);
-    const shoulder = wrist.clone().addScaledVector(toShoulder.normalize(), clamp(wrist.distanceTo(bodyShoulder), .12, .495));
-    const upperLength = .28, foreLength = .25;
-    const elbow = elbowSolver.solve({ shoulder, bodyShoulder, wrist, handQuaternion: quaternion, lateral, curl, kind, frame: options.frame, deltaSeconds: options.deltaSeconds, snap: options.snap });
-    lastElbow.copy(elbow);
-    between(upper, elbow, shoulder); between(lower, wrist, elbow); elbowJoint.position.copy(elbow);
-    group.userData.joints = { shoulder: shoulder.toArray(), bodyShoulder: bodyShoulder.toArray(), elbow: elbow.toArray(), wrist: wrist.toArray(), upperLength, foreLength, reachDeficit: Math.max(0, wrist.distanceTo(bodyShoulder) - .495) };
-    const axis = elbow.clone().sub(wrist).normalize();
-    cuff.position.copy(wrist).addScaledVector(axis, .037); cuff.quaternion.setFromUnitVectors(Y, axis);
-    wristSkin.position.copy(wrist).addScaledVector(axis, .012); wristSkin.quaternion.copy(cuff.quaternion);
-    seam.position.copy(cuff.position).addScaledVector(axis, .015); seam.quaternion.copy(cuff.quaternion);
-  };
-  return { group, hand, place, elbow: lastElbow };
-}
 
 function makePlate() {
   const g = new THREE.Group(); g.name = 'Thrown porcelain plate · 25 cm';
@@ -384,10 +164,108 @@ function makePlate() {
   const line = mesh(new THREE.TorusGeometry(.122, .00085, 5, 56), mat('#6a7958', .36), [0, .0145, 0], g); line.rotation.x = Math.PI / 2;
   return g;
 }
-function makeBowl(radius = .068, color = '#d8dbc9') {
+function makeBowl(radius = .068, color = '#d8dbc9', prep = false) {
   const g = new THREE.Group(); const ceramic = mat(color, .31);
-  g.add(lathe([[0, .004], [radius * .54, .004], [radius * .73, .021], [radius, .050], [radius * 1.03, .052], [radius * 1.05, .049], [radius * .83, .017], [radius * .57, 0], [0, 0]], ceramic, 36));
+  // Follow the outside from the underside, around the foot and lip, and down
+  // the inside. The old reversed contour culled the inner floor and exposed
+  // the tabletop through it as the camera moved. A real foot lifts the body
+  // 4 mm while its 4 mm ceramic floor remains a closed, upward-facing surface.
+  const profile = prep ? [
+    // A broad, shallow well leaves room for fingertips around the egg. Its
+    // floor stays at the same supported height as the other ceramic bowls.
+    [0, .0035], [radius * .38, .0035], [radius * .39, 0], [radius * .56, 0],
+    [radius * .57, .004], [radius * .89, .004], [radius * .94, .008],
+    [radius * 1.025, .027], [radius * 1.05, .035], [radius * 1.04, .039],
+    [radius * 1.015, .040], [radius * .99, .036], [radius * .94, .020],
+    [radius * .905, .010], [radius * .88, .008], [0, .008],
+  ] : [
+    [0, .0035], [radius * .38, .0035], [radius * .39, 0], [radius * .56, 0],
+    [radius * .57, .004], [radius * .83, .021], [radius * 1.05, .053],
+    [radius * 1.045, .055], [radius * 1.025, .056], [radius * 1.01, .0555],
+    [radius, .054], [radius * .73, .025], [radius * .54, .008], [0, .008],
+  ];
+  const body = lathe(profile, ceramic, 48);
+  body.name = 'Glazed bowl · closed floor, rounded lip and raised foot'; g.add(body);
   return g;
+}
+
+function makeEggshell(side, source) {
+  const g = new THREE.Group(); g.name = `Cracked eggshell · ${side < 0 ? 'left' : 'right'} half`;
+  // Cut the actual intact geometry at X=0. The left hand owns the negative-X
+  // half, so its convex exterior remains outside and its concavity faces the
+  // other half. Rotating opposite hemispheres had made the opening look )(.
+  const ellipsoid = source.clone().scale(1, 1.3, 1), outer = halfGeometry(ellipsoid, side); ellipsoid.dispose();
+  mesh(outer, mat('#dac6a6', .78), null, g).name = 'Eggshell exterior';
+  const inner = outer.clone().scale(.945, .945, .945), normals = inner.attributes.normal;
+  const indices = [];
+  for (let i = 0; i < normals.count; i++) normals.setXYZ(i, -normals.getX(i), -normals.getY(i), -normals.getZ(i));
+  for (let i = 0; i < normals.count; i += 3) indices.push(i, i + 2, i + 1);
+  inner.setIndex(indices);
+  mesh(inner, mat('#f1e5d0', .87), null, g).name = 'Eggshell inner membrane';
+
+  // Close the shell's thickness at the fracture. The rim is real geometry with
+  // the same inward-facing normal as the opening, rather than a double-sided
+  // exterior that also paints the cavity brown in low-angle views.
+  const boundary = new Map(), positions = outer.attributes.position;
+  for (let i = 0; i < positions.count; i++) if (Math.abs(positions.getX(i)) < 1e-8) {
+    const p = V(0, positions.getY(i), positions.getZ(i)); boundary.set(`${Math.round(p.y * 1e9)},${Math.round(p.z * 1e9)}`, p);
+  }
+  const rim = [...boundary.values()].sort((a, b) => Math.atan2(a.z / .023, a.y / .0299) - Math.atan2(b.z / .023, b.y / .0299));
+  const rimPositions = [], rimNormals = [], rimIndices = [], normal = V(-side, 0, 0);
+  rim.forEach(p => { rimPositions.push(...p.toArray(), ...p.clone().multiplyScalar(.945).toArray()); rimNormals.push(...normal.toArray(), ...normal.toArray()); });
+  for (let i = 0; i < rim.length; i++) {
+    const a = i * 2, b = ((i + 1) % rim.length) * 2;
+    const face = rim[(i + 1) % rim.length].clone().sub(rim[i]).cross(rim[i].clone().multiplyScalar(-.055));
+    if (face.dot(normal) > 0) rimIndices.push(a, b, a + 1, b, b + 1, a + 1);
+    else rimIndices.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const edge = new THREE.BufferGeometry(); edge.setAttribute('position', new THREE.Float32BufferAttribute(rimPositions, 3)); edge.setAttribute('normal', new THREE.Float32BufferAttribute(rimNormals, 3)); edge.setIndex(rimIndices);
+  mesh(edge, mat('#ebdcc1', .86), null, g).name = 'Eggshell fracture edge';
+  return g;
+}
+
+function shellRestPosition(shell, bowl, side) {
+  // Compute support once from the real rendered ceramic and shell vertices.
+  // The discarded halves lean against the bowl wall; a fixed center height
+  // left them hovering after their hemisphere ownership was corrected.
+  const rotation = qEuler(0, 0, side * .60), p = V(), origin = V(), down = V(0, -1, 0), sampled = new Set();
+  const ray = new THREE.Raycaster(origin, down), positions = shell.getObjectByName('Eggshell exterior').geometry.attributes.position;
+  const x = bowl.position.x + side * .023, z = bowl.position.z;
+  bowl.updateWorldMatrix(true, true);
+  let height = -Infinity;
+  for (let i = 0; i < positions.count; i++) {
+    p.fromBufferAttribute(positions, i); const key = `${p.x},${p.y},${p.z}`;
+    if (sampled.has(key)) continue; sampled.add(key); p.applyQuaternion(rotation);
+    ray.set(origin.set(x + p.x, bowl.position.y + .1, z + p.z), down);
+    const contact = ray.intersectObject(bowl, true)[0];
+    if (contact) height = Math.max(height, contact.point.y - p.y);
+  }
+  return V(x, height + .00015, z);
+}
+
+function shellReleasePositions(arms, shells, bowl) {
+  // Two hands cannot follow both halves down into this small waste bowl.
+  // Measure the real posed skin (including the first uncurling frames), then
+  // release above its lip with the same safe separation used over the pan.
+  const vertex = V(); let lowest = Infinity;
+  arms.forEach((arm, i) => {
+    const side = i ? 1 : -1, hand = arm.hand, position = hand.position.clone(), quaternion = hand.quaternion.clone();
+    const shellQ = qEuler(0, 0, side * .60), q = shellQ.clone().multiply(qEuler(0, Math.PI, side * Math.PI / 2));
+    hand.quaternion.copy(q); hand.position.copy(hand.userData.gripAnchors.egg).applyQuaternion(q).negate();
+    for (const t of [0, .06, .12, .18, .24, .28]) {
+      const curl = 1 - smooth(range(t, 0, .24)), thumb = 1 - smooth(range(t, 0, .72));
+      hand.userData.pose('egg', curl, curl, thumb); hand.updateWorldMatrix(true, true);
+      hand.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        for (let j = 0; j < mesh.geometry.attributes.position.count; j++) lowest = Math.min(lowest, mesh.getVertexPosition(j, vertex).applyMatrix4(mesh.matrixWorld).y);
+      });
+    }
+    const positions = shells[i].getObjectByName('Eggshell exterior').geometry.attributes.position;
+    for (let j = 0; j < positions.count; j++) lowest = Math.min(lowest, vertex.fromBufferAttribute(positions, j).applyQuaternion(shellQ).y);
+    hand.position.copy(position); hand.quaternion.copy(quaternion); hand.userData.pose('rest'); hand.updateWorldMatrix(true, true);
+  });
+  const height = new THREE.Box3().setFromObject(bowl).max.y + .008 - lowest;
+  return [-1, 1].map(side => V(bowl.position.x + side * .046, height, bowl.position.z));
 }
 function makeBread(seed) {
   const group = new THREE.Group(); group.name = 'Sourdough slice ' + seed;
@@ -546,14 +424,20 @@ export function createChefKitchen() {
   const anchors = Object.fromEntries(Object.entries(KITCHEN_ANCHORS).map(([key, value]) => [key, point(value)]));
   const wood = mat('#c99f69', .78), steel = mat('#83968c', .37, { metalness: .78 }), stone = mat('#c5c4ac', .88);
   const plateBase = anchors.plate.clone();
-  box(.38, .043, .34, mat('#3d5147', .5, { metalness: .48 }), .012, anchors.pan.clone().add(V(0, -.0335, 0)), staticGroup);
+  const panHousing = box(.38, .043, .34, mat('#3d5147', .5, { metalness: .48 }), .012, anchors.pan.clone().add(V(0, -.0335, 0)), staticGroup); panHousing.name = 'Pan hob housing';
   const hobRing = mesh(new THREE.TorusGeometry(.104, .0015, 5, 52), mat('#878c74', .45), anchors.pan.clone().add(V(0, -.0135, 0)), staticGroup); hobRing.rotation.x = Math.PI / 2;
-  box(.38, .046, .31, mat('#444b3c', .47, { metalness: .55 }), .012, anchors.grill.clone().add(V(0, -.032, 0)), staticGroup);
+  const grillHousing = box(.38, .046, .31, mat('#444b3c', .47, { metalness: .55 }), .012, anchors.grill.clone().add(V(0, -.032, 0)), staticGroup); grillHousing.name = 'Grill housing';
   box(.30, .008, .25, mat('#2c332d', .75, { metalness: .45 }), .005, anchors.grill.clone().add(V(0, -.005, 0)), staticGroup);
   for (let i = 0; i < 15; i++) box(.004, .0025, .232, mat('#596254', .5, { metalness: .65 }), .001, anchors.grill.clone().add(V((i - 7) * .018, -.00125, 0)), staticGroup);
   const knobs = [anchors.pan, anchors.grill].map((a, i) => {
     const knob = new THREE.Group(); knob.name = (i ? 'Grill' : 'Pan') + ' heat knob · physical turn';
-    knob.position.copy(a).add(V(.12, -.026, .165));
+    // The dial needs a real spindle beyond its appliance's front face. A
+    // shared old Z offset partly buried the pan control and trapped the
+    // thumb behind the grill dial, despite an exact pad-to-knob contact.
+    const front = a.z + (i ? .155 : .170);
+    knob.position.set(a.x + .12, a.y - .026, front + .028);
+    const bezel = cylinder(.010, .010, .004, steel, [knob.position.x, knob.position.y, front + .002], staticGroup, 24); bezel.rotation.x = Math.PI / 2; bezel.name = (i ? 'Grill' : 'Pan') + ' control mounting bezel';
+    const spindle = cylinder(.0055, .0055, .018, steel, [knob.position.x, knob.position.y, front + .011], staticGroup, 20); spindle.rotation.x = Math.PI / 2; spindle.name = (i ? 'Grill' : 'Pan') + ' control spindle';
     const body = cylinder(.014, .014, .020, steel, [0, 0, 0], knob, 24); body.rotation.x = Math.PI / 2;
     box(.002, .009, .002, mat('#e3ddc5'), .0004, [0, .004, .011], knob);
     knob.userData.axis = V(0, 0, 1); movableGroup.add(knob); return knob;
@@ -565,30 +449,34 @@ export function createChefKitchen() {
   box(.225, .018, .16, mat('#9c7849', .92), .016, [0, .009, 0], basket);
   for (const z of [-.077, .077]) { box(.225, .048, .009, mat('#b3905b', .9), .004, [0, .029, z], basket); for (let i = 0; i < 12; i++) box(.005, .047, .011, mat('#d0ac73', .93), .002, [(i - 5.5) * .018, .029, z], basket); }
   box(.208, .004, .145, mat('#e7dec6', .98), .002, [0, .025, 0], basket);
-  const eggBowl = makeBowl(.070, '#d0d8c4'); eggBowl.position.set(anchors.egg.x, .95, anchors.egg.z); eggBowl.scale.y = .65; staticGroup.add(eggBowl);
-  const shellBowl = makeBowl(.071, '#9aa899'); shellBowl.position.set(anchors.shells.x, .95, anchors.shells.z); staticGroup.add(shellBowl);
+  const eggBowl = makeBowl(.085, '#d0d8c4', true); eggBowl.name = 'Egg stock bowl · broad shallow prep well'; eggBowl.position.set(anchors.egg.x, BOWL_BASE_Y, anchors.egg.z); eggBowl.scale.y = .65; staticGroup.add(eggBowl);
+  const shellBowl = makeBowl(.071, '#9aa899'); shellBowl.name = 'Discarded eggshell bowl'; shellBowl.position.set(anchors.shells.x, BOWL_BASE_Y, anchors.shells.z); staticGroup.add(shellBowl);
   const butterDish = new THREE.Group(); butterDish.position.set(anchors.butter.x, .95, anchors.butter.z); staticGroup.add(butterDish);
   box(.15, .014, .10, mat('#e3dfca', .3), .011, [0, .007, 0], butterDish); box(.137, .006, .088, mat('#c9cdb8', .5), .004, [0, .015, 0], butterDish);
   const cheeseDish = box(.13, .012, .13, mat('#e3dfca', .3), .006, [anchors.cheese.x, .956, anchors.cheese.z], staticGroup);
-  const tomatoBowl = makeBowl(.074, '#c6aa82'); tomatoBowl.position.set(anchors.tomato.x, .95, anchors.tomato.z); tomatoBowl.scale.y = .65; staticGroup.add(tomatoBowl);
+  const tomatoBowl = makeBowl(.074, '#c6aa82'); tomatoBowl.name = 'Tomato stock bowl'; tomatoBowl.position.set(anchors.tomato.x, BOWL_BASE_Y, anchors.tomato.z); tomatoBowl.scale.y = .65; staticGroup.add(tomatoBowl);
   const basilPot = new THREE.Group(); basilPot.position.set(anchors.basil.x, .95, anchors.basil.z); staticGroup.add(basilPot);
   basilPot.add(lathe([[.029, 0], [.040, .077], [.044, .079], [.044, .068], [.035, .064], [.026, .004]], mat('#9c6344', .91), 28)); cylinder(.036, .036, .003, mat('#3c3a28', .98), [0, .069, 0], basilPot);
   const green = mat('#536d39', .83); for (let i = 0; i < 7; i++) { const a = i * 2.4, stemTop = V(Math.sin(a) * .028, .105 + (i % 3) * .015, Math.cos(a) * .028); tube([[0, .070, 0], [Math.sin(a) * .013, .090, Math.cos(a) * .013], stemTop], .0011, green, basilPot); const leaf = makeLeaf(i); leaf.position.copy(stemTop); leaf.rotation.set(.2, a, .15); basilPot.add(leaf); }
-  const utensilRest = box(.12, .012, .06, stone, .008, [.23, .956, .235], staticGroup);
-  const knifeRest = box(.15, .009, .06, stone, .006, [.84, .955, .24], staticGroup);
-  for (const z of [.224, .236]) box(.10, .013, .008, mat('#7e6c51', .85), .003, [.84, .966, z], staticGroup);
-  const tongsRest = box(.08, .01, .09, stone, .006, [anchors.tongs.x, .955, .20], staticGroup);
+  // Working ends face the counter and handles face the chef. A sideways
+  // resting handle required a reversed wrist before it could even be lifted.
+  const utensilRest = box(.06, .012, .12, stone, .008, [anchors.turner.x, .956, anchors.turner.z + .025], staticGroup);
+  const knifeRest = box(.06, .009, .15, stone, .006, [anchors.knife.x, .955, anchors.knife.z + .015], staticGroup);
+  for (const x of [anchors.knife.x - .007, anchors.knife.x + .007]) box(.008, .013, .10, mat('#7e6c51', .85), .003, [x, .966, anchors.knife.z + .01], staticGroup);
+  const tongsRest = box(.08, .01, .09, stone, .006, [anchors.tongs.x, .955, anchors.tongs.z + .03], staticGroup);
   const pan = makePan(); pan.position.copy(anchors.pan); staticGroup.add(pan);
   const oil = makeOil(), salt = makeSeasoner(), pepper = makeSeasoner(true), turner = makeTurner(), knife = makeKnife(), tongs = makeTongs();
   const tools = { oil, salt, pepper, turner, knife, tongs };
-  const homes = { oil: { p: anchors.oil, q: qEuler() }, salt: { p: anchors.salt, q: qEuler() }, pepper: { p: anchors.pepper, q: qEuler() }, turner: { p: anchors.turner, q: qEuler(0, Math.PI / 2) }, knife: { p: anchors.knife, q: qEuler(0, Math.PI / 2) }, tongs: { p: anchors.tongs, q: qEuler(0, -.15) } };
+  const homes = { oil: { p: anchors.oil, q: qEuler() }, salt: { p: anchors.salt, q: qEuler() }, pepper: { p: anchors.pepper, q: qEuler() }, turner: { p: anchors.turner, q: qEuler() }, knife: { p: anchors.knife, q: qEuler() }, tongs: { p: anchors.tongs, q: qEuler() } };
   Object.entries(tools).forEach(([key, o]) => { movableGroup.add(o); setTransform(o, homes[key].p, homes[key].q); o.userData.owner = 'counter'; });
   const breads = [31, 45, 61, 83].map(makeBread); breads.forEach(o => movableGroup.add(o));
   const breadHomes = breads.map((_, i) => anchors.bread.clone().add(V((i % 2 ? 1 : -1) * .018, (3 - i) * .023, 0)));
   const plates = Array.from({ length: 3 }, makePlate); plates.forEach(o => movableGroup.add(o));
   const egg = makeEgg(); movableGroup.add(egg); egg.visible = false;
   const wholeEgg = ellipsoid(.023, [1, 1.30, 1], mat('#dac6a6', .78), anchors.egg, movableGroup, 26); wholeEgg.name = 'Whole egg from pantry';
-  const shells = [-1, 1].map(side => { const g = new THREE.Group(); g.name = 'Cracked eggshell half'; const outer = new THREE.SphereGeometry(.023, 24, 16, 0, Math.PI, 0, Math.PI); outer.scale(1, 1.3, 1); outer.rotateY(side < 0 ? Math.PI / 2 : -Math.PI / 2); mesh(outer, mat('#d9c4a5', .8, { side: THREE.DoubleSide }), null, g); const inner = outer.clone().scale(.945, .945, .945); mesh(inner, mat('#f1e5d0', .87, { side: THREE.BackSide }), null, g); movableGroup.add(g); return g; });
+  const shells = [-1, 1].map(side => { const shell = makeEggshell(side, wholeEgg.geometry); movableGroup.add(shell); return shell; });
+  const shellRestPositions = shells.map((shell, i) => shellRestPosition(shell, shellBowl, i ? 1 : -1));
+  const restShells = () => shells.forEach((shell, i) => { shell.visible = true; shell.position.copy(shellRestPositions[i]); shell.quaternion.copy(qEuler(0, 0, (i ? 1 : -1) * .6)); shell.userData.owner = 'shell-bowl'; });
   const butter = [0, 1, 2].map(i => { const o = box(.026, .018, .025, new THREE.MeshPhysicalMaterial({ color: '#e9cb6e', roughness: .43, clearcoat: .08 }), .004, null, movableGroup); o.name = 'Butter portion ' + (i + 1); return o; });
   const butterHomes = butter.map((_, i) => anchors.butter.clone().add(V((i - 1) * .037, 0, 0)));
   const cheese = box(.097, .0055, .105, mat('#e9b239', .48), .003, anchors.cheese, movableGroup); cheese.name = 'Cheddar from pantry';
@@ -598,7 +486,9 @@ export function createChefKitchen() {
   const basil = Array.from({ length: 3 }, (_, i) => { const o = makeLeaf(i); o.name = 'Picked basil leaf ' + (i + 1); movableGroup.add(o); return o; });
   const basilHomes = basil.map((_, i) => anchors.basil.clone().add(V((i - 1) * .024, .015 + i * .012, (i % 2) * .02)));
   basilHomes.forEach((home, i) => { const petiole = V(0, .003, .019).applyQuaternion(qEuler(.1, i * 1.7, .12)).add(home); tube([anchors.basil.clone().setY(1.019), home.clone().lerp(anchors.basil.clone().setY(1.019), .45), petiole], .0011, green, staticGroup); });
-  const left = createArm(-1), right = createArm(1); movableGroup.add(left.group, right.group);
+  const left = createChefArm(-1), right = createChefArm(1); movableGroup.add(left.group, right.group);
+  const shellRelease = shellReleasePositions([left, right], shells, shellBowl);
+  const shellDropSeconds = shellRelease.map((release, i) => Math.sqrt(2 * (release.y - shellRestPositions[i].y) / 9.81));
   const oilFilm = mesh(new THREE.CircleGeometry(.113, 48), mat('#c7aa45', .18, { transparent: true, opacity: .17, metalness: .12, depthWrite: false }), anchors.pan.clone().add(V(0, -.0029, 0)), movableGroup); oilFilm.name = 'Oil film · whole pan floor'; oilFilm.rotation.x = -Math.PI / 2;
   const grillOilFilm = mesh(new THREE.PlaneGeometry(.278, .222), mat('#c7aa45', .22, { transparent: true, opacity: .13, metalness: .15, depthWrite: false }), anchors.grill.clone().add(V(0, .0003, 0)), movableGroup); grillOilFilm.name = 'Oil film · both grill slots'; grillOilFilm.rotation.x = -Math.PI / 2;
   const oilStream = cylinder(.0015, .0021, 1, mat('#d7c44b', .18, { transparent: true, opacity: .78 }), null, movableGroup, 10);
@@ -638,13 +528,13 @@ export function createChefKitchen() {
   let armFrame = 0, armDelta = 1 / 60, armSnap = true, reachStarted = { left: false, right: false }, releaseRest = {};
   function refreshMotionFrame() {
     for (const [name, arm] of [['left', left], ['right', right]]) {
-      const frame = motionFrame.activeGrips[name], target = lastTargets[name]; frame.active = arm.group.visible; frame.wrist.copy(target.p); frame.reachAnchor.copy(target.reachAnchor || target.p); frame.lookAt.copy(target.lookAt || target.p); frame.bodyShoulder.fromArray(arm.group.userData.joints.bodyShoulder); frame.releasing = !!target.releasing; frame.curl = target.curl; frame.pose = target.pose; frame.reachDeficit = arm.group.userData.joints.reachDeficit;
+      const frame = motionFrame.activeGrips[name], target = lastTargets[name]; frame.active = arm.group.visible; frame.wrist.copy(target.p); frame.reachAnchor.copy(target.reachAnchor || target.p); frame.lookAt.copy(target.lookAt || target.p); frame.bodyShoulder.fromArray(arm.group.userData.joints.bodyShoulder); frame.releasing = !!target.releasing; frame.curl = target.curl; frame.pose = target.pose; frame.wristFreedom = target.wristFreedom || 0; frame.reachDeficit = arm.group.userData.joints.reachDeficit;
     }
     return motionFrame;
   }
   function reframeArms(options = {}) {
     const armOptions = { ...options, frame: armFrame, deltaSeconds: armDelta, snap: options.snap || armSnap };
-    for (const [name, arm] of [['left', left], ['right', right]]) { const target = lastTargets[name]; arm.place(target.p, target.q, target.pose, target.curl, armOptions, target.freeCurl ?? target.curl, target.thumbCurl ?? target.curl); arm.group.updateMatrixWorld(true); }
+    for (const [name, arm] of [['left', left], ['right', right]]) { const target = lastTargets[name]; arm.place(target.p, target.q, target.pose, target.curl, { ...armOptions, wristFreedom: target.wristFreedom || 0 }, target.freeCurl ?? target.curl, target.thumbCurl ?? target.curl); arm.group.updateMatrixWorld(true); }
     return refreshMotionFrame();
   }
 
@@ -688,9 +578,13 @@ export function createChefKitchen() {
     };
     const reach = (which, grip, t, pose = 'grip', q = qEuler(0, Math.PI)) => {
       const rest = reachRest(which, t), target = grip.clone().sub(handAnchor(which, pose).applyQuaternion(q));
-      const approach = benchReach(rest.p, target, t); if (pose === 'plate') approach.y += .050 * Math.sin(Math.PI * smooth(range(t, .65, 1)));
-      setHand(which, approach, pose, rest.q.clone().slerp(q, orientReach(t)), closeGrip(t));
+      const approach = pose === 'plate' ? plateApproach(which, rest.p, target, t) : benchReach(rest.p, target, t);
+      setHand(which, approach, pose, rest.q.clone().slerp(q, orientReach(t)), pose === 'plate' ? smooth(range(t, .30, .78)) : closeGrip(t));
       if (pose === 'butter') targets[which].thumbCurl = orientReach(t);
+      // A dial is approached from above. Keep its empty wrist relaxed until
+      // orientation has settled; the exact contact frame takes over before
+      // the pads touch. Ending this freedom early folded the open wrist back.
+      targets[which].wristFreedom = pose === 'knob' ? 1 - smooth(range(t, .55, .88)) : 1 - smooth(range(t, .25, .65));
       targets[which].reachAnchor.copy(target); targets[which].lookAt.copy(grip);
     };
     const withdraw = (which, start, t, pose = 'rest', q = qEuler(0, Math.PI), startCurl = 1) => {
@@ -702,28 +596,71 @@ export function createChefKitchen() {
         const outward = start.clone().add(V(which === 'left' ? -.024 : .024, 0, 0)), lifted = outward.clone().add(V(0, .035, 0));
         const wrist = t < .16 ? lerp(start, outward, t / .16) : t < .36 ? lerp(outward, lifted, range(t, .16, .36)) : benchWithdraw(lifted, rest.p, range(t, .36, 1));
         setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .45, 1))), startCurl * (1 - smooth(range(t, .20, .52))));
+      } else if (['oil', 'salt', 'pepper'].includes(pose)) {
+        // Uncurl in place, then leave by the same clear outside route used
+        // for pickup. Rolling or backing away before opening dragged the
+        // little finger through the returned bottle.
+        const outside = start.clone().add(V(.085, .025, .125).applyQuaternion(homes[pose].q));
+        const wrist = t < .20 ? start : t < .50 ? lerp(start, outside, range(t, .20, .50)) : benchWithdraw(outside, rest.p, range(t, .50, 1));
+        setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .52, 1))), startCurl * (1 - smooth(range(t, 0, .20))));
+      } else if (pose === 'tongs') {
+        // Reverse the measured pre-grasp before returning to rest. The wide
+        // spring arms must leave the finger gap before the hand unfurls/rolls.
+        const outside = start.clone().add(V(.040, .025, .030).applyQuaternion(homes.tongs.q));
+        // The final gesture lasts only a fraction of a second: release to a
+        // nearby clear position instead of racing all the way to the torso.
+        const wrist = lerp(start, outside, range(t, .18, .78));
+        const curl = t < .18 ? THREE.MathUtils.lerp(startCurl, .62, smooth(range(t, 0, .18))) : .62 * (1 - smooth(range(t, .82, 1)));
+        setHand(which, wrist, pose, q, curl);
+      } else if (pose === 'bread') {
+        // Slip off the supported corner before lifting and opening. Relaxing
+        // the loaded pinch in place made the thumb pad dip into the grille.
+        const outward = start.clone().add(V(.018, 0, id === 'assemble_cheese' ? .018 : -.018));
+        const clear = outward.clone().add(V(0, .040, 0));
+        const wrist = t < .16 ? lerp(start, outward, range(t, 0, .16)) : t < .36 ? lerp(outward, clear, range(t, .16, .36)) : benchWithdraw(clear, rest.p, range(t, .36, 1));
+        setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .45, 1))), startCurl * (1 - smooth(range(t, .28, .52))));
       } else if (['slice', 'basil', 'butter', 'cheese'].includes(pose)) {
         const clear = start.clone().add(V(0, .045, 0)), wrist = t < .22 ? lerp(start, clear, t / .22) : benchWithdraw(clear, rest.p, range(t, .22, 1));
         setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .36, 1))), startCurl * (1 - smooth(range(t, 0, .32))));
-      } else setHand(which, benchWithdraw(start, rest.p, range(t, .12, 1)), pose, q.clone().slerp(rest.q, smooth(range(t, .28, 1))), startCurl * (1 - smooth(range(t, 0, .24))));
+      } else {
+        const wrist = benchWithdraw(start, rest.p, range(t, .12, 1));
+        if (pose === 'egg') {
+          // After the shells are released above the bowl, separate the hands toward their
+          // own sides before rolling/unfurling. A fixed-X return made both
+          // palms converge over the bowl even though each shell was released.
+          const side = which === 'left' ? -1 : 1;
+          const separation = clamp((rest.p.x - start.x) * side, .10, .18);
+          wrist.x = start.x + side * separation * smooth(range(t, .18, .80));
+        }
+        setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .28, 1))), startCurl * (1 - smooth(range(t, 0, .24))));
+      }
       if (['plate', 'paper', 'butter', 'bread', 'cheese', 'slice', 'basil', 'pinch', 'pepper_cap'].includes(pose)) targets[which].freeCurl = startCurl * (1 - smooth(range(t, .38, .72)));
       if (pose === 'pepper_cap') targets[which].thumbCurl = 1 - smooth(range(t, .12, .90));
-      else if (['butter', 'egg', 'oil', 'salt', 'pepper'].includes(pose)) targets[which].thumbCurl = 1 - smooth(range(t, 0, .72));
+      else if (['oil', 'salt', 'pepper'].includes(pose)) targets[which].thumbCurl = 1 - smooth(range(t, .24, .50));
+      else if (['butter', 'egg'].includes(pose)) targets[which].thumbCurl = 1 - smooth(range(t, 0, .72));
+      targets[which].wristFreedom = smooth(range(t, pose === 'pepper_cap' ? .90 : pose === 'tongs' ? .85 : .72, 1));
       targets[which].active = t < .998;
       targets[which].reachAnchor.copy(start); targets[which].lookAt.copy(start).add(handAnchor(which, pose).applyQuaternion(q)); targets[which].releasing = true;
     };
     const reachTool = (which, object, t) => {
-      const rest = reachRest(which, t), q = toolHandQ(object);
-      setHand(which, benchReach(rest.p, toolWrist(object, q), t), object.userData.handPose || 'grip', rest.q.clone().slerp(q, orientReach(t)), closeGrip(t) * toolGripStrength(object));
-      if (['oil', 'salt', 'pepper'].includes(object.userData.handPose)) targets[which].thumbCurl = orientReach(t);
-      targets[which].reachAnchor.copy(toolWrist(object, q)); targets[which].lookAt.copy(object.userData.grip).applyQuaternion(object.quaternion).add(object.position);
+      const rest = reachRest(which, t), q = toolHandQ(object), target = toolWrist(object, q), pose = object.userData.handPose || 'grip';
+      const spring = object === tongs;
+      const outside = target.clone().add((spring ? V(.040, .025, .030) : V(.085, .025, .125)).applyQuaternion(object.quaternion));
+      // Open or pre-shape away from the prop, come in along its clear side,
+      // then close in place. Neither finger tips nor thumb sweep its body.
+      const wrist = t < .58 ? benchReach(rest.p, outside, range(t, 0, .58)) : lerp(outside, target, range(t, .58, .82));
+      const strength = spring ? t < .84 ? .62 * smooth(range(t, .20, .52)) : THREE.MathUtils.lerp(.62, toolGripStrength(object), smooth(range(t, .84, 1))) : smooth(range(t, .84, 1)) * toolGripStrength(object);
+      setHand(which, wrist, pose, rest.q.clone().slerp(q, orientReach(t)), strength);
+      if (!spring) targets[which].thumbCurl = orientReach(t) * toolGripStrength(object);
+      targets[which].wristFreedom = 1 - smooth(range(t, .25, .55));
+      targets[which].reachAnchor.copy(target); targets[which].lookAt.copy(object.userData.grip).applyQuaternion(object.quaternion).add(object.position);
     };
     const pinchWrist = (which, contact, q = qEuler(0, Math.PI), pose = 'pinch') => contact.clone().sub(handAnchor(which, pose).applyQuaternion(q));
     const pinchAt = (which, contact, q = qEuler(0, Math.PI), pose = 'pinch') => setHand(which, pinchWrist(which, contact, q, pose), pose, q);
     const toolPose = (key, gripPosition, rotation, t) => {
       const object = tools[key], home = homes[key], q = home.q.clone().slerp(rotation, smooth(range(t, .22, .78)));
       const homeGrip = object.userData.grip.clone().applyQuaternion(home.q).add(home.p);
-      const desiredGrip = carryPath(homeGrip, gripPosition, t, .09);
+      const desiredGrip = carryPath(homeGrip, gripPosition, t, ['turner', 'knife'].includes(key) ? .045 : .09);
       object.quaternion.copy(q); object.position.copy(desiredGrip).sub(object.userData.grip.clone().applyQuaternion(q)); object.userData.owner = t > 0 ? 'chef' : 'counter';
       return object;
     };
@@ -745,7 +682,7 @@ export function createChefKitchen() {
     }
     plates.forEach((o, i) => { o.visible = true; setTransform(o, i ? anchors.sparePlates.clone().add(V(0, (2 - i) * .008, 0)) : plateBase); });
     egg.visible = false; setTransform(egg, anchors.pan); wholeEgg.visible = true; setTransform(wholeEgg, anchors.egg); wholeEgg.scale.set(1, 1.30, 1);
-    shells.forEach(o => o.visible = false); cheese.visible = true; setTransform(cheese, anchors.cheese); tomato.visible = true; setTransform(tomato, anchors.tomato); tomato.scale.set(1.08, .91, 1);
+    shells.forEach(o => { o.visible = false; o.userData.owner = 'intact-egg'; }); cheese.visible = true; setTransform(cheese, anchors.cheese); tomato.visible = true; setTransform(tomato, anchors.tomato); tomato.scale.set(1.08, .91, 1);
     slices.forEach(o => o.visible = false); basil.forEach((o, i) => { o.visible = true; setTransform(o, basilHomes[i], qEuler(.1, i * 1.7, .12)); });
     butter.forEach((o, i) => { o.visible = true; setTransform(o, butterHomes[i]); });
     const outgoingPlatePosition = i => {
@@ -849,7 +786,11 @@ export function createChefKitchen() {
         // Opposed palms cradle the shell from its sides. Both thumbs point to
         // the upper seam; the fingers wrap around the egg, never hang it from
         // two downward-facing fists. The same cup frame follows each half.
-        const handQ = (side, rotation = IDENTITY) => rotation.clone().multiply(qEuler(0, Math.PI, side * Math.PI / 2));
+        // Fingers approach slightly downward while the palm clears the prep
+        // bowl's lip. Level the same cup only after lifting the egg clear;
+        // both hands then keep one rigid grip through the crack and opening.
+        const pickupPitch = -.24 * (1 - smooth(range(p, .205, .25)));
+        const handQ = (side, rotation = IDENTITY) => rotation.clone().multiply(qEuler(pickupPitch)).multiply(qEuler(0, Math.PI, side * Math.PI / 2));
         const wristAt = (side, center, rotation = IDENTITY) => {
           const which = side < 0 ? 'left' : 'right', q = handQ(side, rotation);
           return center.clone().sub(handAnchor(which, 'egg').applyQuaternion(q));
@@ -858,6 +799,7 @@ export function createChefKitchen() {
           const rest = reachRest(which, t), q = handQ(side);
           setHand(which, benchReach(rest.p, wristAt(side, center), t), 'egg', rest.q.clone().slerp(q, orientReach(t)), closeGrip(t));
           targets[which].thumbCurl = orientReach(t);
+          targets[which].wristFreedom = 1 - smooth(range(t, .25, .65));
         };
         // One grip offset is used before and after pickup and splitting. The
         // whole shell meets the rim exactly when the crack contact is emitted.
@@ -872,10 +814,18 @@ export function createChefKitchen() {
           shells.forEach((shell, i) => {
             const side = i ? 1 : -1, which = i ? 'right' : 'left';
             const held = center.clone().add(V(side * spread * .046, 0, 0));
-            const dump = anchors.shells.clone().add(V(side * .023, .009, 0));
-            shell.visible = true; shell.position.copy(moveArc(held, dump, range(p, .68, .86), .055));
+            const release = shellRelease[i], dump = shellRestPositions[i];
+            shell.visible = true;
+            if (p < .86) shell.position.copy(moveArc(held, release, range(p, .68, .86), .055));
+            else {
+              const fall = clamp((p - .86) * s.phase.duration / shellDropSeconds[i]);
+              shell.position.copy(release).lerp(dump, smooth(fall));
+              shell.position.y = THREE.MathUtils.lerp(release.y, dump.y, fall * fall);
+              shell.userData.owner = fall < 1 ? 'falling-to-bowl' : 'shell-bowl';
+            }
             shell.quaternion.copy(qEuler(0, 0, side * spread * .60));
-            const wrist = wristAt(side, shell.position, shell.quaternion), q = handQ(side, shell.quaternion);
+            if (p < .86) shell.userData.owner = `${which}-hand`;
+            const wrist = wristAt(side, p < .86 ? shell.position : release, shell.quaternion), q = handQ(side, shell.quaternion);
             if (p < .86) setHand(which, wrist, 'egg', q);
             else withdraw(which, wrist, range(p, .86, 1), 'egg', q);
           });
@@ -892,8 +842,8 @@ export function createChefKitchen() {
           egg.visible = true; egg.scale.set(.56 + spread * .44, .85 + spread * .15, .56 + spread * .44);
           egg.position.copy(panContact).setY(anchors.pan.y - .003 - .0015 * egg.scale.y);
         }
-      } else if (f.eggLocation !== 'none') { wholeEgg.visible = false; shells.forEach((o, i) => { o.visible = true; o.position.copy(anchors.shells).add(V((i ? 1 : -1) * .023, .009, 0)); o.quaternion.copy(qEuler(0, 0, (i ? 1 : -1) * .6)); }); }
-    } else if (index > 0 && s.orders[0].finalFood?.eggLocation !== 'none') { wholeEgg.visible = false; shells.forEach((o, i) => { o.visible = true; o.position.copy(anchors.shells).add(V((i ? 1 : -1) * .023, .009, 0)); o.quaternion.copy(qEuler(0, 0, (i ? 1 : -1) * .6)); }); }
+      } else if (f.eggLocation !== 'none') { wholeEgg.visible = false; restShells(); }
+    } else if (index > 0 && s.orders[0].finalFood?.eggLocation !== 'none') { wholeEgg.visible = false; restShells(); }
     if (active && id === 'add_cheese') {
       const baseQ = qEuler(0, Math.PI * 2 - 1.95).multiply(qEuler(.35)), offset = V(-.018, 0, -.051);
       const target = slot(0).add(V(0, cheeseOffset, 0)), release = target.clone().add(V(0, .025, 0)), pivot = V(0, -.00275, .0525), peelQ = qEuler(.22);
@@ -950,7 +900,7 @@ export function createChefKitchen() {
       const moves = pair ? (flipping ? [{ i: 1, lift: .16, land: .32 }, { i: 2, lift: .62, land: .78 }] : [{ i: 1, lift: .18, land: .38 }, { i: 2, lift: .62, land: .84 }]) : [{ i: breadIndex, lift: flipping ? .30 : .34, land: flipping ? .57 : .78 }];
       const centers = moves.map((move, i) => {
         const t = range(p, move.lift, move.land), destination = i ? anchors.toastStaging : platedBread;
-        const center = flipping ? slot(i).add(V(0, .011 + Math.sin(smooth(t) * Math.PI) * .115, 0)) : carryPath(slot(i).add(V(0, .011, 0)), destination.clone().add(V(0, .011, 0)), t, .13);
+        const center = flipping ? slot(i).add(V(0, .011 + Math.sin(smooth(t) * Math.PI) * .080, 0)) : carryPath(slot(i).add(V(0, .011, 0)), destination.clone().add(V(0, .011, 0)), t, .080);
         const angle = flipping ? smooth(t) * Math.PI : Math.PI;
         breads[move.i].quaternion.copy(qEuler(angle)); breads[move.i].position.copy(center).sub(V(0, .011, 0).applyQuaternion(breads[move.i].quaternion));
         return center;
@@ -968,7 +918,7 @@ export function createChefKitchen() {
           // The jaws roll the bread about their shared side-to-side contact
           // axis. The handle stays above the grille throughout the small wrist
           // follow-through; a 180-degree wrist roll used to put it under the hob.
-          pose = atJaw(centers[movingIndex], qEuler(flipping ? -.30 * Math.sin(t * Math.PI) : 0));
+          pose = atJaw(centers[movingIndex], qEuler(flipping ? -.12 * Math.sin(t * Math.PI) : 0));
         } else if (pair && p < moves[1].lift) {
           const from = atJaw(centers[0]), to = atJaw(centers[1]), t = range(p, first.land, moves[1].lift);
           pose = { p: carryPath(from.p, to.p, t, .10), q: qEuler() };
@@ -1009,7 +959,7 @@ export function createChefKitchen() {
         const panSupport = anchors.pan.clone().add(V(0, -.0027, 0)), landing = platedBread.clone().add(V(0, .0228, 0));
         if (p <= support) turner.position.copy(moveArc(approach, panSupport, p / support, .022));
         else if (p <= lift) turner.position.copy(panSupport);
-        else if (p <= place) turner.position.copy(moveArc(panSupport, landing, range(p, lift, place), .13));
+        else if (p <= place) turner.position.copy(moveArc(panSupport, landing, range(p, lift, place), .080));
         else if (p <= withdrawAt) turner.position.copy(landing).add(V(0, -.0004 * range(p, place, withdrawAt), smooth(range(p, place, withdrawAt)) * .155));
         else { turner.position.copy(moveArc(landing.clone().add(V(0, -.0004, .155)), homes.turner.p, range(p, withdrawAt, .96), .07)); turner.quaternion.copy(qEuler().slerp(homes.turner.q, smooth(range(p, withdrawAt, .96)))); }
         if (p <= withdrawAt) turner.quaternion.identity(); turner.userData.owner = p < .96 ? 'chef' : 'counter'; stateInfo.activeTool = p < .96 ? 'turner' : null; if (p < .96) gripHand('right', turner); else withdraw('right', toolWrist(turner), range(p, .96, 1), 'turner', toolHandQ(turner));
@@ -1028,11 +978,14 @@ export function createChefKitchen() {
         if (p >= .18 && p < .30) pinchAt('left', tomato.position.clone().add(holdOffset), holdQ, 'tomato');
         else if (p >= .30 && p <= .90) pinchAt('left', cutCenter.clone().add(holdOffset), holdQ, 'tomato');
         const homeGrip = knife.userData.grip.clone().applyQuaternion(homes.knife.q).add(homes.knife.p);
-        const stroke = p < .36 ? .07 : p <= .86 ? Math.abs(Math.sin((p - .36) / .10 * Math.PI)) * .068 : .07 * smooth(range(p, .86, .92));
+        const stroke = p < .46 ? .07 : p <= .86 ? Math.abs(Math.sin((p - .46) / .08 * Math.PI)) * .068 : .07 * smooth(range(p, .86, .92));
         const knifePoint = anchors.board.clone().add(V(.16 - f.tomatoCuts * .009, stroke, 0));
-        if (p < .16) reachTool('right', knife, p / .16);
-        else if (p < .95) { const travel = p < .32 ? range(p, .16, .32) : p < .88 ? 1 : 1 - range(p, .88, .95); const grip = knife.userData.grip.clone().add(knifePoint); toolPose('knife', grip, qEuler(), travel); gripHand('right', knife); stateInfo.activeTool = 'knife'; }
-        else withdraw('right', toolWrist(knife), range(p, .95, 1), 'knife', toolHandQ(knife));
+        // The left hand puts the tomato on the board before the right hand
+        // takes the knife. Simultaneous pantry/rear-edge reaches pulled the
+        // two wrists almost 80 cm apart in depth and forced the torso to jump.
+        if (p >= .30 && p < .40) reachTool('right', knife, range(p, .30, .40));
+        else if (p >= .40 && p < .95) { const travel = p < .46 ? range(p, .40, .46) : p < .88 ? 1 : 1 - range(p, .88, .95); const grip = knife.userData.grip.clone().add(knifePoint); toolPose('knife', grip, qEuler(), travel); gripHand('right', knife); stateInfo.activeTool = 'knife'; }
+        else if (p >= .95) withdraw('right', toolWrist(knife), range(p, .95, 1), 'knife', toolHandQ(knife));
         if (p > .90) withdraw('left', pinchWrist('left', cutCenter.clone().add(holdOffset), holdQ, 'tomato'), range(p, .90, 1), 'tomato', holdQ);
       } else if (f.tomatoCuts > 0) tomato.position.copy(cutCenter);
       if (f.tomatoCuts > 0) { tomato.scale.set((1 - f.tomatoCuts / 6) * 1.08, .91, 1); tomato.position.x -= f.tomatoCuts * .005; }
@@ -1089,27 +1042,35 @@ export function createChefKitchen() {
       const handQ = toolHandQ(salt), saltHomeWrist = toolWrist(salt), pepperHomeWrist = toolWrist(pepper);
       const saltSource = salt.userData.grip.clone().add(homes.salt.p), pepperSource = pepper.userData.grip.clone().add(homes.pepper.p);
       const saltGrip = platedBread.clone().add(V(-.027, .17, .005)), pepperGrip = platedBread.clone().add(V(.024, .17, -.003));
-      const grinding = smooth(range(p, .46, .50)), capTurn = p >= .46 && p <= .50 ? Math.sin(grinding * Math.PI) * .32 : 0;
+      const grinding = smooth(range(p, .48, .52)), capTurn = p >= .48 && p <= .52 ? Math.sin(grinding * Math.PI) * .32 : 0;
       // Each source-to-source handoff is a continuous reach; the condiment is
       // released at its own home before the hand travels to the next object.
       if (p < .12) reachTool('right', salt, range(p, 0, .12));
       else if (p < .37) {
         const t = p < .23 ? range(p, .12, .23) : p < .30 ? 1 : 1 - range(p, .30, .37);
         toolPose('salt', saltGrip, qEuler(.12, 0, 2.05 + Math.sin(s.time * 15) * .045), t); gripHand('right', salt); stateInfo.activeTool = 'salt';
-      } else if (p < .40) setHand('right', carryPath(saltHomeWrist, pepperHomeWrist, range(p, .37, .40), .025), 'salt', handQ, 1 - .5 * Math.sin(range(p, .37, .40) * Math.PI));
-      else if (p < .58) {
-        const t = p < .46 ? range(p, .40, .46) : p < .50 ? 1 : 1 - range(p, .50, .58);
+      } else if (p < .43) {
+        const t = range(p, .37, .43), offset = V(.085, .025, .125);
+        const from = saltHomeWrist.clone().add(offset), to = pepperHomeWrist.clone().add(offset);
+        const wrist = t < .20 ? saltHomeWrist : t < .42 ? lerp(saltHomeWrist, from, range(t, .20, .42)) : t < .65 ? lerp(from, to, range(t, .42, .65)) : lerp(to, pepperHomeWrist, range(t, .65, .84));
+        const pose = t < .50 ? 'salt' : 'pepper', curl = t < .20 ? 1 - smooth(range(t, 0, .20)) : smooth(range(t, .84, 1));
+        setHand('right', wrist, pose, handQ, curl);
+        // The pose changes only while every digit is relaxed; the thumb
+        // prepares the next opposition out in the clear, away from both jars.
+        targets.right.thumbCurl = t < .50 ? 1 - smooth(range(t, .24, .42)) : smooth(range(t, .52, .72));
+      } else if (p < .58) {
+        const t = p < .48 ? range(p, .43, .48) : p < .52 ? 1 : 1 - range(p, .52, .58);
         toolPose('pepper', pepperGrip, qEuler(), t); gripHand('right', pepper); stateInfo.activeTool = 'pepper';
-        if (p >= .46 && p <= .50) pepper.userData.cap.rotation.y = capTurn;
+        if (p >= .48 && p <= .52) pepper.userData.cap.rotation.y = capTurn;
       } else if (menu !== 'tomato') withdraw('right', pepperHomeWrist, range(p, .58, .84), 'pepper', toolHandQ(pepper));
       const capRotation = qEuler(0, capTurn, 0), capQ = pepper.quaternion.clone().multiply(capRotation).multiply(PEPPER_CAP_Q);
       const capPoint = PEPPER_CAP_CONTACT.clone().applyQuaternion(capRotation).add(pepper.userData.cap.position).applyQuaternion(pepper.quaternion).add(pepper.position);
-      if (p > .50) { capQ.copy(PEPPER_CAP_Q); capPoint.copy(pepperGrip).sub(pepper.userData.grip).add(pepper.userData.cap.position).add(PEPPER_CAP_CONTACT); }
+      if (p > .52) { capQ.copy(PEPPER_CAP_Q); capPoint.copy(pepperGrip).sub(pepper.userData.grip).add(pepper.userData.cap.position).add(PEPPER_CAP_CONTACT); }
       const capWrist = capPoint.clone().sub(handAnchor('left', 'pepper_cap').applyQuaternion(capQ));
-      if (p >= .36 && p < .46) { const t = range(p, .36, .46), rest = reachRest('left', t); setHand('left', benchReach(rest.p, capWrist, t), 'pepper_cap', rest.q.clone().slerp(capQ, orientReach(t)), closeGrip(t)); targets.left.thumbCurl = orientReach(t); }
-      else if (p >= .46 && p < .50) setHand('left', capWrist, 'pepper_cap', capQ);
-      else if (p >= .50) withdraw('left', capWrist, range(p, .50, menu === 'tomato' ? .58 : .79), 'pepper_cap', capQ);
-      grains.visible = p >= .235 && p <= .31 || p >= .46 && p <= .515;
+      if (p >= .38 && p < .48) { const t = range(p, .38, .48), rest = reachRest('left', t); setHand('left', benchReach(rest.p, capWrist, t), 'pepper_cap', rest.q.clone().slerp(capQ, orientReach(t)), closeGrip(t)); targets.left.thumbCurl = orientReach(t); targets.left.wristFreedom = 1 - smooth(range(t, .25, .65)); }
+      else if (p >= .48 && p < .52) setHand('left', capWrist, 'pepper_cap', capQ);
+      else if (p >= .52) withdraw('left', capWrist, range(p, .52, menu === 'tomato' ? .58 : .79), 'pepper_cap', capQ);
+      grains.visible = p >= .235 && p <= .31 || p >= .48 && p <= .535;
       if (grains.visible) {
         const fromSalt = p < .37, source = fromSalt ? V(0, .113, 0).applyQuaternion(salt.quaternion).add(salt.position) : pepper.position.clone();
         const colorMode = fromSalt ? 'salt' : 'pepper';
@@ -1139,7 +1100,7 @@ export function createChefKitchen() {
     if (active && (id === 'lift_plate' || id === 'serve_plate')) {
       for (const [which, side] of [['left', -1], ['right', 1]]) {
         const q = plateHandQ(side), wrist = pinchWrist(which, currentPlate.clone().add(plateContact(side)), q, 'plate');
-        if (id === 'lift_plate' && p < .40) { const t = range(p, 0, .40), rest = reachRest(which, t), approach = benchReach(rest.p, wrist, t); approach.y += .050 * Math.sin(Math.PI * smooth(range(t, .65, 1))); setHand(which, approach, 'plate', rest.q.clone().slerp(q, orientReach(t)), closeGrip(t)); }
+        if (id === 'lift_plate' && p < .40) { const t = range(p, 0, .40), rest = reachRest(which, t); setHand(which, plateApproach(which, rest.p, wrist, t), 'plate', rest.q.clone().slerp(q, orientReach(t)), smooth(range(t, .30, .78))); targets[which].wristFreedom = 1 - smooth(range(t, .25, .65)); }
         else if (id === 'serve_plate' && p > .86) withdraw(which, wrist, range(p, .86, 1), 'plate', q);
         else setHand(which, wrist, 'plate', q);
       }
@@ -1152,6 +1113,7 @@ export function createChefKitchen() {
         if (id === 'accept_order') {
           const t = which === 'left' ? range(p, .08, .55) : range(p, .55, .90), rest = reachRest(which, t);
           setHand(which, benchReach(rest.p, wrist, t), 'paper', rest.q.clone().slerp(q, orientReach(t)), closeGrip(t)); targets[which].active = t > 0;
+          targets[which].wristFreedom = 1 - smooth(range(t, .25, .65));
           targets[which].reachAnchor.copy(wrist); targets[which].lookAt.copy(contact);
         } else if (id === 'clip_ticket' && p > .64) withdraw(which, wrist, range(p, .64, .92), 'paper', q);
         else if (options.ticketHeld) setHand(which, wrist, 'paper', q);
@@ -1182,7 +1144,10 @@ export function createChefKitchen() {
     }
     cutMaterialLinks.forEach(([source, target]) => { target.color.copy(source.color); });
     left.group.visible = active && targets.left.active && targets.left.p.distanceTo(phaseRest.left.p) > .009; right.group.visible = active && targets.right.active && targets.right.p.distanceTo(phaseRest.right.p) > .009;
-    left.place(targets.left.p, targets.left.q, targets.left.pose, targets.left.curl, armOptions, targets.left.freeCurl ?? targets.left.curl, targets.left.thumbCurl ?? targets.left.curl); right.place(targets.right.p, targets.right.q, targets.right.pose, targets.right.curl, armOptions, targets.right.freeCurl ?? targets.right.curl, targets.right.thumbCurl ?? targets.right.curl);
+    for (const [name, arm] of [['left', left], ['right', right]]) {
+      const target = targets[name];
+      arm.place(target.p, target.q, target.pose, target.curl, { ...armOptions, wristFreedom: target.wristFreedom || 0 }, target.freeCurl ?? target.curl, target.thumbCurl ?? target.curl);
+    }
     lastTargets = targets; refreshMotionFrame();
     Object.assign(frameOwner, { index, breadIndex, id, p, f, orders: s.orders });
     group.updateMatrixWorld(true);
@@ -1201,6 +1166,7 @@ export function createChefKitchen() {
       ...butter.map((object, i) => item('butter-' + i, object, object.position.distanceTo(butterHomes[i]) < .01 ? 'butter-dish' : id === 'butter_pan' && p < .58 ? 'chef' : i === 0 ? 'pan' : 'grill')),
       ...plates.map((object, i) => item('plate-' + i, object, i < index ? orders[i].food?.plateLocation || (orders[i].deliveredAt != null ? 'table' : 'pass') : i > index ? 'plate-stack' : f.plateLocation)),
       item('egg-shell', wholeEgg, wholeEgg.position.distanceTo(anchors.egg) < .01 ? 'egg-bowl' : 'chef'),
+      ...shells.map((shell, i) => item(`egg-shell-${i ? 'right' : 'left'}`, shell, shell.userData.owner)),
       item('egg-contents', egg, stateInfo.eggOwner),
       item('cheese', cheese, cheese.position.distanceTo(anchors.cheese) < .01 ? 'cheese-dish' : 'sandwich'),
       item('tomato', tomato, tomato.position.distanceTo(anchors.tomato) < .01 ? 'tomato-bowl' : id === 'slice_tomato' && p < .30 ? 'chef' : 'board'),
@@ -1212,5 +1178,5 @@ export function createChefKitchen() {
     return { meshes, triangles, skinnedMeshes, activeGrips, ...JSON.parse(JSON.stringify(stateInfo)), anchors: Object.fromEntries(Object.entries(anchors).map(([key, value]) => [key, value.toArray()])) };
   }
   function dispose() { const geometries = new Set(), materials = new Set(), textures = new Set(); group.traverse(o => { if (!o.isMesh) return; geometries.add(o.geometry); for (const m of Array.isArray(o.material) ? o.material : [o.material]) { materials.add(m); if (m.map) textures.add(m.map); } }); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); textures.forEach(t => t.dispose()); }
-  return { group, staticGroup, movableGroup, anchors, update, reframeArms, diagnostics, dispose, objects: { pan, knobs, plates, breads, egg, wholeEgg, shells, butter, cheese, tomato, slices, basil, oilFilm, grillOilFilm, ...tools, leftHand: left.hand, rightHand: right.hand, leftArm: left.group, rightArm: right.group } };
+  return { group, staticGroup, movableGroup, anchors, update, reframeArms, diagnostics, dispose, objects: { pan, knobs, plates, breads, egg, wholeEgg, shells, bowls: { egg: eggBowl, shells: shellBowl, tomato: tomatoBowl }, butter, cheese, tomato, slices, basil, oilFilm, grillOilFilm, ...tools, leftHand: left.hand, rightHand: right.hand, leftArm: left.group, rightArm: right.group } };
 }

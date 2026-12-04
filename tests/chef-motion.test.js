@@ -48,7 +48,27 @@ function eggSampler(kitchen) {
 
 const snapshot = object => ({ position: object.position.clone(), quaternion: object.quaternion.clone(), scale: object.scale.clone(), visible: object.visible });
 
-test('held wrists never fold backwards against their forearms during the live 60 Hz shift', t => {
+test('the tomato reaches the board before the chef takes the knife from the rear rest', t => {
+  const kitchen = kitchenFixture(t), simulation = new MorningSimulation({ seed: 29 });
+  simulation.launch(); advanceUntil(simulation, state => state.currentOrder.menu === 'tomato' && state.phase.id === 'slice_tomato');
+  const state = simulation.state, knife = kitchen.objects.knife, home = knife.position.clone();
+  const sample = progress => { state.phase.progress = progress; state.phase.elapsed = progress * state.phase.duration; kitchen.update(state); };
+  for (const progress of [.03, .10, .18, .24, .299]) {
+    sample(progress);
+    assert.equal(knife.userData.owner, 'counter', 'Pantry pickup must not start a conflicting knife carry');
+    assert.ok(knife.position.distanceTo(home) < 1e-10);
+    assert.equal(kitchen.objects.rightArm.visible, false, 'The unused right hand rests while the left hand carries the tomato');
+  }
+  const board = kitchen.anchors.board.clone().add(new THREE.Vector3(.13, .032, 0));
+  for (const progress of [.31, .36, .405, .445]) {
+    sample(progress);
+    assert.ok(kitchen.objects.tomato.position.distanceTo(board) < 1e-10, 'The tomato remains supported on the board during knife pickup');
+    assert.equal(kitchen.objects.rightArm.visible, true);
+    assert.equal(knife.userData.owner, progress < .40 ? 'counter' : 'chef');
+  }
+});
+
+test('held wrists and the open knob approach never fold backwards during the live 60 Hz shift', t => {
   canvasEnvironment(t);
   const stage = createKitchenStage(), simulation = new MorningSimulation({ seed: 29 });
   t.after(() => { stage.kitchen.dispose(); stage.world.dispose(); });
@@ -58,18 +78,22 @@ test('held wrists never fold backwards against their forearms during the live 60
     return { side, hand, arm: stage.kitchen.objects[side + 'Arm'], index: hand.userData.skeleton.bones.find(bone => bone.name === 'finger-0-0') };
   });
   const forward = new THREE.Vector3(), forearm = new THREE.Vector3(), elbow = new THREE.Vector3(), rotation = new THREE.Quaternion(), visited = new Set();
-  let heldFrames = 0, worst = { angle: 0 };
+  let heldFrames = 0, openKnobFrames = 0, worst = { angle: 0 }, worstOpenKnob = { angle: 0 };
   while (simulation.state.status !== 'complete' && simulation.state.time < 400) {
     simulation.update(1 / 60); stage.update(simulation.state, 1 / 60);
     for (const { side, hand, arm, index } of hands) {
       const pose = hand.userData.poseKind, profile = hand.userData.poseProfiles[pose];
       if (!arm.visible || pose === 'rest' || !profile) continue;
       const amount = (index.rotation.x - .12) / (profile.fingers[0][0] - .12);
-      if (amount < .98) continue;
       const joints = arm.userData.joints;
       forward.set(0, 0, 1).applyQuaternion(hand.getWorldQuaternion(rotation));
       forearm.fromArray(joints.wrist).sub(elbow.fromArray(joints.elbow)).normalize();
       const angle = THREE.MathUtils.radToDeg(forward.angleTo(forearm));
+      if (pose === 'knob' && simulation.state.phase.id === 'heat_pan' && simulation.state.phase.progress < .30 && joints.curl < .05) {
+        openKnobFrames++;
+        if (angle > worstOpenKnob.angle) worstOpenKnob = { side, phase: simulation.state.phase.id, progress: simulation.state.phase.progress, angle, wristFreedom: joints.wristFreedom };
+      }
+      if (amount < .98) continue;
       if (angle > worst.angle) worst = { side, pose, phase: simulation.state.phase.id, progress: simulation.state.phase.progress, angle };
       visited.add(pose); heldFrames++;
     }
@@ -78,6 +102,8 @@ test('held wrists never fold backwards against their forearms during the live 60
   assert.ok(heldFrames > 5000, 'The anatomical check follows actual live camera and elbow motion throughout all three orders');
   for (const pose of ['paper', 'knob', 'oil', 'butter', 'egg', 'bread', 'cheese', 'slice', 'plate', 'pepper_cap', 'pan_handle', 'tongs']) assert.ok(visited.has(pose), `${pose} must have a held-wrist sample`);
   assert.ok(worst.angle < 90, `A closed grip bends backwards against the forearm: ${JSON.stringify(worst)}`);
+  assert.ok(openKnobFrames > 5, 'The actual moving-camera replay includes the open dial approach before closing the fingers');
+  assert.ok(worstOpenKnob.angle < 90, `A free dial approach bends backwards before contact: ${JSON.stringify(worstOpenKnob)}`);
 });
 
 test('egg pickup, rim tap, split, contact and shell release have continuous wrist and object transforms', t => {
@@ -115,6 +141,151 @@ test('egg pickup, rim tap, split, contact and shell release have continuous wris
       const relative = hand.position.clone().sub(shell.position).applyQuaternion(shell.quaternion.clone().invert());
       assert.ok(relative.distanceTo(grips[i]) < 1e-8, 'Each hand stays attached to its real shell through opening and disposal');
     });
+  }
+});
+
+test('split eggshells retain their own hemispheres with inward cavities and downward opening rims', t => {
+  const kitchen = kitchenFixture(t), sample = eggSampler(kitchen), { shells } = kitchen.objects;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), center = new THREE.Vector3(), normal = new THREE.Vector3();
+  const rimNormals = [], poles = [];
+  sample(.38);
+  shells.forEach((shell, i) => {
+    const side = i ? 1 : -1, opening = new THREE.Vector3(-side, 0, 0);
+    for (const [name, inward] of [['Eggshell exterior', false], ['Eggshell inner membrane', true], ['Eggshell fracture edge', null]]) {
+      const mesh = shell.getObjectByName(name); assert.ok(mesh, 'Each shell has separate physical outer, inner and fracture surfaces');
+      assert.equal(mesh.material.side, THREE.FrontSide, 'Cavity visibility follows actual mesh winding');
+      const geometry = mesh.geometry, positions = geometry.attributes.position, index = geometry.index;
+      const count = index?.count || positions.count, rimNormal = new THREE.Vector3(); let faces = 0, farthest = 0;
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        a.fromBufferAttribute(positions, vertex);
+        assert.ok(a.x * side >= -1e-8, 'The left hand owns the left half and the right hand owns the right half');
+        if (!inward && name === 'Eggshell exterior' && a.x * side > farthest) { farthest = a.x * side; poles[i] = a.clone(); }
+      }
+      for (let triangle = 0; triangle < count; triangle += 3) {
+        [a, b, c].forEach((point, k) => point.fromBufferAttribute(positions, index ? index.getX(triangle + k) : triangle + k));
+        normal.subVectors(b, a).cross(center.subVectors(c, a));
+        if (normal.lengthSq() < 1e-16) continue;
+        center.copy(a).add(b).add(c).multiplyScalar(1 / 3); normal.normalize(); faces++;
+        if (inward === null) {
+          assert.ok(normal.dot(opening) > .9999, 'Fracture triangles face the opening between the halves'); rimNormal.add(normal);
+        } else assert.ok(normal.dot(center) * (inward ? -1 : 1) > .01, 'The exterior bulges outward and inner membrane faces the hollow cavity');
+      }
+      assert.ok(faces > (inward === null ? 20 : 200), 'The direction check covers the full real shell surface');
+      if (inward === null) rimNormals[i] = rimNormal.normalize();
+    }
+  });
+  for (const progress of [.38, .48, .58, .68, .77, .85]) {
+    sample(progress);
+    shells.forEach((shell, i) => {
+      const side = i ? 1 : -1, opening = rimNormals[i].clone().applyQuaternion(shell.quaternion), pole = poles[i].clone().applyQuaternion(shell.quaternion);
+      const inward = new THREE.Vector3(-side, 0, 0);
+      assert.ok(opening.dot(inward) > .80, 'Both cavities keep facing the central opening, forming () rather than )(');
+      assert.ok(opening.y <= 1e-8, 'Shells tip their openings down toward the pan instead of turning inside out');
+      assert.ok(pole.x * side > .015 && pole.dot(opening) < -.02, 'Convex shell poles remain outside the gap between the hands');
+      assert.equal(shell.userData.owner, `${i ? 'right' : 'left'}-hand`);
+    });
+  }
+  sample(.86);
+  shells.forEach(shell => assert.equal(shell.userData.owner, 'falling-to-bowl', 'Hands release above the lip instead of entering the waste bowl'));
+  sample(.90); const resting = shells.map(snapshot);
+  for (const progress of [.94, .97, 1]) {
+    sample(progress);
+    shells.forEach((shell, i) => {
+      assert.equal(shell.userData.owner, 'shell-bowl');
+      assert.ok(shell.position.distanceTo(resting[i].position) < 1e-10 && shell.quaternion.angleTo(resting[i].quaternion) < 1e-7, 'The same halves remain supported in the bowl after release');
+    });
+  }
+});
+
+test('egg disposal clears both hands above the bowl and settles the same shells without crossing ceramic', t => {
+  const kitchen = kitchenFixture(t), sample = eggSampler(kitchen), { shells, bowls, leftHand, rightHand, leftArm, rightArm } = kitchen.objects;
+  const bounds = new THREE.Box3().setFromObject(bowls.shells), point = new THREE.Vector3(), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+  const samples = [leftHand, rightHand].map(hand => {
+    const result = []; hand.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const p = mesh.geometry.attributes.position, seen = new Set(), indices = [];
+      for (let i = 0; i < p.count; i++) {
+        const a = mesh.geometry.attributes, key = [p.getX(i), p.getY(i), p.getZ(i), a.skinIndex?.getX(i), a.skinIndex?.getY(i), a.skinWeight?.getX(i)].join(',');
+        if (!seen.has(key)) { seen.add(key); indices.push(i); }
+      }
+      result.push({ mesh, indices });
+    }); return result;
+  });
+  let airborne = 0, settled = 0, inspected = 0;
+  for (let frame = 0; frame <= 120; frame++) {
+    const progress = .68 + .32 * frame / 120; sample(progress);
+    const middle = (shells[0].position.x + shells[1].position.x) / 2;
+    samples.forEach((meshes, i) => {
+      if (!(i ? rightArm : leftArm).visible) return;
+      const side = i ? 1 : -1;
+      for (const { mesh, indices } of meshes) for (const vertex of indices) {
+        mesh.getVertexPosition(vertex, point).applyMatrix4(mesh.matrixWorld); inspected++;
+        assert.ok((point.x - middle) * side >= -.00005, `${mesh.name} crosses the other hand during shell disposal at ${progress}`);
+        if (point.x >= bounds.min.x && point.x <= bounds.max.x && point.z >= bounds.min.z && point.z <= bounds.max.z) {
+          assert.ok(point.y > bounds.max.y + .001, `Real hand skin enters the bowl opening at ${progress}`);
+        }
+      }
+    });
+    if (progress < .86) continue;
+    shells.forEach(shell => {
+      if (shell.userData.owner === 'falling-to-bowl') airborne++; else if (shell.userData.owner === 'shell-bowl') settled++;
+      const outer = shell.getObjectByName('Eggshell exterior'), positions = outer.geometry.attributes.position;
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        point.fromBufferAttribute(positions, vertex).applyMatrix4(outer.matrixWorld);
+        if (point.y >= bounds.max.y) continue;
+        ray.set(point.clone().setY(bounds.max.y + .02), down);
+        const support = ray.intersectObject(bowls.shells, true)[0];
+        assert.ok(support && point.y >= support.point.y - .00005, `A falling shell intersects actual ceramic at ${progress}`);
+      }
+    });
+  }
+  assert.ok(inspected > 100000, 'The release check follows complete deformed hand and nail surfaces');
+  assert.ok(airborne > 4 && settled > 30, 'The same shells have a visible gravity fall followed by stable ceramic contact');
+});
+
+test('egg pickup clears real ceramic with skin triangles and the two cups never cross into each other', t => {
+  const kitchen = kitchenFixture(t), sample = eggSampler(kitchen), { leftHand, rightHand, shells } = kitchen.objects;
+  const source = kitchen.objects.bowls.egg.children[0], material = source.material.clone(); material.side = THREE.DoubleSide;
+  const ceramic = new THREE.Mesh(source.geometry, material); ceramic.matrixAutoUpdate = false; ceramic.matrix.copy(source.matrixWorld); ceramic.updateMatrixWorld(true);
+  t.after(() => material.dispose());
+  const bounds = new THREE.Box3().setFromObject(ceramic), triangleBounds = new THREE.Box3(), triangle = new THREE.Triangle();
+  const ray = new THREE.Raycaster(), probe = new THREE.Vector3(), direction = new THREE.Vector3(.193, 1, .317).normalize(), edgeDirection = new THREE.Vector3();
+  let inspectedEdges = 0;
+  for (const progress of [.13, .145, .16, .17, .18, .20, .22, .25]) {
+    sample(progress); const points = new Set(), edges = new Set();
+    rightHand.traverse(mesh => {
+      if (!mesh.isMesh) return; const geometry = mesh.geometry, index = geometry.index, count = index?.count || geometry.attributes.position.count;
+      for (let i = 0; i < count; i += 3) {
+        [triangle.a, triangle.b, triangle.c].forEach((point, k) => mesh.getVertexPosition(index ? index.getX(i + k) : i + k, point).applyMatrix4(mesh.matrixWorld));
+        triangleBounds.makeEmpty().expandByPoint(triangle.a).expandByPoint(triangle.b).expandByPoint(triangle.c);
+        if (!triangleBounds.intersectsBox(bounds)) continue;
+        const vertices = [triangle.a, triangle.b, triangle.c], keys = vertices.map(point => point.toArray().map(value => value.toFixed(7)).join(','));
+        for (let k = 0; k < 3; k++) {
+          const point = vertices[k];
+          if (!points.has(keys[k]) && bounds.containsPoint(point)) {
+            points.add(keys[k]); ray.set(point, direction); ray.near = .000001; ray.far = Infinity;
+            const hits = ray.intersectObject(ceramic); let crossings = 0, previous = -Infinity;
+            for (const hit of hits) if (hit.distance - previous > .000001) { crossings++; previous = hit.distance; }
+            assert.equal(crossings % 2, 0, `Real ${mesh.name} skin is inside stock-bowl ceramic at ${progress}`);
+          }
+          const next = (k + 1) % 3, key = [keys[k], keys[next]].sort().join('|'); if (edges.has(key)) continue; edges.add(key);
+          edgeDirection.subVectors(vertices[next], point); const length = edgeDirection.length(); if (length < .00002) continue;
+          ray.set(point, edgeDirection.divideScalar(length)); ray.near = .00001; ray.far = length - .00001; inspectedEdges++;
+          assert.equal(ray.intersectObject(ceramic).length, 0, `A real hand triangle cuts the prep-bowl wall at ${progress}`);
+        }
+      }
+    });
+  }
+  assert.ok(inspectedEdges > 100, 'The bowl check includes triangle edges, so thin ceramic cannot pass between sampled vertices');
+  for (const progress of [.38, .42, .50, .60, .68]) {
+    sample(progress); const middle = (shells[0].position.x + shells[1].position.x) / 2;
+    [leftHand, rightHand].forEach((hand, i) => hand.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      for (let vertex = 0; vertex < mesh.geometry.attributes.position.count; vertex++) {
+        mesh.getVertexPosition(vertex, probe).applyMatrix4(mesh.matrixWorld);
+        assert.ok((probe.x - middle) * (i ? 1 : -1) > .0003, 'Each real hand surface stays on its own side of the egg instead of interpenetrating its mirrored partner');
+      }
+    }));
   }
 });
 
@@ -159,11 +330,12 @@ test('egg thumbs face the seam, close at contact, and open before wrist roll on 
   sample(.15); const closing = index.rotation.x;
   sample(.17); const heldIndex = index.rotation.x, heldThumb = thumb.quaternion.clone();
   assert.ok(open < beginning && beginning < closing && closing < heldIndex, 'The fingers close progressively only as they meet the shell');
-  sample(.86); const heldRotation = right.quaternion.clone(), releasedShell = kitchen.objects.shells[1].position.clone();
+  sample(.86); const heldRotation = right.quaternion.clone(), releaseWrist = right.position.clone(), releasedShell = kitchen.objects.shells[1].position.clone();
   sample(.87);
   assert.ok(thumb.quaternion.angleTo(heldThumb) > 1e-5, 'The thumb loosens after the shell reaches the bowl');
   assert.ok(heldRotation.angleTo(right.quaternion) < 1e-8, 'The wrist does not roll away while the pads are still releasing');
-  assert.ok(kitchen.objects.shells[1].position.distanceTo(releasedShell) < 1e-8, 'Releasing never drags the resting shell with the hand');
+  assert.ok(kitchen.objects.shells[1].position.y < releasedShell.y, 'The released shell falls from above the rim into its bowl');
+  assert.ok(right.position.distanceTo(releaseWrist) < 1e-8, 'The hand releases at its frozen contact instead of following the shell into the bowl');
 });
 
 test('bottle thumbs follow the neck and utensil thumbs follow the working end through held turns', t => {
@@ -173,7 +345,7 @@ test('bottle thumbs follow the neck and utensil thumbs follow the working end th
   const cases = [
     ['oil_pan', 'oil', [.18, .40, .56, .78, .89], [0, 1, 0]],
     ['garnish', 'salt', [.13, .24, .33, .36], [0, 1, 0]],
-    ['garnish', 'pepper', [.41, .47, .53, .57], [0, 1, 0]],
+    ['garnish', 'pepper', [.44, .49, .53, .57], [0, 1, 0]],
     ['transfer_egg', 'turner', [.05, .32, .58, .90], [0, 0, -1]],
     ['cut_cheese', 'knife', [.14, .30, .58, .64], [0, 0, -1]],
     ['flip_toast', 'tongs', [.13, .31, .51, .78, .90], [0, 0, -1]],
@@ -182,7 +354,15 @@ test('bottle thumbs follow the neck and utensil thumbs follow the working end th
     simulation.state.phase = { id: phase, progress, elapsed: progress * 6.2, duration: 6.2 }; kitchen.update(simulation.state);
     const object = kitchen.objects[name]; assert.equal(object.userData.owner, 'chef');
     const radial = index.getWorldPosition(new THREE.Vector3()).sub(little.getWorldPosition(new THREE.Vector3())).normalize().applyQuaternion(object.quaternion.clone().invert());
-    assert.ok(radial.dot(new THREE.Vector3(...expected)) > .99, `${name} has an upside-down or backwards hand at ${progress}`);
+    const utensil = ['turner', 'knife', 'tongs'].includes(name), workingDirection = new THREE.Vector3(...expected);
+    assert.ok(radial.dot(workingDirection) > (utensil ? .50 : .99), `${name} has an upside-down or backwards hand at ${progress}`);
+    if (utensil) {
+      // A thumb can face the working end while the palm is oblique. Requiring
+      // exact radial alignment previously forced the metacarpals straight
+      // down and the elbow upward to compensate for that unnatural wrist.
+      const palmForward = new THREE.Vector3(0, 0, 1).applyQuaternion(hand.quaternion).applyQuaternion(object.quaternion.clone().invert());
+      assert.ok(palmForward.dot(workingDirection) > .65 && palmForward.y > -.80, `${name} approaches along the handle rather than bending the wrist vertically over it`);
+    }
   }
 });
 

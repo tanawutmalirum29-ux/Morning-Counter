@@ -1,0 +1,879 @@
+{
+  "schemaVersion": 1,
+  "title": "Morning Counter v2.4 static contact review",
+  "contactSheet": {
+    "file": "docs/verification/v24-contact-review.webp",
+    "width": 1542,
+    "height": 1552,
+    "bytes": 200030,
+    "sha256": "4aeed8b2e8cc99cc12cfaa44acc8499369fa866f347a65fc4f409be69b3480ff"
+  },
+  "sourceCommitAtFirstExport": "00477c8cf09e289621cff170cf02e59b2ca350cd",
+  "sourceHashesAtFirstExport": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "343a9c011a869d61a43d40f4b0ed9d5d5c20cbcee7ad0694265deca76fc6cbfd",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "bf8811196e1d826d12c6d0ca524b664b69a033951b132271fecfb23402850e83",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "f862946f56cc059f905b6ff35dce72d64cd08e16538c77c002e0ba20ebcb4f1e",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "92784d09987352782432d8eea0c6d344c32cc39d7a2d3440dbb0390f86afb559",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a",
+    "scripts/export-review.mjs": "68389df7b56209a881481754188ea6c3ac3e8b1d5457901fd775c31dab865837",
+    "scripts/render-review.py": "eef4b5127acc7a04afe98f23d4973cf830424c906c09da8e550c86f51481d919"
+  },
+  "sourceHashesAtFinalReview": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "343a9c011a869d61a43d40f4b0ed9d5d5c20cbcee7ad0694265deca76fc6cbfd",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "911472c58c0928e6070a5dfdd52b43e8fcce69be6ad35b5ca356de13619ac93a",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "f862946f56cc059f905b6ff35dce72d64cd08e16538c77c002e0ba20ebcb4f1e",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "92784d09987352782432d8eea0c6d344c32cc39d7a2d3440dbb0390f86afb559",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a",
+    "scripts/export-review.mjs": "68389df7b56209a881481754188ea6c3ac3e8b1d5457901fd775c31dab865837",
+    "scripts/render-review.py": "eef4b5127acc7a04afe98f23d4973cf830424c906c09da8e550c86f51481d919"
+  },
+  "sourceUnchangedDuringExport": false,
+  "changeDuringExport": {
+    "file": "src/chef-kitchen.js",
+    "description": "Only the empty knob-approach wristFreedom fade changed from normalized reach .25\u2013.65 to .55\u2013.88; exact contact frames, object paths and geometry were unchanged.",
+    "modifiedAt": "2026-12-05T06:30:06.604131+07:00",
+    "beforeChangeBatches": [
+      1,
+      2,
+      3
+    ],
+    "afterChangeBatches": [
+      4,
+      5,
+      6
+    ],
+    "equivalenceForSelectedShots": "The only selected heat_pan pose is progress .60, after the approach and during exact held contact. All 18 selected static poses are unaffected by this knob-approach-only adjustment.",
+    "exportTimingEvidence": "Batches 1\u20133 completed GLB export before 06:29:05 Bangkok. Batch 4, 5 and 6 export logs were created at 06:30:25.632537582, 06:30:26.724561396 and 06:30:28.756605704 Bangkok respectively, after the source adjustment."
+  },
+  "renderSettings": {
+    "seed": 29,
+    "ratio": "portrait",
+    "view": "chef",
+    "samples": 24,
+    "scale": 0.65,
+    "threadsPerRender": 6,
+    "maximumParallelBatches": 3,
+    "maximumExportsPerNodeProcess": 3
+  },
+  "scope": "Visual inspection of 18 exported poses from the actual scene and articulated geometry. Snap poses do not establish motion continuity; chronological geometry, contact and anatomy tests cover that separately.",
+  "rendererNote": "Blender Cycles is used for geometric review. Lighting is an offline approximation of the browser renderer; no generated or retouched imagery is used.",
+  "shots": [
+    {
+      "number": 1,
+      "selection": "egg:read_recipe:0.50",
+      "label": "Read order",
+      "exportBatch": 1,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-read_recipe-0_50-portrait.png",
+      "sourceImageSHA256": "ea982798f7a4b4915ffd725da46367e0b2cd9b3dc76c0b6ff93b6cb9ad26a77c",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 5.809965182451527,
+        "menu": "egg",
+        "phase": "read_recipe",
+        "progress": 0.49999999999999994,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.14,
+          1.47,
+          0.4
+        ],
+        "target": [
+          -0.14,
+          1.32,
+          0.17
+        ],
+        "fov": 70
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 0
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "Both opposed pads support the lower ticket corners; the English recipe remains unobstructed."
+      }
+    },
+    {
+      "number": 2,
+      "selection": "egg:clip_ticket:0.45",
+      "label": "Clip ticket",
+      "exportBatch": 1,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-clip_ticket-0_45-portrait.png",
+      "sourceImageSHA256": "c4199ecbe1068fdfeec17fe91194a9464d203f14a2d97ad4703df29d12cfc29d",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 7.208295785685619,
+        "menu": "egg",
+        "phase": "clip_ticket",
+        "progress": 0.45,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.1126176060933051,
+          1.4763659516693395,
+          -0.019742316093325607
+        ],
+        "target": [
+          -0.1145361933226418,
+          1.332731903338679,
+          -0.3360931577124945
+        ],
+        "fov": 70
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 1
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The ticket stays between the two corner pinches while the spare fingers clear its face."
+      }
+    },
+    {
+      "number": 3,
+      "selection": "egg:heat_pan:0.60",
+      "label": "Turn stove control",
+      "exportBatch": 1,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-heat_pan-0_60-portrait.png",
+      "sourceImageSHA256": "82da9cce2080583e8d6268ef0f636d1137a69ffb032f3b0f0efdbc91a20481f7",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 8.902048347349453,
+        "menu": "egg",
+        "phase": "heat_pan",
+        "progress": 0.6,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.6,
+          0.24
+        ],
+        "target": [
+          -0.3113133311563984,
+          1.010252036502776,
+          -0.06522341884370816
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 2
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The pinch turns the physical dial outside the housing; its spindle visibly connects to the stove."
+      }
+    },
+    {
+      "number": 4,
+      "selection": "egg:oil_pan:0.55",
+      "label": "Pour oil",
+      "exportBatch": 2,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-oil_pan-0_55-portrait.png",
+      "sourceImageSHA256": "88e0496ea894c4d8065ba7940c5f3d187177700ef2b4f008a7ee8264f32f9992",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 12.0532159039334,
+        "menu": "egg",
+        "phase": "oil_pan",
+        "progress": 0.55,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.6,
+          0.26
+        ],
+        "target": [
+          -0.3327486423086079,
+          1.0809035778132026,
+          -0.12623541307286865
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 3
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The oil bottle has an upright thumb-side wrap with the nail facing out and a continuous pour."
+      }
+    },
+    {
+      "number": 5,
+      "selection": "egg:butter_pan:0.40",
+      "label": "Pick up butter",
+      "exportBatch": 2,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-butter_pan-0_40-portrait.png",
+      "sourceImageSHA256": "0def7e7ecd8216a430d41b2defe357ab063476bba84d8aa2eef8ae385a3ab46c",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 15.755837782919706,
+        "menu": "egg",
+        "phase": "butter_pan",
+        "progress": 0.4,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.3871450167368534,
+          1.6,
+          0.09284742468415941
+        ],
+        "target": [
+          -0.3871450167368534,
+          1.0519992441421013,
+          -0.2871525753158406
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 4
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The butter portion is supported between index and thumb above the pan without a visible reversed joint."
+      }
+    },
+    {
+      "number": 6,
+      "selection": "egg:crack_egg:0.38",
+      "label": "Hold whole egg",
+      "exportBatch": 2,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-crack_egg-0_38-portrait.png",
+      "sourceImageSHA256": "ea39f249e74388afd09395704995e8e9a5f1a5fd72fae1e59df67284d5fe324f",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 19.765698498672673,
+        "menu": "egg",
+        "phase": "crack_egg",
+        "progress": 0.38,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.42489305230927865,
+          1.6,
+          0.12817070909302408
+        ],
+        "target": [
+          -0.35,
+          1.075,
+          -0.12
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 0,
+        "column": 5
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The intact egg remains visible between the two opposed hands above the pan rim."
+      }
+    },
+    {
+      "number": 7,
+      "selection": "egg:crack_egg:0.58",
+      "label": "Open egg cups",
+      "exportBatch": 3,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-crack_egg-0_58-portrait.png",
+      "sourceImageSHA256": "71974ad3802f391828554c0f8092450649207d6c34d50974041f8aea754b89fc",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 20.63226957673324,
+        "menu": "egg",
+        "phase": "crack_egg",
+        "progress": 0.58,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.35,
+          1.6,
+          0.26
+        ],
+        "target": [
+          -0.35,
+          1.075,
+          -0.12
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 0
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The two shell cups open outward around the center while the contents fall between them."
+      }
+    },
+    {
+      "number": 8,
+      "selection": "egg:crack_egg:0.90",
+      "label": "Release eggshells",
+      "exportBatch": 3,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-crack_egg-0_90-portrait.png",
+      "sourceImageSHA256": "67bfa22e1af95dd845c945a9f94d76ae49612b68b2bbe6f7898aeb015105178d",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 22.018783301630148,
+        "menu": "egg",
+        "phase": "crack_egg",
+        "progress": 0.9,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -1.1,
+          1.6,
+          -0.15000000000000002
+        ],
+        "target": [
+          -1.1,
+          1.055,
+          -0.53
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 1
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "Both released shells rest inside the bowl; the withdrawing hands clear the rim and the bowl has a solid supported base."
+      }
+    },
+    {
+      "number": 9,
+      "selection": "egg:toast_down:0.40",
+      "label": "Set toast down",
+      "exportBatch": 3,
+      "sourceRevision": "before-knob-approach-adjustment",
+      "sourceImage": "egg-toast_down-0_40-portrait.png",
+      "sourceImageSHA256": "0cfbeb2ccfecdd0a4db0ce3cd19c0277d826e686eafd760e39ec6b9a84498804",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 23.75192545775105,
+        "menu": "egg",
+        "phase": "toast_down",
+        "progress": 0.40000000000000013,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -1.1366139872005208,
+          1.6,
+          0.062447177402387755
+        ],
+        "target": [
+          -1.1001424791369832,
+          1.0392626704661103,
+          -0.20841644616324018
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 2
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The thumb and index hold the real toast edge with clear spare fingers above the grill."
+      }
+    },
+    {
+      "number": 10,
+      "selection": "egg:flip_toast:0.40",
+      "label": "Turn toast",
+      "exportBatch": 4,
+      "sourceRevision": "final",
+      "sourceImage": "egg-flip_toast-0_40-portrait.png",
+      "sourceImageSHA256": "6bb7eb42fe781eb6e1f686e8ae7437ab57a176cf4b490f176a7cf81320a4d00f",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 37.301945951060894,
+        "menu": "egg",
+        "phase": "flip_toast",
+        "progress": 0.40000000000000013,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -1,
+          1.6,
+          0.23
+        ],
+        "target": [
+          -1,
+          1.075,
+          -0.15
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 3
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The tongs grip the toast with both real jaws while the hand follows the steel handle."
+      }
+    },
+    {
+      "number": 11,
+      "selection": "egg:transfer_egg:0.60",
+      "label": "Slide egg onto toast",
+      "exportBatch": 4,
+      "sourceRevision": "final",
+      "sourceImage": "egg-transfer_egg-0_60-portrait.png",
+      "sourceImageSHA256": "70d7535eb4a6d20c7d20943662b1d316dd5a607bba61b67b7a97222ff94e3cbc",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 58.54390622635926,
+        "menu": "egg",
+        "phase": "transfer_egg",
+        "progress": 0.6,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.13324916666666675,
+          1.6,
+          0.31374592592592593
+        ],
+        "target": [
+          0.12819210586712315,
+          1.0652612965789923,
+          -0.02999280606641419
+        ],
+        "fov": 88
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 4
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The turner supports the egg during its carry toward the plate with a continuous hand-to-handle grasp."
+      }
+    },
+    {
+      "number": 12,
+      "selection": "egg:lift_plate:0.70",
+      "label": "Lift plate",
+      "exportBatch": 4,
+      "sourceRevision": "final",
+      "sourceImage": "egg-lift_plate-0_70-portrait.png",
+      "sourceImageSHA256": "9b9773cb075b6a4a03b56df12ef2767ae2d6f5a6c010e177ecb849b943a5e2ae",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 71.26092794645717,
+        "menu": "egg",
+        "phase": "lift_plate",
+        "progress": 0.7,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.51,
+          1.6,
+          0.28
+        ],
+        "target": [
+          0.51,
+          1.035,
+          -0.1
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 1,
+        "column": 5
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "Both hands support opposite plate edges while the dish remains level above the board."
+      }
+    },
+    {
+      "number": 13,
+      "selection": "cheese:add_cheese:0.45",
+      "label": "Carry cheese",
+      "exportBatch": 5,
+      "sourceRevision": "final",
+      "sourceImage": "cheese-add_cheese-0_45-portrait.png",
+      "sourceImageSHA256": "9ed7802026ba10d026802dd491549f2636fd641775027da032ff0089c20de33b",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 119.19224273415757,
+        "menu": "cheese",
+        "phase": "add_cheese",
+        "progress": 0.45,
+        "score": 94,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          -0.4647987614096348,
+          1.6,
+          -0.02241348005774041
+        ],
+        "target": [
+          -0.39228155886209637,
+          1.0509226204133082,
+          -0.27824090631515225
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 0
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The cheese hangs from its lifted edge pinch with the wrist and forearm continuing naturally through the carry."
+      }
+    },
+    {
+      "number": 14,
+      "selection": "cheese:cut_cheese:0.55",
+      "label": "Cut sandwich",
+      "exportBatch": 5,
+      "sourceRevision": "final",
+      "sourceImage": "cheese-cut_cheese-0_55-portrait.png",
+      "sourceImageSHA256": "e8f2eb803563958677a470aae71c35c4c223c3fc31f8231061d3f49fd7f66ed4",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 141.87123570533944,
+        "menu": "cheese",
+        "phase": "cut_cheese",
+        "progress": 0.55,
+        "score": 94,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.5101513043932961,
+          1.6,
+          0.2791158952371493
+        ],
+        "target": [
+          0.5114811259845815,
+          1.0445856819562305,
+          -0.06192537181855952
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 1
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The knife and stabilizing hand remain in their intended working positions around the sandwich."
+      }
+    },
+    {
+      "number": 15,
+      "selection": "tomato:slice_tomato:0.57",
+      "label": "Slice tomato",
+      "exportBatch": 5,
+      "sourceRevision": "final",
+      "sourceImage": "tomato-slice_tomato-0_57-portrait.png",
+      "sourceImageSHA256": "4ce62c17106bef1da6aa1a2f2c8557558c324f51f817dac974caa3f4ec77fdb0",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 217.56825001281965,
+        "menu": "tomato",
+        "phase": "slice_tomato",
+        "progress": 0.57,
+        "score": 188,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.5836773607004044,
+          1.6,
+          0.1659466111001336
+        ],
+        "target": [
+          0.5005878961142589,
+          1.0253056389435697,
+          -0.09965223046762146
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 2
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The tomato and knife have distinct supported contacts with no visible hand-through-tool defect."
+      }
+    },
+    {
+      "number": 16,
+      "selection": "egg:garnish:0.50",
+      "label": "Grind pepper",
+      "exportBatch": 6,
+      "sourceRevision": "final",
+      "sourceImage": "egg-garnish-0_50-portrait.png",
+      "sourceImageSHA256": "89d9442490f698b62b9b421a36e25e0ceb40ba50a857123bdcbd5bc07a0a2163",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 65.17523560280507,
+        "menu": "egg",
+        "phase": "garnish",
+        "progress": 0.5,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.49146296341263396,
+          1.6,
+          0.3649641098923715
+        ],
+        "target": [
+          0.48,
+          1.047,
+          0.02
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 3
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "One hand supports the mill body while the other turns the cap with opposed pads and an outward-facing nail."
+      }
+    },
+    {
+      "number": 17,
+      "selection": "tomato:garnish:0.81",
+      "label": "Place basil",
+      "exportBatch": 6,
+      "sourceRevision": "final",
+      "sourceImage": "tomato-garnish-0_81-portrait.png",
+      "sourceImageSHA256": "d75f4e7c87907725de0e998595abd9b2c1c56a73c6e10d77a187985b96ee7e32",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 234.48589501525313,
+        "menu": "tomato",
+        "phase": "garnish",
+        "progress": 0.81,
+        "score": 188,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.4760884144561872,
+          1.6,
+          0.39188794262114335
+        ],
+        "target": [
+          0.48,
+          1.047,
+          0.02
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 4
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The basil placement uses a small pinch above the supported toast and plate."
+      }
+    },
+    {
+      "number": 18,
+      "selection": "egg:garnish:0.27",
+      "label": "Sprinkle salt",
+      "exportBatch": 6,
+      "sourceRevision": "final",
+      "sourceImage": "egg-garnish-0_27-portrait.png",
+      "sourceImageSHA256": "43c5c6e9bef077bed0d2e59496441f8951db8ecce1b5958b5f543989209578c1",
+      "renderedDimensions": [
+        468,
+        832
+      ],
+      "actualState": {
+        "time": 63.13682408963987,
+        "menu": "egg",
+        "phase": "garnish",
+        "progress": 0.27,
+        "score": 0,
+        "service": null
+      },
+      "camera": {
+        "position": [
+          0.4723116621091308,
+          1.6,
+          0.38871115068202045
+        ],
+        "target": [
+          0.48,
+          1.047,
+          0.02
+        ],
+        "fov": 74
+      },
+      "contactSheetCell": {
+        "row": 2,
+        "column": 5
+      },
+      "visualReview": {
+        "status": "reviewed",
+        "finding": "The salt shaker remains wrapped by the hand during seasoning without an inverted thumb."
+      }
+    }
+  ],
+  "finalReleaseSourceHashes": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "15cd1ffa52ef5ef0ee7d02ac3f6724bc2e238dc5659dcc95f3c1396b10db80b8",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "911472c58c0928e6070a5dfdd52b43e8fcce69be6ad35b5ca356de13619ac93a",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "f862946f56cc059f905b6ff35dce72d64cd08e16538c77c002e0ba20ebcb4f1e",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "92784d09987352782432d8eea0c6d344c32cc39d7a2d3440dbb0390f86afb559",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a"
+  },
+  "postReviewFormattingOnly": {
+    "file": "src/chef-arm.js",
+    "change": "One extra blank newline at EOF removed; code and all reviewed poses unchanged.",
+    "sha256AtExport": "343a9c011a869d61a43d40f4b0ed9d5d5c20cbcee7ad0694265deca76fc6cbfd",
+    "sha256Final": "15cd1ffa52ef5ef0ee7d02ac3f6724bc2e238dc5659dcc95f3c1396b10db80b8"
+  }
+}

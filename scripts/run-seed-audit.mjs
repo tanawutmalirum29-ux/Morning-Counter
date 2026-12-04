@@ -62,7 +62,7 @@ const rows = scenarios.map(({ name, ...config }) => {
 });
 
 const output = {
-  game: 'Morning Counter', auditVersion: 5, release: '2.3.0',
+  game: 'Morning Counter', auditVersion: 6, release: '2.4.0',
   scope: 'Deterministic autonomous simulation only; does not certify browser, rendering, audio, capture, or physical-device performance.',
   command: 'node scripts/run-seed-audit.mjs',
   frameSeconds: [.016, .033, .1, .05, .021, .25],
@@ -72,7 +72,7 @@ const headers = ['scenario', 'seed', 'difficulty', 'status', 'score', 'target', 
 const csv = [headers.join(','), ...rows.map(row => headers.map(header => row[header]).join(','))].join('\n') + '\n';
 const destination = new URL('../docs/verification/', import.meta.url);
 await mkdir(destination, { recursive: true });
-await writeFile(new URL('v23-seed-audit.json', destination), JSON.stringify(output, null, 2) + '\n');
-await writeFile(new URL('v23-seed-audit.csv', destination), csv);
+await writeFile(new URL('v24-seed-audit.json', destination), JSON.stringify(output, null, 2) + '\n');
+await writeFile(new URL('v24-seed-audit.csv', destination), csv);
 const achieved = rows.filter(r => r.reachedTarget).length;
 console.log(`Verified ${rows.length} full shifts: ${achieved} reached the target, ${rows.length - achieved} missed it; no duplicate scoring/delivery.\n${fileURLToPath(destination)}`);

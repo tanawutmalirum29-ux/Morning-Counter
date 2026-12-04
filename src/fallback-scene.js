@@ -310,10 +310,10 @@ export class CanvasKitchenScene {
       if(active&&name==='oil'&&id==='oil_pan'){
         amount=p<.17?0:p<.42?range(p,.17,.42):p<.68?1:1-range(p,.68,.90);
         pos=arcPoint(source,[oilTarget[0]-bottleR*2.0,oilTarget[1]-ry*.80],amount,r*.48);angle=1.12*smooth(amount);held=p>=.17&&p<.90;stream=p>=.46&&p<=.66;
-      }else if(active&&id==='garnish'&&((name==='salt'&&p>=.12&&p<.37)||(name==='pepper'&&p>=.40&&p<.58))){
-        const take=name==='salt'?.12:.40,over=name==='salt'?.23:.46,back=name==='salt'?.30:.50,returned=name==='salt'?.37:.58;
+      }else if(active&&id==='garnish'&&((name==='salt'&&p>=.12&&p<.37)||(name==='pepper'&&p>=.43&&p<.58))){
+        const take=name==='salt'?.12:.43,over=name==='salt'?.23:.48,back=name==='salt'?.30:.52,returned=name==='salt'?.37:.58;
         amount=p<over?range(p,take,over):p<back?1:1-range(p,back,returned);
-        pos=arcPoint(source,[dish[0]+(name==='salt'?-1:1)*dishR*.22,dish[1]-dishR*.42],amount,r*.22);angle=.18*smooth(amount)+Math.sin(t*16)*.11*smooth(amount);held=true;stream=name==='salt'?p>=.235&&p<=.31:p>=.46&&p<=.515;
+        pos=arcPoint(source,[dish[0]+(name==='salt'?-1:1)*dishR*.22,dish[1]-dishR*.42],amount,r*.22);angle=.18*smooth(amount)+Math.sin(t*16)*.11*smooth(amount);held=true;stream=name==='salt'?p>=.235&&p<=.31:p>=.48&&p<=.535;
       }
       this._bottle(c,name,...pos,bottleR,angle);this.lastFrame.tools.push({name,owner:held?'chef':'counter',position:pos});
       if(held){this._hand(c,pos[0]+bottleR*.52,pos[1]-bottleR*.5,r*.32,1,'grip');}
@@ -412,9 +412,11 @@ export class CanvasKitchenScene {
     // The resting tools are always visible. Pickup replaces the resting pose.
     for(const name of ['knife','tongs','turner']){
       const source=home(name);let q=source,angle=0,held=false;
-      if(active&&name==='knife'&&['cut_cheese','slice_tomato'].includes(id)&&p>=.13&&p<.96){
-        const stroke=id==='cut_cheese'?1-smooth(range(p,.25,.45)):p<.26?1:p<.36?1-smooth(range(p,.26,.36)):p<=.86?Math.abs(Math.sin((p-.36)/.10*Math.PI)):smooth(range(p,.86,.96));
-        const target=[plateBase[0]+plateR*.20,plateBase[1]-plateR*.35-stroke*plateR*.30],reach=p<.26?range(p,.13,.26):p<.86?1:1-range(p,.86,.96);q=arcPoint(source,target,reach,r*.20);held=true;
+      if(active&&name==='knife'&&['cut_cheese','slice_tomato'].includes(id)&&p>=(id==='slice_tomato'?.40:.13)&&p<(id==='slice_tomato'?.95:.96)){
+        const slicing=id==='slice_tomato';
+        const stroke=slicing?(p<.46?1:p<=.86?Math.abs(Math.sin((p-.46)/.08*Math.PI)):smooth(range(p,.86,.92))):1-smooth(range(p,.25,.45));
+        const target=[plateBase[0]+plateR*.20,plateBase[1]-plateR*.35-stroke*plateR*.30];
+        const reach=slicing?(p<.46?range(p,.40,.46):p<.88?1:1-range(p,.88,.95)):(p<.26?range(p,.13,.26):p<.86?1:1-range(p,.86,.96));q=arcPoint(source,target,reach,r*.20);held=true;
       }else if(active&&name==='tongs'&&['flip_toast','toast_plate','assemble_cheese'].includes(id)&&p>=.05&&p<.97){
         const index=paired?(id==='assemble_cheese'||p>=(id==='flip_toast'?.47:.50)?1:0):0,tip=toastPoints[index].pos;
         const contact=id==='assemble_cheese'?.18:id==='flip_toast'?(paired?.16:.30):(paired?.18:.34);

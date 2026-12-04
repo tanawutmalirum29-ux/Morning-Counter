@@ -14,7 +14,7 @@ const angleMix = (a,b,p) => a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*p;
 /** Metres. Every route, chair, actor and dish uses these same coordinates. */
 export const CAFE = Object.freeze({
   pan: [-.35,1.005,-.12], grill: [-1,1.005,-.15], board: [.50,.975,-.10],
-  plate: [.48,.977,.02], pass: [1.45,.952,-.38], ticket: [-.1,1.40,-.65],
+  plate: [.48,.977,.02], pass: [1.45,.952,-.38], ticket: [-.1,1.47,-.65],
   tables: [[-1.9,.76,-4.25],[1.75,.76,-4.75],[-1.8,.76,-6.9]],
   tableRadius: .60, tableHeight: .76, seatHeight: .49,
   surfaces: {counter:.950,board:.975,table:.760,chairCushion:.5095,plateBottomOffset:-.002},
@@ -135,7 +135,7 @@ const TICKET_PINCH=V(-.0225,-.08165,.020775);
 const offerRotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.26,-.08,-.13));
 function guestOfferArm(pose) {
   const stride=pose.distance*11.6,hipY=lerp(.93,.595,pose.sit)+(pose.walk?Math.sin(stride*2)*.009:0);
-  const wrist=V(.225,hipY-.10,Math.sin(stride)*.095*pose.walk+.025).lerp(V(.17,1.13,.54),pose.ordering||0);
+  const wrist=V(.225,hipY-.10,Math.sin(stride)*.095*pose.walk+.025).lerp(V(.17,1.23,.54),pose.ordering||0);
   // Lift before crossing the counter edge, and withdraw above it before
   // lowering an opened hand. A straight diagonal return cuts through wood.
   wrist.y+=Math.sin((pose.ordering||0)*Math.PI)*.17;
@@ -525,9 +525,9 @@ export function createCafeWorld() {
     const x=-1.81+i*.724;box(architecture,.687,.70,.025,deepGreen,[x,.51,.315],.009);
     box(architecture,.615,.63,.014,sage,[x,.51,.335],.005);rod(architecture,[x-.09,.72,.359],[x+.09,.72,.359],.008,brass);
   }
-  for(const x of [-1.95,1.95])rod(architecture,[x,.95,-.65],[x,1.43,-.65],.010,brass);
-  rod(architecture,[-1.95,1.43,-.65],[1.95,1.43,-.65],.008,brass);
-  for(const x of [-.15,.0,.15]){const hook=mesh(new THREE.TorusGeometry(.014,.0024,5,13,Math.PI*1.6),brass,architecture,[x,1.409,-.65]);hook.rotation.y=Math.PI/2;}
+  for(const x of [-1.95,1.95])rod(architecture,[x,.95,CAFE.ticket[2]],[x,CAFE.ticket[1]+.03,CAFE.ticket[2]],.010,brass);
+  rod(architecture,[-1.95,CAFE.ticket[1]+.03,CAFE.ticket[2]],[1.95,CAFE.ticket[1]+.03,CAFE.ticket[2]],.008,brass);
+  for(const x of [-.15,.0,.15]){const hook=mesh(new THREE.TorusGeometry(.014,.0024,5,13,Math.PI*1.6),brass,architecture,[x,CAFE.ticket[1]+.009,CAFE.ticket[2]]);hook.rotation.y=Math.PI/2;}
   // Tables are separated by generous aisles; each occupied seat has its own chair.
   const chairs=[],mugs=[],mugHomes=[];
   CAFE.tables.forEach((t,i)=>{

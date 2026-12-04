@@ -1,0 +1,126 @@
+{
+  "release": "2.4.0",
+  "build": "5ff05a0a52125d90229a",
+  "renderer": "Canvas fallback; WebGL unavailable in this cloud browser",
+  "modules": [
+    "/@vite/client",
+    "./assets/index-CV5k9Edl.js"
+  ],
+  "seedBefore": 29,
+  "settingsBefore": {
+    "canvasLabel": "Morning Counter. Day 1. Taking a little break. Score 188 of 300. 2 of 3 dishes served.",
+    "seed": "29",
+    "speed": "4"
+  },
+  "layoutChecks": [
+    {
+      "pass": true,
+      "mode": "hosted",
+      "viewport": [
+        360,
+        640
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640,
+        "right": 360,
+        "bottom": 640
+      },
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640,
+        "right": 360,
+        "bottom": 640
+      },
+      "nextDay": null,
+      "canvasLabel": "Morning Counter. Day 1. Ready for the first order. Score 0 of 300. 0 of 3 dishes served."
+    },
+    {
+      "pass": true,
+      "mode": "hosted",
+      "viewport": [
+        844,
+        390
+      ],
+      "pageOverflow": [
+        0,
+        0
+      ],
+      "canvasFits": true,
+      "stage": {
+        "x": 75.33,
+        "y": 0,
+        "width": 693.33,
+        "height": 390,
+        "right": 768.66,
+        "bottom": 390
+      },
+      "canvas": {
+        "x": 75.33,
+        "y": 0,
+        "width": 693.33,
+        "height": 390,
+        "right": 768.66,
+        "bottom": 390
+      },
+      "nextDay": null,
+      "canvasLabel": "Morning Counter. Day 1. Ready for the first order. Score 0 of 300. 0 of 3 dishes served."
+    }
+  ],
+  "completedLayout": {
+    "pass": true,
+    "mode": "hosted",
+    "viewport": [
+      360,
+      640
+    ],
+    "pageOverflow": [
+      0,
+      0
+    ],
+    "canvasFits": true,
+    "stage": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 640,
+      "right": 360,
+      "bottom": 640
+    },
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 640,
+      "right": 360,
+      "bottom": 640
+    },
+    "nextDay": {
+      "x": 97.2,
+      "y": 379,
+      "width": 165.59,
+      "height": 44,
+      "right": 262.8,
+      "bottom": 423,
+      "disabled": false,
+      "label": "Next day: start day 2"
+    },
+    "canvasLabel": "Morning Counter. Day 1. Daily goal reached. Thank you! Score 285 of 300. 3 of 3 dishes served."
+  },
+  "completionSignal": "Current take requested stop after final hold",
+  "nextDay": {
+    "canvasLabel": "Morning Counter. Day 2. Taking a little break. Score 0 of 300. 0 of 3 dishes served.",
+    "seed": "30",
+    "buttonDisabled": true,
+    "buttonHidden": true
+  }
+}

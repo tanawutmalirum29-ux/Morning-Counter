@@ -75,12 +75,12 @@ test('reading keeps the printed front and natural wrist sides facing the chef',(
   }
 });
 
-test('reading lasts three base seconds and still finishes before clipping',()=>{
+test('reading is a brief 1.4-second glance and still finishes before clipping',()=>{
   for(const difficulty of ['calm','standard','rush']){
     const sim=new MorningSimulation({difficulty});sim.launch();
     for(let i=0;i<10000&&sim.state.phase.id!=='read_recipe';i++)sim.update(.005);
     assert.equal(sim.state.phase.id,'read_recipe');
-    assert.ok(Math.abs(sim.state.phase.duration/sim.state.currentOrder.workingPace-3)<1e-10);
+    assert.ok(Math.abs(sim.state.phase.duration/sim.state.currentOrder.workingPace-1.4)<1e-10);
     assert.equal(sim.state.ticket.clipped,false);
     sim.update(sim.state.phase.duration);
     assert.equal(sim.state.phase.id,'clip_ticket');
