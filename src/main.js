@@ -8,6 +8,7 @@ import { drawHUD, formatTime, endingLayout } from './hud.js';
 import { gameAriaLabel, hostedNotice } from './game-copy.js';
 import { fitCanvasToBox } from './viewport.js';
 import { canRestartFromUI } from './shift-controls.js';
+import { SHIFT_MONITOR_FIELDS, createShiftStatusControls, shiftMonitor } from './shift-monitor.js';
 
 const icons={
   sun:'<path d="M5 15a7 7 0 0 1 14 0M3 18h18M6 21h12M12 2v3M4.5 5.5l2 2M19.5 5.5l-2 2M1 12h3M20 12h3"/>',
@@ -59,6 +60,10 @@ app.innerHTML=`
         <button class="stage-fullscreen" id="fullscreen-button" aria-label="View full screen">${svg('full')}</button>
         <button class="next-day" id="next-day-button" hidden disabled>Next day</button>
       </div>
+      <section class="shift-monitor" id="shift-monitor" aria-labelledby="shift-monitor-heading" tabindex="0">
+        <div class="shift-monitor-heading"><h2 id="shift-monitor-heading">กำลังเกิดอะไรขึ้น</h2><span>ข้อมูลนอกคลิป</span></div>
+        <dl>${SHIFT_MONITOR_FIELDS.map(({id,label})=>`<div><dt>${label}</dt><dd id="monitor-${id}">กำลังเตรียมร้าน</dd></div>`).join('')}</dl>
+      </section>
       <div class="stage-caption"><span></span> YOUR LITTLE WINDOW INTO A SLOWER MORNING</div>
     </section>
     <aside class="creator-panel" id="creator-panel" aria-label="ตั้งค่ากะเช้า">
@@ -74,7 +79,7 @@ app.innerHTML=`
     </aside>
   </main>
   <div class="mobile-dock"><button class="action-primary" id="mobile-play" disabled>${svg('play')}<span>เริ่มกะเช้า</span></button><span class="mobile-time" id="mobile-time">00:00</span><button class="mobile-record" id="mobile-record" disabled aria-label="บันทึกคลิป">${svg('camera')}</button></div>
-  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v2.4</a></div></footer>
+  <footer class="footer"><div class="footer-left">${svg('heart')} A small world by SimVerse Studio</div><div class="footer-right"><span id="offline-status">ทุกอย่างพร้อมอยู่ในร้านนี้</span><a href="https://github.com/tanawutmalirum29-ux/Morning-Counter" target="_blank" rel="noopener noreferrer">Morning Counter · v2.5.1</a></div></footer>
   <div class="mobile-backdrop" id="settings-backdrop"></div>
   <audio id="live-audio" playsinline hidden></audio>
   <button class="hosted-unlock" id="hosted-unlock">${svg('volume')}<span>Tap to enable sound</span></button>
@@ -136,12 +141,13 @@ function fitStage(){
     const bounds=stage.getBoundingClientRect(),fitted=fitCanvasToBox(bounds.width,bounds.height,canvas.width/canvas.height);
     cacheEndingLayout(fitted.width,fitted.height,(bounds.width-fitted.width)/2,(bounds.height-fitted.height)/2);return;
   }
-  const caption=document.querySelector('.stage-caption'),style=getComputedStyle(column);
-  const captionHeight=caption&&getComputedStyle(caption).display!=='none'?caption.getBoundingClientRect().height:0;
-  const gap=captionHeight?(parseFloat(style.rowGap)||0):0;
+  const style=getComputedStyle(column);
+  const info=[document.querySelector('.stage-caption'),$('shift-monitor')].filter(element=>element&&getComputedStyle(element).display!=='none');
+  const infoHeight=info.reduce((height,element)=>height+element.getBoundingClientRect().height,0);
+  const gap=info.length*(parseFloat(style.rowGap)||0);
   const bounds=column.getBoundingClientRect();
   const width=Math.max(0,bounds.width-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
-  const height=Math.max(0,bounds.height-captionHeight-gap-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+  const height=Math.max(0,bounds.height-infoHeight-gap-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
   const fitted=fitCanvasToBox(width,height,canvas.width/canvas.height);
   if(stage.style.width!==`${fitted.width}px`)stage.style.width=`${fitted.width}px`;
   if(stage.style.height!==`${fitted.height}px`)stage.style.height=`${fitted.height}px`;
@@ -166,6 +172,7 @@ function requestStageFit(){
 }
 updateViewportSize();
 const stageObserver=new ResizeObserver(requestStageFit);stageObserver.observe(document.querySelector('.stage-column'));
+stageObserver.observe($('shift-monitor'));
 window.addEventListener('resize',requestStageFit,{passive:true});
 window.visualViewport?.addEventListener('resize',requestStageFit,{passive:true});
 document.addEventListener('fullscreenchange',requestStageFit);
@@ -201,6 +208,8 @@ function updateUI(force=false){
   $('delivered').textContent=`${s.orders.filter(o=>o.status==='delivered').length} จาก 3 จาน`;
   $('now-doing').textContent=complete?(s.reachedTarget?'เช้านี้ถึงเป้าหมายแล้ว ขอบคุณนะ':'พรุ่งนี้ลองจังหวะใหม่กันนะ'):s.status==='ready'?'ไม่ต้องกดทำอาหาร เชฟดูแลให้เอง':s.status==='paused'?'กะนี้หยุดรอคุณอยู่':s.phase.label;
   $('mobile-time').textContent=formatTime(s.time);
+  const monitor=shiftMonitor(s);
+  for(const {id} of SHIFT_MONITOR_FIELDS)$(`monitor-${id}`).textContent=monitor[id];
   document.querySelectorAll('.menu-item').forEach(el=>{const o=s.orders.find(o=>o.menu===el.dataset.menu);el.classList.toggle('current',o===s.currentOrder);el.classList.toggle('finished',o?.status==='delivered');});
   canvas.setAttribute('aria-label',gameAriaLabel(s));
   syncRecordingUI();
@@ -244,7 +253,7 @@ async function nextDay(){
 }
 
 async function startRecording(restart){
-  $('record-dialog').close();closeSettings();
+  $('record-dialog').close();
   if(!ready||preparing||recorder?.busy)return;
   if(restart&&!uiRestartAllowed())return;
   const token=++recordingAttempt;
@@ -287,7 +296,7 @@ const controls=[
   {id:'speed',label:'จังหวะเวลา',group:'กะเช้า',kind:'select',options:[.5,1,2,4].map(value=>({label:`${value}×`,value:String(value)})),read:()=>String(settings.speed),apply:value=>[.5,1,2,4].includes(Number(value))&&setSpeed(value),lockDuringRecording:true},
   {id:'volume',label:'เสียงของร้าน',group:'ภาพและเสียง',kind:'number',min:0,max:100,step:1,read:()=>settings.volume,apply:setVolume},
   {id:'restart',label:'เริ่มกะใหม่',group:'กะเช้า',kind:'action',apply:()=>restartFromUI(),lockDuringRecording:true},
-  {id:'status',label:'สถานะร้าน',kind:'status',read:()=>`${simulation.state.phase.label} · ${simulation.state.score}/300 คะแนน · เสิร์ฟ ${simulation.state.orders.filter(o=>o.status==='delivered').length}/3 จาน`},
+  ...createShiftStatusControls(()=>simulation.state),
 ];
 
 function openSettings(){$('creator-panel').classList.add('mobile-open');$('settings-backdrop').classList.add('open');$('settings-button').setAttribute('aria-expanded','true');$('close-settings').focus();}

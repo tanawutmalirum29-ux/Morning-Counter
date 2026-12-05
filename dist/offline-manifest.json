@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "build": "5a5855976e4a500d9b4a",
-  "totalBytes": 1807409,
+  "build": "6f45f89a6b63ae325c88",
+  "totalBytes": 1812567,
   "assets": [
     {
       "path": "./assets/cormorant-garamond-latin-500-italic-x2m7Zw48.woff2",
@@ -24,14 +24,14 @@
       "bytes": 9197
     },
     {
-      "path": "./assets/index-EW3e-lAM.js",
-      "sha256": "b5a2b7d8afe3a934d34ce6400f3708a2e893f415cd4a6f261d1200748d7c98c4",
-      "bytes": 294369
+      "path": "./assets/index-DCv7u-Mx.css",
+      "sha256": "b6bba80afe6907112721c07010021dcc5a790962907e79c59e0f5dfb917246bf",
+      "bytes": 27135
     },
     {
-      "path": "./assets/index-ulS4ih9V.css",
-      "sha256": "17aafb04b8875fc5d009455469b17eccc851232c39dcda5f283392259f08e523",
-      "bytes": 26151
+      "path": "./assets/index-WFQDVAMp.js",
+      "sha256": "87c8ab0766b1118960a1984ff0beec57fe720ff1e474a10a5cf25f6fdfe04305",
+      "bytes": 298543
     },
     {
       "path": "./assets/kitchen-landscape.webp",
@@ -90,7 +90,7 @@
     },
     {
       "path": "./index.html",
-      "sha256": "51e7d897d1a1851723f2e599d774bf406c76b2f896e89c904e5af3b231818bcb",
+      "sha256": "70a006dd4f1e566ec52398b162b1bf9067107b8d5609aa1d63ea8bd4c7bd858e",
       "bytes": 912
     },
     {
