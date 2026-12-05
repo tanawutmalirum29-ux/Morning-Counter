@@ -86,7 +86,7 @@ body.hosted #app{display:flex;flex-direction:column;height:var(--viewport-height
 body.hosted .workspace,body.hosted[data-ratio="1:1"] .workspace,body.hosted[data-ratio="16:9"] .workspace{display:flex;flex:1 1 0;width:100%;height:0;min-width:0;min-height:0;max-width:none;margin:0;padding:0;gap:0;overflow:hidden}
 body.hosted .stage-column{width:100%;height:100%;gap:0;min-width:0;min-height:0}
 body.hosted .stage{border-radius:0;box-shadow:none;max-width:100%;max-height:100%;aspect-ratio:auto}
-body.hosted .mobile-dock,body.hosted .creator-panel,body.hosted .topbar,body.hosted .intro,body.hosted .footer,body.hosted .stage-caption{display:none!important}
+body.hosted .mobile-dock,body.hosted .creator-panel,body.hosted .mobile-backdrop,body.hosted .topbar,body.hosted .intro,body.hosted .footer,body.hosted .stage-caption{display:none!important}
 body.hosted .hosted-unlock{max-width:calc(100% - 24px);bottom:max(10px,env(safe-area-inset-bottom));font-size:12px}
 
 /* Creator readout uses the spare space around the registered canvas. */
