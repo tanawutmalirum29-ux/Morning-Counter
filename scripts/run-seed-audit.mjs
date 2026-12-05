@@ -62,7 +62,7 @@ const rows = scenarios.map(({ name, ...config }) => {
 });
 
 const output = {
-  game: 'Morning Counter', auditVersion: 7, release: '2.5.0',
+  game: 'Morning Counter', auditVersion: 7, release: '2.5.1',
   scope: 'Deterministic autonomous simulation only; does not certify browser, rendering, audio, capture, or physical-device performance.',
   command: 'node scripts/run-seed-audit.mjs',
   frameSeconds: [.016, .033, .1, .05, .021, .25],
