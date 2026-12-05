@@ -45,9 +45,10 @@ function sleeveGeometry(profile) {
 }
 
 // A soft elliptical wrist follows both the radius/ulna direction and the hand
-// heel. The old round cylinder ended abruptly beside a flexed, flat palm.
+// heel. Begin the curve inside the palm so its tangents turn in one direction;
+// the old short S-curve folded its inner skin even at a moderate wrist angle.
 function wristBridgeGeometry() {
-  const rows = 9, segments = 24, indices = [];
+  const rows = 13, segments = 24, indices = [];
   for (let row = 1; row < rows; row++) for (let j = 0; j < segments; j++) {
     const a = (row - 1) * (segments + 1) + j, b = row * (segments + 1) + j;
     indices.push(a, a + 1, b, a + 1, b + 1, b);
@@ -126,10 +127,13 @@ export function createChefArm(side) {
     cuff.position.copy(wrist).addScaledVector(axis, .059); cuff.quaternion.copy(lower.quaternion);
     seam.position.copy(cuff.position).addScaledVector(axis, .012); seam.quaternion.copy(cuff.quaternion);
 
-    bridgeStart.copy(wrist).addScaledVector(handBack, .016);
+    // The hidden first ring lies within the broad palm, not beyond its heel.
+    // Both control points then follow the anatomical hinge in one direction,
+    // keeping the inner surface open while the hand flexes or deviates.
+    bridgeStart.copy(wrist).addScaledVector(handBack, -.035);
     bridgeEnd.copy(wrist).addScaledVector(axis, .073);
-    controlA.copy(bridgeStart).addScaledVector(handBack, .021);
-    controlB.copy(bridgeEnd).addScaledVector(axis, -.021);
+    controlA.copy(wrist);
+    controlB.copy(bridgeEnd).addScaledVector(axis, -.045);
     const geometry = wristSkin.geometry, position = geometry.attributes.position, { rows, segments } = geometry.userData;
     for (let row = 0; row < rows; row++) {
       const t = row / (rows - 1), u = 1 - t;
@@ -146,6 +150,16 @@ export function createChefArm(side) {
       }
     }
     position.needsUpdate = true; geometry.computeVertexNormals();
+    // The duplicated ring endpoints need the same normal: otherwise a narrow
+    // lighting seam travels along the wrist as the forearm turns.
+    const normals = geometry.attributes.normal;
+    for (let row = 0; row < rows; row++) {
+      const first = row * (segments + 1), last = first + segments;
+      direction.fromBufferAttribute(normals, first).add(center.fromBufferAttribute(normals, last)).normalize();
+      normals.setXYZ(first, direction.x, direction.y, direction.z);
+      normals.setXYZ(last, direction.x, direction.y, direction.z);
+    }
+    normals.needsUpdate = true;
   };
   return { group, hand, place, elbow: lastElbow };
 }

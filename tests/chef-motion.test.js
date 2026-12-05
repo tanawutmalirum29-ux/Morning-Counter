@@ -79,6 +79,7 @@ test('held wrists and the open knob approach never fold backwards during the liv
   });
   const forward = new THREE.Vector3(), forearm = new THREE.Vector3(), elbow = new THREE.Vector3(), rotation = new THREE.Quaternion(), visited = new Set();
   let heldFrames = 0, openKnobFrames = 0, worst = { angle: 0 }, worstOpenKnob = { angle: 0 };
+  const ingredients = Object.fromEntries(['butter', 'bread'].map(pose => [pose, { held: 0, all: 0, worstHeld: { angle: 0 }, worstAll: { angle: 0 }, orders: new Set() }]));
   while (simulation.state.status !== 'complete' && simulation.state.time < 400) {
     simulation.update(1 / 60); stage.update(simulation.state, 1 / 60);
     for (const { side, hand, arm, index } of hands) {
@@ -89,6 +90,16 @@ test('held wrists and the open knob approach never fold backwards during the liv
       forward.set(0, 0, 1).applyQuaternion(hand.getWorldQuaternion(rotation));
       forearm.fromArray(joints.wrist).sub(elbow.fromArray(joints.elbow)).normalize();
       const angle = THREE.MathUtils.radToDeg(forward.angleTo(forearm));
+      const ingredient = ingredients[pose];
+      if (ingredient) {
+        const record = { side, pose, order: simulation.state.index, phase: simulation.state.phase.id, progress: simulation.state.phase.progress, angle };
+        ingredient.all++; ingredient.orders.add(simulation.state.index);
+        if (angle > ingredient.worstAll.angle) ingredient.worstAll = record;
+        if (amount >= .98) {
+          ingredient.held++;
+          if (angle > ingredient.worstHeld.angle) ingredient.worstHeld = record;
+        }
+      }
       if (pose === 'knob' && simulation.state.phase.id === 'heat_pan' && simulation.state.phase.progress < .30 && joints.curl < .05) {
         openKnobFrames++;
         if (angle > worstOpenKnob.angle) worstOpenKnob = { side, phase: simulation.state.phase.id, progress: simulation.state.phase.progress, angle, wristFreedom: joints.wristFreedom };
@@ -104,6 +115,15 @@ test('held wrists and the open knob approach never fold backwards during the liv
   assert.ok(worst.angle < 90, `A closed grip bends backwards against the forearm: ${JSON.stringify(worst)}`);
   assert.ok(openKnobFrames > 5, 'The actual moving-camera replay includes the open dial approach before closing the fingers');
   assert.ok(worstOpenKnob.angle < 90, `A free dial approach bends backwards before contact: ${JSON.stringify(worstOpenKnob)}`);
+  // A sideways pinch can pass the global no-backwards guard while still
+  // folding the wrist visibly. Check these light ingredient grasps against
+  // a tighter practical posture envelope, with their actual moving body.
+  for (const [pose, record] of Object.entries(ingredients)) {
+    assert.equal(record.orders.size, 3, `${pose} is checked at every menu's pantry and cooking positions`);
+    assert.ok(record.held > 100 && record.all > record.held, `${pose} includes formed pinches, approach and release`);
+    assert.ok(record.worstHeld.angle < 45, `A formed ${pose} pinch kinks the wrist: ${JSON.stringify(record.worstHeld)}`);
+    assert.ok(record.worstAll.angle < 60, `An empty ${pose} reach or withdrawal kinks the wrist: ${JSON.stringify(record.worstAll)}`);
+  }
 });
 
 test('egg pickup, rim tap, split, contact and shell release have continuous wrist and object transforms', t => {

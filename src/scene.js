@@ -179,7 +179,12 @@ export function createKitchenStage({aspect=9/16}={}){
       if(primary&&!['accept_order','read_recipe','clip_ticket'].includes(s.phase.id)){
         contactTarget.copy(primary.lookAt);contactDelta.copy(contactTarget).sub(cameraTarget);
         const distance=contactDelta.length(),entry=snap?1:ease(clamp(s.phase.elapsed/.60));
-        if(distance>.18)cameraTarget.addScaledVector(contactDelta,(distance-.18)/distance*entry);
+        // A small ingredient crossing to the far grill needs a closer gaze
+        // than broad station framing. Ease in before pickup and back out
+        // after release so the hand stays visible without a sudden head turn.
+        const butterFocus=s.phase.id==='butter_pan'?ease(clamp((s.phase.progress-.12)/.08))*(1-ease(clamp((s.phase.progress-.50)/.18))):0;
+        const gazeSlack=THREE.MathUtils.lerp(.18,.04,butterFocus);
+        if(distance>gazeSlack)cameraTarget.addScaledVector(contactDelta,(distance-gazeSlack)/distance*entry);
       }
       fitReach(camera.position,cameraTarget,grips,{deltaSeconds:dt,snap:resetArmPose});
       camera.lookAt(cameraTarget);camera.updateProjectionMatrix();

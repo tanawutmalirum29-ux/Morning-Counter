@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sampleBasilBundle, BASIL_PLACEMENTS } from './ingredient-motion.js';
 import { createChefArm } from './chef-arm.js';
-import { UPRIGHT_GRIP_Q, TOOL_GRIP_Q, GRIP_FITS, KNOB_GRIP_Q, KNOB_CONTACT, BREAD_GRIP_Q, BREAD_ASSEMBLY_Q, PEPPER_CAP_Q, PEPPER_CAP_CONTACT, plateHandQ, plateContact } from './hand-grips.js';
+import { UPRIGHT_GRIP_Q, TOOL_GRIP_Q, GRIP_FITS, KNOB_GRIP_Q, KNOB_CONTACT, BUTTER_GRIP_Q, BUTTER_CONTACT, BREAD_GRIP_Q, BREAD_ASSEMBLY_Q, PEPPER_CAP_Q, PEPPER_CAP_CONTACT, plateHandQ, plateContact } from './hand-grips.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -447,7 +447,14 @@ export function createChefKitchen() {
   // The pantry containers remain in place when their contents leave.
   const basket = new THREE.Group(); basket.position.set(anchors.bread.x, .950, anchors.bread.z); staticGroup.add(basket);
   box(.225, .018, .16, mat('#9c7849', .92), .016, [0, .009, 0], basket);
-  for (const z of [-.077, .077]) { box(.225, .048, .009, mat('#b3905b', .9), .004, [0, .029, z], basket); for (let i = 0; i < 12; i++) box(.005, .047, .011, mat('#d0ac73', .93), .002, [(i - 5.5) * .018, .029, z], basket); }
+  for (const z of [-.077, .077]) {
+    // A low chef-facing lip exposes even the final slice's grasping edge.
+    // The rear woven wall retains the stock; fingers no longer cross a tall
+    // front rail to reach the bottom slice.
+    const front = z > 0, height = front ? .024 : .048, center = .005 + height / 2;
+    box(.225, height, .009, mat('#b3905b', .9), .004, [0, center, z], basket);
+    for (let i = 0; i < 12; i++) box(.005, height - .001, .011, mat('#d0ac73', .93), .002, [(i - 5.5) * .018, center, z], basket);
+  }
   box(.208, .004, .145, mat('#e7dec6', .98), .002, [0, .025, 0], basket);
   const eggBowl = makeBowl(.085, '#d0d8c4', true); eggBowl.name = 'Egg stock bowl · broad shallow prep well'; eggBowl.position.set(anchors.egg.x, BOWL_BASE_Y, anchors.egg.z); eggBowl.scale.y = .65; staticGroup.add(eggBowl);
   const shellBowl = makeBowl(.071, '#9aa899'); shellBowl.name = 'Discarded eggshell bowl'; shellBowl.position.set(anchors.shells.x, BOWL_BASE_Y, anchors.shells.z); staticGroup.add(shellBowl);
@@ -581,10 +588,10 @@ export function createChefKitchen() {
       const approach = pose === 'plate' ? plateApproach(which, rest.p, target, t) : benchReach(rest.p, target, t);
       setHand(which, approach, pose, rest.q.clone().slerp(q, orientReach(t)), pose === 'plate' ? smooth(range(t, .30, .78)) : closeGrip(t));
       if (pose === 'butter') targets[which].thumbCurl = orientReach(t);
-      // A dial is approached from above. Keep its empty wrist relaxed until
-      // orientation has settled; the exact contact frame takes over before
-      // the pads touch. Ending this freedom early folded the open wrist back.
-      targets[which].wristFreedom = pose === 'knob' ? 1 - smooth(range(t, .55, .88)) : 1 - smooth(range(t, .25, .65));
+      // Dials and bread corners are approached from above. Keep the empty
+      // wrist relaxed until orientation settles, then establish the exact
+      // contact frame before the loaded pinch closes.
+      targets[which].wristFreedom = ['knob', 'bread'].includes(pose) ? 1 - smooth(range(t, .55, .88)) : 1 - smooth(range(t, .25, .65));
       targets[which].reachAnchor.copy(target); targets[which].lookAt.copy(grip);
     };
     const withdraw = (which, start, t, pose = 'rest', q = qEuler(0, Math.PI), startCurl = 1) => {
@@ -615,7 +622,7 @@ export function createChefKitchen() {
       } else if (pose === 'bread') {
         // Slip off the supported corner before lifting and opening. Relaxing
         // the loaded pinch in place made the thumb pad dip into the grille.
-        const outward = start.clone().add(V(.018, 0, id === 'assemble_cheese' ? .018 : -.018));
+        const outward = start.clone().add(V(.018, 0, .018));
         const clear = outward.clone().add(V(0, .040, 0));
         const wrist = t < .16 ? lerp(start, outward, range(t, 0, .16)) : t < .36 ? lerp(outward, clear, range(t, .16, .36)) : benchWithdraw(clear, rest.p, range(t, .36, 1));
         setHand(which, wrist, pose, q.clone().slerp(rest.q, smooth(range(t, .45, 1))), startCurl * (1 - smooth(range(t, .28, .52))));
@@ -638,7 +645,7 @@ export function createChefKitchen() {
       if (pose === 'pepper_cap') targets[which].thumbCurl = 1 - smooth(range(t, .12, .90));
       else if (['oil', 'salt', 'pepper'].includes(pose)) targets[which].thumbCurl = 1 - smooth(range(t, .24, .50));
       else if (['butter', 'egg'].includes(pose)) targets[which].thumbCurl = 1 - smooth(range(t, 0, .72));
-      targets[which].wristFreedom = smooth(range(t, pose === 'pepper_cap' ? .90 : pose === 'tongs' ? .85 : .72, 1));
+      targets[which].wristFreedom = smooth(range(t, pose === 'pepper_cap' ? .90 : pose === 'tongs' ? .85 : pose === 'bread' ? .52 : .72, 1));
       targets[which].active = t < .998;
       targets[which].reachAnchor.copy(start); targets[which].lookAt.copy(start).add(handAnchor(which, pose).applyQuaternion(q)); targets[which].releasing = true;
     };
@@ -767,11 +774,19 @@ export function createChefKitchen() {
     if (f.butter > .001) { currentButter.visible = true; currentButter.position.copy(cookingFloor).add(V(-.02, .009 * f.butter, .01)); currentButter.scale.set(1 + (1 - f.butter) * .4, Math.max(.04, f.butter), 1 + (1 - f.butter) * .4); }
     else if (f.butterFilm > 0) currentButter.visible = false;
     if (active && id === 'butter_pan') {
-      const home = butterHomes[index], q = qEuler(0, Math.PI).multiply(new THREE.Quaternion(-.5002939211858749, .5918078333755469, -.3535143202351394, .5239247142180733)), pinch = V(.0005, .0065, -.008);
+      const home = butterHomes[index], q = BUTTER_GRIP_Q.clone(), pinch = BUTTER_CONTACT.clone();
       const landing = cookingFloor.clone().add(V(-.020, .009, .010)), release = landing.clone().add(V(0, .075, 0));
       if (p < .18) reach('right', home.clone().add(pinch), p / .18, 'butter', q);
-      else if (p < .50) { currentButter.visible = true; currentButter.position.copy(carryPath(home, release, range(p, .18, .50), .065)); pinchAt('right', currentButter.position.clone().add(pinch), q, 'butter'); }
-      else {
+      else if (p < .50) {
+        const travel = range(p, .18, .50);
+        // The hand and the real pat turn together through the longer move
+        // toward the grill. Return to the release frame before opening, so
+        // the wrist follows the forearm without sliding off either pad.
+        const turn = (menu === 'egg' ? 0 : .46) * smooth(range(travel, .12, .50)) * (1 - smooth(range(travel, .70, 1)));
+        const rotation = qEuler(0, turn);
+        currentButter.visible = true; currentButter.position.copy(carryPath(home, release, travel, .065)); currentButter.quaternion.copy(rotation);
+        pinchAt('right', currentButter.position.clone().add(pinch.clone().applyQuaternion(rotation)), rotation.clone().multiply(q), 'butter');
+      } else {
         // Release above the hot surface; only the pat falls the last 7.5 cm.
         if (p < .58) { currentButter.visible = true; const fall = range(p, .50, .58); currentButter.position.copy(release).lerp(landing, fall * fall); }
         withdraw('right', pinchWrist('right', release.clone().add(pinch), q, 'butter'), range(p, .50, .94), 'butter', q);
@@ -859,6 +874,10 @@ export function createChefKitchen() {
         if (p < .18) {
           reach('right', contact.clone().add(outside), range(p, 0, .18), 'cheese', q);
           targets.right.curl = smooth(range(p, .09, .135));
+          // Closing the fingers outside the slice does not load the pinch.
+          // Keep the empty wrist relaxed while the body approaches, then
+          // settle the exact frame before the pads enter the lifted edge.
+          targets.right.wristFreedom = 1 - smooth(range(p, .14, .18));
         } else pinchAt('right', contact.clone().addScaledVector(outside, 1 - smooth(range(p, .18, .20))), q, 'cheese');
       } else if (p <= .64) {
         const travel = range(p, .20, .64); cheese.position.copy(carryPath(peeled, release, travel, .09)); cheese.quaternion.copy(peelQ).slerp(IDENTITY, smooth(range(travel, .18, .65)));
@@ -873,7 +892,7 @@ export function createChefKitchen() {
       }
     }
     if (active && id === 'assemble_cheese') {
-      const q = BREAD_ASSEMBLY_Q.clone(), offset = V(.051, .0155, .055), source = anchors.toastStaging, target = platedBread.clone().add(V(0, upperBreadOffset, 0));
+      const q = BREAD_ASSEMBLY_Q.clone(), offset = V(.051, .0155, .057), source = anchors.toastStaging, target = platedBread.clone().add(V(0, upperBreadOffset, 0));
       const floor = carryPath(source, target, range(p, .18, .78), .10);
       breads[2].position.copy(floor).add(V(0, .022, 0)); breads[2].quaternion.copy(qEuler(Math.PI));
       if (p < .18) reach('right', source.clone().add(offset), range(p, 0, .18), 'bread', q);
@@ -881,7 +900,7 @@ export function createChefKitchen() {
       else withdraw('right', pinchWrist('right', target.clone().add(offset), q, 'bread'), range(p, .78, 1), 'bread', q);
     }
     if (active && id === 'toast_down') {
-      const pair = menu === 'cheese', q = BREAD_GRIP_Q.clone(), offset = V(.051, .01595, -.0545);
+      const pair = menu === 'cheese', q = BREAD_GRIP_Q.clone(), offset = V(.051, .01595, .057);
       const moves = pair ? [{ i: 1, pick: .12, land: .34 }, { i: 2, pick: .56, land: .78 }] : [{ i: breadIndex, pick: .16, land: .60 }];
       moves.forEach((move, i) => { breads[move.i].position.copy(carryPath(breadHomes[move.i], slot(i), range(p, move.pick, move.land), .085)); breads[move.i].quaternion.identity(); });
       const first = moves[0], last = moves[moves.length - 1];

@@ -1,0 +1,232 @@
+{
+  "sourceHashes": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "288587e28477a3cd18ceb101df4b1eef006c53e76b590c3a36ced6315d5130cd",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "1449bb2a0dc72ea9dbd7b5e04d05e67fbb3ecaa74000b4da6bbaece1601b4f25",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "d34c3478fa4065a3a732f1843072a1735c757e9ad6e56423111c71447807b562",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "fe52e5ab310502317322085e4d58e9ddd474afb0349557bea2f3eddc0cc20315",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a"
+  },
+  "scope": "Live 60 Hz scene; full real hand, nails and butter projected through three screen ratios",
+  "results": {
+    "portrait": {
+      "frames": 226,
+      "cameraMotion": {
+        "degrees": 3.6250763665150436,
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.15310625484089047
+      },
+      "menus": {
+        "egg": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.42572960820762185,
+            "x": 0.04177534480486251,
+            "y": -0.42572960820762185,
+            "z": 0.8720202842089566,
+            "progress": 0.390055465969515,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.18860565400320278,
+            "x": -0.18860565400320278,
+            "y": 0.0288123186960425,
+            "z": 0.9221973587483234,
+            "progress": 0.21234355762304682,
+            "mesh": "Butter portion 1"
+          }
+        },
+        "cheese": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.6366838708942164,
+            "x": -0.6366838708942164,
+            "y": -0.1198860081138327,
+            "z": 0.8862629777702007,
+            "progress": 0.39126890255607855,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.26123362882243717,
+            "x": -0.26123362882243717,
+            "y": 0.038645912345235484,
+            "z": 0.9053274020159247,
+            "progress": 0.3530892972667002,
+            "mesh": "Butter portion 2"
+          }
+        },
+        "tomato": {
+          "frames": 76,
+          "hand": {
+            "edge": 0.6335105309388626,
+            "x": -0.6335105309388626,
+            "y": -0.12288673873459417,
+            "z": 0.8861994366156398,
+            "progress": 0.3923488999629682,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.26177125607552737,
+            "x": -0.26177125607552737,
+            "y": 0.03564773232882919,
+            "z": 0.9053805408341273,
+            "progress": 0.35465305045740014,
+            "mesh": "Butter portion 3"
+          }
+        }
+      }
+    },
+    "square": {
+      "frames": 226,
+      "cameraMotion": {
+        "degrees": 3.6250763665150436,
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.15310625484089047
+      },
+      "menus": {
+        "egg": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.4581645483762954,
+            "x": 0.02528891498134394,
+            "y": -0.4581645483762954,
+            "z": 0.8720202842089566,
+            "progress": 0.390055465969515,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.11901413328088505,
+            "x": -0.019135485575441962,
+            "y": -0.11901413328088505,
+            "z": 0.8956329721934343,
+            "progress": 0.390055465969515,
+            "mesh": "Butter portion 1"
+          }
+        },
+        "cheese": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.3854197818413385,
+            "x": -0.3854197818413385,
+            "y": -0.12901972920174187,
+            "z": 0.8862629777702007,
+            "progress": 0.39126890255607855,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.1581390904232494,
+            "x": -0.1581390904232494,
+            "y": 0.04159021744057246,
+            "z": 0.9053274020159247,
+            "progress": 0.3530892972667002,
+            "mesh": "Butter portion 2"
+          }
+        },
+        "tomato": {
+          "frames": 76,
+          "hand": {
+            "edge": 0.3834987845470563,
+            "x": -0.3834987845470563,
+            "y": -0.13224907562997906,
+            "z": 0.8861994366156398,
+            "progress": 0.3923488999629682,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.15846454578354768,
+            "x": -0.15846454578354768,
+            "y": 0.038363615938856586,
+            "z": 0.9053805408341273,
+            "progress": 0.35465305045740014,
+            "mesh": "Butter portion 3"
+          }
+        }
+      }
+    },
+    "landscape": {
+      "frames": 226,
+      "cameraMotion": {
+        "degrees": 3.6250763665150436,
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.15310625484089047
+      },
+      "menus": {
+        "egg": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.523514781185746,
+            "x": 0.016253997548235664,
+            "y": -0.523514781185746,
+            "z": 0.8720202842089566,
+            "progress": 0.390055465969515,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.1359896966348899,
+            "x": -0.012298990915861093,
+            "y": -0.1359896966348899,
+            "z": 0.8956329721934343,
+            "progress": 0.390055465969515,
+            "mesh": "Butter portion 1"
+          }
+        },
+        "cheese": {
+          "frames": 75,
+          "hand": {
+            "edge": 0.32822879926669035,
+            "x": -0.0004974803546593941,
+            "y": -0.32822879926669035,
+            "z": 0.9176468539880803,
+            "progress": 0.18340216264724035,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.12014690634941907,
+            "x": -0.07712905152616469,
+            "y": 0.12014690634941907,
+            "z": 0.9060136985749188,
+            "progress": 0.39126890255607855,
+            "mesh": "Butter portion 2"
+          }
+        },
+        "tomato": {
+          "frames": 76,
+          "hand": {
+            "edge": 0.30582531321823125,
+            "x": 0.03858311427909145,
+            "y": -0.30582531321823125,
+            "z": 0.9187283608141793,
+            "progress": 0.18292751382092307,
+            "mesh": "Continuous skinned hand surface"
+          },
+          "ingredient": {
+            "edge": 0.11850239035786073,
+            "x": -0.07776066499166025,
+            "y": 0.11850239035786073,
+            "z": 0.9060500524717638,
+            "progress": 0.3923488999629682,
+            "mesh": "Butter portion 3"
+          }
+        }
+      }
+    }
+  }
+}

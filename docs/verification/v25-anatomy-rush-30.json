@@ -1,0 +1,4100 @@
+{
+  "sourceHashes": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "288587e28477a3cd18ceb101df4b1eef006c53e76b590c3a36ced6315d5130cd",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "1449bb2a0dc72ea9dbd7b5e04d05e67fbb3ecaa74000b4da6bbaece1601b4f25",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "d34c3478fa4065a3a732f1843072a1735c757e9ad6e56423111c71447807b562",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "fe52e5ab310502317322085e4d58e9ddd474afb0349557bea2f3eddc0cc20315",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a"
+  },
+  "replay": {
+    "seed": 29,
+    "difficulty": "rush",
+    "fps": 30,
+    "dt": 0.03333333333333333,
+    "status": "complete",
+    "frames": 7933,
+    "heldFrames": 4553,
+    "freeFrames": 918
+  },
+  "failures": [],
+  "worstLengthError": 3.3306690738754696e-16,
+  "worstReach": {
+    "order": 0,
+    "phase": "accept_order",
+    "progress": 0.1367,
+    "time": 3.2,
+    "side": "left",
+    "pose": "paper",
+    "angle": 48.936841,
+    "curl": 0,
+    "wristFreedom": 1,
+    "wrist": [
+      -0.579952,
+      1.169745,
+      -0.329301
+    ],
+    "elbow": [
+      -0.738425,
+      1.023752,
+      -0.202525
+    ],
+    "shoulder": [
+      -0.619979,
+      1.240019,
+      -0.069864
+    ],
+    "handQuaternion": [
+      0.001077,
+      0.993676,
+      0.020304,
+      0.110432
+    ],
+    "bodyShoulder": [
+      -0.619979,
+      1.240019,
+      -0.069864
+    ],
+    "depth": 0
+  },
+  "worstClearance": null,
+  "lowHandRaisedElbows": 0,
+  "worstLowHandRaise": null,
+  "openKnobFrames": 24,
+  "worstOpenKnob": {
+    "order": 0,
+    "phase": "heat_pan",
+    "progress": 0.208948,
+    "time": 8.233333,
+    "side": "right",
+    "pose": "knob",
+    "angle": 74.653461,
+    "curl": 0,
+    "wristFreedom": 0.583764,
+    "wrist": [
+      -0.127563,
+      1.170865,
+      0.064833
+    ],
+    "elbow": [
+      0.088994,
+      1.077747,
+      0.148093
+    ],
+    "shoulder": [
+      0.073515,
+      1.295085,
+      -0.02776
+    ],
+    "handQuaternion": [
+      0.622194,
+      0.246804,
+      -0.664961,
+      0.331343
+    ]
+  },
+  "limitFrames": 129,
+  "fallbackFrames": 0,
+  "ingredientWrists": {
+    "butter": {
+      "frames": 324,
+      "formedPinches": 118,
+      "orders": [
+        0,
+        1,
+        2
+      ],
+      "maxFormed": {
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.182097,
+        "time": 14.666667,
+        "side": "right",
+        "pose": "butter",
+        "angle": 34.408736,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.481742,
+          1.02545,
+          -0.39454
+        ],
+        "elbow": [
+          -0.348529,
+          1.11081,
+          -0.200973
+        ],
+        "shoulder": [
+          -0.264499,
+          1.36,
+          -0.104831
+        ],
+        "handQuaternion": [
+          -0.603734,
+          0.788942,
+          0.103789,
+          -0.048001
+        ]
+      },
+      "maxAll": {
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.027375,
+        "time": 14.066667,
+        "side": "right",
+        "pose": "butter",
+        "angle": 50,
+        "curl": 0,
+        "wristFreedom": 1,
+        "wrist": [
+          0.044088,
+          1.269636,
+          -0.260811
+        ],
+        "elbow": [
+          0.198988,
+          1.121269,
+          -0.132385
+        ],
+        "shoulder": [
+          0.125646,
+          1.36,
+          -0.005782
+        ],
+        "handQuaternion": [
+          -0.040353,
+          0.993138,
+          0.009894,
+          -0.109321
+        ]
+      }
+    },
+    "bread": {
+      "frames": 461,
+      "formedPinches": 266,
+      "orders": [
+        0,
+        1,
+        2
+      ],
+      "maxFormed": {
+        "order": 0,
+        "phase": "toast_down",
+        "progress": 0.165411,
+        "time": 22.633333,
+        "side": "right",
+        "pose": "bread",
+        "angle": 38.334171,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -1.47642,
+          1.121663,
+          -0.303632
+        ],
+        "elbow": [
+          -1.341339,
+          1.156402,
+          -0.096155
+        ],
+        "shoulder": [
+          -1.174052,
+          1.36,
+          -0.001482
+        ],
+        "handQuaternion": [
+          -0.44474,
+          0.893289,
+          -0.061191,
+          0.022264
+        ]
+      },
+      "maxAll": {
+        "order": 0,
+        "phase": "toast_down",
+        "progress": 0.123735,
+        "time": 22.5,
+        "side": "right",
+        "pose": "bread",
+        "angle": 54.279175,
+        "curl": 0.150078,
+        "wristFreedom": 0.245861,
+        "wrist": [
+          -1.433995,
+          1.185667,
+          -0.233985
+        ],
+        "elbow": [
+          -1.243673,
+          1.171831,
+          -0.072473
+        ],
+        "shoulder": [
+          -1.047169,
+          1.36,
+          -0.006303
+        ],
+        "handQuaternion": [
+          -0.444578,
+          0.894005,
+          -0.054376,
+          0.012204
+        ]
+      }
+    }
+  },
+  "phases": {
+    "arrival": {
+      "frames": 318,
+      "heldFrames": 136,
+      "freeFrames": 41,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "arrival",
+        "progress": 0.5109,
+        "time": 79.5,
+        "side": "right",
+        "pose": "plate",
+        "angle": 34.886036,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.731876,
+          1.151435,
+          0.041025
+        ],
+        "elbow": [
+          0.849087,
+          1.118743,
+          0.259412
+        ],
+        "shoulder": [
+          1.059782,
+          1.24,
+          0.398353
+        ],
+        "handQuaternion": [
+          -0.107867,
+          0.99062,
+          -0.082983,
+          0.012289
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "arrival",
+        "progress": 0.87574,
+        "time": 80.766667,
+        "side": "right",
+        "pose": "plate",
+        "angle": 56.406699,
+        "curl": 0,
+        "wristFreedom": 0.340564,
+        "wrist": [
+          0.664055,
+          1.212061,
+          0.223036
+        ],
+        "elbow": [
+          0.831313,
+          1.05999,
+          0.329805
+        ],
+        "shoulder": [
+          0.700357,
+          1.24,
+          0.49965
+        ],
+        "handQuaternion": [
+          -0.022565,
+          0.994597,
+          0.002383,
+          -0.1013
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "arrival",
+        "progress": 0.87574,
+        "time": 80.766667,
+        "side": "right",
+        "pose": "plate",
+        "angle": 56.406699,
+        "curl": 0,
+        "wristFreedom": 0.340564,
+        "wrist": [
+          0.664055,
+          1.212061,
+          0.223036
+        ],
+        "elbow": [
+          0.831313,
+          1.05999,
+          0.329805
+        ],
+        "shoulder": [
+          0.700357,
+          1.24,
+          0.49965
+        ],
+        "handQuaternion": [
+          -0.022565,
+          0.994597,
+          0.002383,
+          -0.1013
+        ]
+      },
+      "maxElbowDelta": 0.11378,
+      "maxCameraDelta": 0.119509
+    },
+    "accept_order": {
+      "frames": 194,
+      "heldFrames": 110,
+      "freeFrames": 88,
+      "heldAbove70": 8,
+      "maxHeld": {
+        "order": 1,
+        "phase": "accept_order",
+        "progress": 0.550785,
+        "time": 82.366667,
+        "side": "left",
+        "pose": "paper",
+        "angle": 70.419774,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.57475,
+          1.146594,
+          -0.398193
+        ],
+        "elbow": [
+          -0.434482,
+          1.075856,
+          -0.203717
+        ],
+        "shoulder": [
+          -0.615613,
+          1.24,
+          -0.067158
+        ],
+        "handQuaternion": [
+          0.032297,
+          0.785254,
+          0.608956,
+          0.107263
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "accept_order",
+        "progress": 0.205147,
+        "time": 81.633333,
+        "side": "left",
+        "pose": "paper",
+        "angle": 50.005728,
+        "curl": 0,
+        "wristFreedom": 0.995171,
+        "wrist": [
+          -0.081941,
+          1.217707,
+          0.016405
+        ],
+        "elbow": [
+          -0.150068,
+          0.9895,
+          0.092431
+        ],
+        "shoulder": [
+          -0.246845,
+          1.24,
+          0.171703
+        ],
+        "handQuaternion": [
+          0.007653,
+          0.97862,
+          0.169867,
+          0.115714
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "accept_order",
+        "progress": 0.535074,
+        "time": 82.333333,
+        "side": "left",
+        "pose": "paper",
+        "angle": 70.391737,
+        "curl": 0.968755,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.574747,
+          1.146975,
+          -0.397454
+        ],
+        "elbow": [
+          -0.433868,
+          1.075836,
+          -0.203567
+        ],
+        "shoulder": [
+          -0.614597,
+          1.24,
+          -0.066501
+        ],
+        "handQuaternion": [
+          0.032297,
+          0.785254,
+          0.608956,
+          0.107263
+        ]
+      },
+      "maxElbowDelta": 0.088273,
+      "maxCameraDelta": 0.081177
+    },
+    "read_recipe": {
+      "frames": 122,
+      "heldFrames": 244,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "read_recipe",
+        "progress": 0.010055,
+        "time": 83.333333,
+        "side": "right",
+        "pose": "paper",
+        "angle": 31.771333,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.017134,
+          1.219356,
+          0.279756
+        ],
+        "elbow": [
+          0.078241,
+          0.989502,
+          0.303645
+        ],
+        "shoulder": [
+          0.056256,
+          1.230013,
+          0.445317
+        ],
+        "handQuaternion": [
+          -0.019046,
+          0.878585,
+          0.475908,
+          -0.035162
+        ]
+      },
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0.005961,
+      "maxCameraDelta": 0.004049
+    },
+    "clip_ticket": {
+      "frames": 141,
+      "heldFrames": 182,
+      "freeFrames": 20,
+      "heldAbove70": 22,
+      "maxHeld": {
+        "order": 0,
+        "phase": "clip_ticket",
+        "progress": 0.6456,
+        "time": 7.4,
+        "side": "left",
+        "pose": "paper",
+        "angle": 72.18407,
+        "curl": 0.980324,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.222866,
+          1.195742,
+          -0.588051
+        ],
+        "elbow": [
+          -0.30296,
+          1.125428,
+          -0.361908
+        ],
+        "shoulder": [
+          -0.320198,
+          1.239388,
+          -0.106729
+        ],
+        "handQuaternion": [
+          0.028277,
+          0.706541,
+          0.706541,
+          0.028277
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "clip_ticket",
+        "progress": 0.883592,
+        "time": 86.033333,
+        "side": "left",
+        "pose": "paper",
+        "angle": 51.427605,
+        "curl": 0,
+        "wristFreedom": 0.553327,
+        "wrist": [
+          -0.222866,
+          1.177972,
+          -0.404825
+        ],
+        "elbow": [
+          -0.402074,
+          1.032475,
+          -0.30883
+        ],
+        "shoulder": [
+          -0.320112,
+          1.24,
+          -0.139669
+        ],
+        "handQuaternion": [
+          0.002448,
+          0.990165,
+          0.077413,
+          0.116506
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "clip_ticket",
+        "progress": 0.645966,
+        "time": 85.666667,
+        "side": "left",
+        "pose": "paper",
+        "angle": 72.184559,
+        "curl": 0.977756,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.222866,
+          1.195742,
+          -0.588051
+        ],
+        "elbow": [
+          -0.302969,
+          1.125431,
+          -0.36191
+        ],
+        "shoulder": [
+          -0.320211,
+          1.239392,
+          -0.106732
+        ],
+        "handQuaternion": [
+          0.028277,
+          0.706541,
+          0.706541,
+          0.028277
+        ]
+      },
+      "maxElbowDelta": 0.043366,
+      "maxCameraDelta": 0.043636
+    },
+    "heat_pan": {
+      "frames": 122,
+      "heldFrames": 60,
+      "freeFrames": 30,
+      "heldAbove70": 11,
+      "maxHeld": {
+        "order": 0,
+        "phase": "heat_pan",
+        "progress": 0.307185,
+        "time": 8.366667,
+        "side": "right",
+        "pose": "knob",
+        "angle": 82.77215,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.198994,
+          1.058271,
+          0.107025
+        ],
+        "elbow": [
+          0.05032,
+          1.059188,
+          0.125518
+        ],
+        "shoulder": [
+          0.00338,
+          1.333303,
+          0.093003
+        ],
+        "handQuaternion": [
+          -0.442198,
+          -0.391161,
+          0.620616,
+          -0.516032
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "heat_pan",
+        "progress": 0.233507,
+        "time": 8.266667,
+        "side": "right",
+        "pose": "knob",
+        "angle": 86.760547,
+        "curl": 0.169027,
+        "wristFreedom": 0.226164,
+        "wrist": [
+          -0.162147,
+          1.14374,
+          0.120954
+        ],
+        "elbow": [
+          0.075159,
+          1.091373,
+          0.179635
+        ],
+        "shoulder": [
+          0.056761,
+          1.305074,
+          -0.000346
+        ],
+        "handQuaternion": [
+          -0.500932,
+          -0.344407,
+          0.643687,
+          -0.464884
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "heat_pan",
+        "progress": 0.233507,
+        "time": 8.266667,
+        "side": "right",
+        "pose": "knob",
+        "angle": 86.760547,
+        "curl": 0.169027,
+        "wristFreedom": 0.226164,
+        "wrist": [
+          -0.162147,
+          1.14374,
+          0.120954
+        ],
+        "elbow": [
+          0.075159,
+          1.091373,
+          0.179635
+        ],
+        "shoulder": [
+          0.056761,
+          1.305074,
+          -0.000346
+        ],
+        "handQuaternion": [
+          -0.500932,
+          -0.344407,
+          0.643687,
+          -0.464884
+        ]
+      },
+      "maxElbowDelta": 0.128991,
+      "maxCameraDelta": 0.121714
+    },
+    "oil_pan": {
+      "frames": 421,
+      "heldFrames": 310,
+      "freeFrames": 49,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 2,
+        "phase": "oil_pan",
+        "progress": 0.738073,
+        "time": 173.8,
+        "side": "right",
+        "pose": "oil",
+        "angle": 49.292406,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.723269,
+          1.355802,
+          -0.073784
+        ],
+        "elbow": [
+          -0.588893,
+          1.222168,
+          0.089266
+        ],
+        "shoulder": [
+          -0.705518,
+          1.36,
+          0.303277
+        ],
+        "handQuaternion": [
+          -0.010404,
+          0.999946,
+          0,
+          0
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "oil_pan",
+        "progress": 0.99416,
+        "time": 13.933333,
+        "side": "right",
+        "pose": "oil",
+        "angle": 50.211859,
+        "curl": 0,
+        "wristFreedom": 0.887654,
+        "wrist": [
+          0.069,
+          1.275089,
+          -0.249375
+        ],
+        "elbow": [
+          0.224797,
+          1.123237,
+          -0.126216
+        ],
+        "shoulder": [
+          0.136017,
+          1.36,
+          -0.00596
+        ],
+        "handQuaternion": [
+          0.033213,
+          0.992649,
+          0.010836,
+          -0.11588
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "oil_pan",
+        "progress": 0.99416,
+        "time": 13.933333,
+        "side": "right",
+        "pose": "oil",
+        "angle": 50.211859,
+        "curl": 0,
+        "wristFreedom": 0.887654,
+        "wrist": [
+          0.069,
+          1.275089,
+          -0.249375
+        ],
+        "elbow": [
+          0.224797,
+          1.123237,
+          -0.126216
+        ],
+        "shoulder": [
+          0.136017,
+          1.36,
+          -0.00596
+        ],
+        "handQuaternion": [
+          0.033213,
+          0.992649,
+          0.010836,
+          -0.11588
+        ]
+      },
+      "maxElbowDelta": 0.093736,
+      "maxCameraDelta": 0.102651
+    },
+    "butter_pan": {
+      "frames": 352,
+      "heldFrames": 118,
+      "freeFrames": 79,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.182097,
+        "time": 14.666667,
+        "side": "right",
+        "pose": "butter",
+        "angle": 34.408736,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.481742,
+          1.02545,
+          -0.39454
+        ],
+        "elbow": [
+          -0.348529,
+          1.11081,
+          -0.200973
+        ],
+        "shoulder": [
+          -0.264499,
+          1.36,
+          -0.104831
+        ],
+        "handQuaternion": [
+          -0.603734,
+          0.788942,
+          0.103789,
+          -0.048001
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.027375,
+        "time": 14.066667,
+        "side": "right",
+        "pose": "butter",
+        "angle": 50,
+        "curl": 0,
+        "wristFreedom": 1,
+        "wrist": [
+          0.044088,
+          1.269636,
+          -0.260811
+        ],
+        "elbow": [
+          0.198988,
+          1.121269,
+          -0.132385
+        ],
+        "shoulder": [
+          0.125646,
+          1.36,
+          -0.005782
+        ],
+        "handQuaternion": [
+          -0.040353,
+          0.993138,
+          0.009894,
+          -0.109321
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "butter_pan",
+        "progress": 0.027375,
+        "time": 14.066667,
+        "side": "right",
+        "pose": "butter",
+        "angle": 50,
+        "curl": 0,
+        "wristFreedom": 1,
+        "wrist": [
+          0.044088,
+          1.269636,
+          -0.260811
+        ],
+        "elbow": [
+          0.198988,
+          1.121269,
+          -0.132385
+        ],
+        "shoulder": [
+          0.125646,
+          1.36,
+          -0.005782
+        ],
+        "handQuaternion": [
+          -0.040353,
+          0.993138,
+          0.009894,
+          -0.109321
+        ]
+      },
+      "maxElbowDelta": 0.044306,
+      "maxCameraDelta": 0.0503
+    },
+    "crack_egg": {
+      "frames": 128,
+      "heldFrames": 151,
+      "freeFrames": 32,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "crack_egg",
+        "progress": 0.201976,
+        "time": 18.7,
+        "side": "right",
+        "pose": "egg",
+        "angle": 34.143114,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.715,
+          1.182306,
+          -0.388157
+        ],
+        "elbow": [
+          -0.614368,
+          1.136508,
+          -0.163935
+        ],
+        "shoulder": [
+          -0.532849,
+          1.36,
+          -0.016267
+        ],
+        "handQuaternion": [
+          0.702022,
+          0.702022,
+          -0.084649,
+          0.084649
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "crack_egg",
+        "progress": 0.295747,
+        "time": 19.1,
+        "side": "left",
+        "pose": "egg",
+        "angle": 50.368566,
+        "curl": 0,
+        "wristFreedom": 0.838363,
+        "wrist": [
+          -0.595011,
+          1.265645,
+          -0.005405
+        ],
+        "elbow": [
+          -0.739123,
+          1.106987,
+          0.123278
+        ],
+        "shoulder": [
+          -0.706161,
+          1.36,
+          0.238593
+        ],
+        "handQuaternion": [
+          -0.329114,
+          0.940689,
+          0.008608,
+          0.081938
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "crack_egg",
+        "progress": 0.295747,
+        "time": 19.1,
+        "side": "left",
+        "pose": "egg",
+        "angle": 50.368566,
+        "curl": 0,
+        "wristFreedom": 0.838363,
+        "wrist": [
+          -0.595011,
+          1.265645,
+          -0.005405
+        ],
+        "elbow": [
+          -0.739123,
+          1.106987,
+          0.123278
+        ],
+        "shoulder": [
+          -0.706161,
+          1.36,
+          0.238593
+        ],
+        "handQuaternion": [
+          -0.329114,
+          0.940689,
+          0.008608,
+          0.081938
+        ]
+      },
+      "maxElbowDelta": 0.055676,
+      "maxCameraDelta": 0.057463
+    },
+    "toast_down": {
+      "frames": 368,
+      "heldFrames": 200,
+      "freeFrames": 96,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "toast_down",
+        "progress": 0.165411,
+        "time": 22.633333,
+        "side": "right",
+        "pose": "bread",
+        "angle": 38.334171,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -1.47642,
+          1.121663,
+          -0.303632
+        ],
+        "elbow": [
+          -1.341339,
+          1.156402,
+          -0.096155
+        ],
+        "shoulder": [
+          -1.174052,
+          1.36,
+          -0.001482
+        ],
+        "handQuaternion": [
+          -0.44474,
+          0.893289,
+          -0.061191,
+          0.022264
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "toast_down",
+        "progress": 0.123735,
+        "time": 22.5,
+        "side": "right",
+        "pose": "bread",
+        "angle": 54.279175,
+        "curl": 0.150078,
+        "wristFreedom": 0.245861,
+        "wrist": [
+          -1.433995,
+          1.185667,
+          -0.233985
+        ],
+        "elbow": [
+          -1.243673,
+          1.171831,
+          -0.072473
+        ],
+        "shoulder": [
+          -1.047169,
+          1.36,
+          -0.006303
+        ],
+        "handQuaternion": [
+          -0.444578,
+          0.894005,
+          -0.054376,
+          0.012204
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "toast_down",
+        "progress": 0.123735,
+        "time": 22.5,
+        "side": "right",
+        "pose": "bread",
+        "angle": 54.279175,
+        "curl": 0.150078,
+        "wristFreedom": 0.245861,
+        "wrist": [
+          -1.433995,
+          1.185667,
+          -0.233985
+        ],
+        "elbow": [
+          -1.243673,
+          1.171831,
+          -0.072473
+        ],
+        "shoulder": [
+          -1.047169,
+          1.36,
+          -0.006303
+        ],
+        "handQuaternion": [
+          -0.444578,
+          0.894005,
+          -0.054376,
+          0.012204
+        ]
+      },
+      "maxElbowDelta": 0.064588,
+      "maxCameraDelta": 0.071495
+    },
+    "cook_front": {
+      "frames": 876,
+      "heldFrames": 0,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": null,
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0,
+      "maxCameraDelta": 0.054015
+    },
+    "flip_toast": {
+      "frames": 356,
+      "heldFrames": 306,
+      "freeFrames": 18,
+      "heldAbove70": 40,
+      "maxHeld": {
+        "order": 1,
+        "phase": "flip_toast",
+        "progress": 0.700366,
+        "time": 114.433333,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 74.273859,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.8862,
+          1.224973,
+          0.048147
+        ],
+        "elbow": [
+          -0.799585,
+          1.105027,
+          0.249667
+        ],
+        "shoulder": [
+          -0.716307,
+          1.36,
+          0.33
+        ],
+        "handQuaternion": [
+          -0.659154,
+          -0.659154,
+          0.255962,
+          -0.255962
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.059216,
+        "time": 35.666667,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 62.643314,
+        "curl": 0.607921,
+        "wristFreedom": 0.093142,
+        "wrist": [
+          -0.871799,
+          1.1357,
+          0.333549
+        ],
+        "elbow": [
+          -0.654054,
+          1.20988,
+          0.431451
+        ],
+        "shoulder": [
+          -0.433009,
+          1.36,
+          0.347767
+        ],
+        "handQuaternion": [
+          0.527236,
+          0.821617,
+          -0.17555,
+          0.127079
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.059216,
+        "time": 35.666667,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 62.643314,
+        "curl": 0.607921,
+        "wristFreedom": 0.093142,
+        "wrist": [
+          -0.871799,
+          1.1357,
+          0.333549
+        ],
+        "elbow": [
+          -0.654054,
+          1.20988,
+          0.431451
+        ],
+        "shoulder": [
+          -0.433009,
+          1.36,
+          0.347767
+        ],
+        "handQuaternion": [
+          0.527236,
+          0.821617,
+          -0.17555,
+          0.127079
+        ]
+      },
+      "maxElbowDelta": 0.15362,
+      "maxCameraDelta": 0.16635
+    },
+    "cook_back": {
+      "frames": 801,
+      "heldFrames": 0,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": null,
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0,
+      "maxCameraDelta": 0.054471
+    },
+    "toast_plate": {
+      "frames": 520,
+      "heldFrames": 446,
+      "freeFrames": 30,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "toast_plate",
+        "progress": 0.548465,
+        "time": 50.666667,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 69.446073,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.313828,
+          1.200334,
+          0.135199
+        ],
+        "elbow": [
+          -0.181622,
+          1.094256,
+          0.318962
+        ],
+        "shoulder": [
+          -0.229109,
+          1.36,
+          0.393293
+        ],
+        "handQuaternion": [
+          -0.673316,
+          -0.673316,
+          0.215977,
+          -0.215977
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "toast_plate",
+        "progress": 0.058193,
+        "time": 48.1,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 60.796275,
+        "curl": 0.599302,
+        "wristFreedom": 0.120698,
+        "wrist": [
+          -0.861885,
+          1.144724,
+          0.339293
+        ],
+        "elbow": [
+          -0.646839,
+          1.211549,
+          0.447872
+        ],
+        "shoulder": [
+          -0.420037,
+          1.36,
+          0.377705
+        ],
+        "handQuaternion": [
+          0.516861,
+          0.829874,
+          -0.172582,
+          0.11991
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "toast_plate",
+        "progress": 0.058193,
+        "time": 48.1,
+        "side": "right",
+        "pose": "tongs",
+        "angle": 60.796275,
+        "curl": 0.599302,
+        "wristFreedom": 0.120698,
+        "wrist": [
+          -0.861885,
+          1.144724,
+          0.339293
+        ],
+        "elbow": [
+          -0.646839,
+          1.211549,
+          0.447872
+        ],
+        "shoulder": [
+          -0.420037,
+          1.36,
+          0.377705
+        ],
+        "handQuaternion": [
+          0.516861,
+          0.829874,
+          -0.172582,
+          0.11991
+        ]
+      },
+      "maxElbowDelta": 0.122737,
+      "maxCameraDelta": 0.105601
+    },
+    "grip_turner": {
+      "frames": 41,
+      "heldFrames": 30,
+      "freeFrames": 18,
+      "heldAbove70": 4,
+      "maxHeld": {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.542357,
+        "time": 53.766667,
+        "side": "right",
+        "pose": "turner",
+        "angle": 74.764873,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.217126,
+          1.21938,
+          0.316255
+        ],
+        "elbow": [
+          0.345598,
+          1.091531,
+          0.488446
+        ],
+        "shoulder": [
+          0.302219,
+          1.36,
+          0.555099
+        ],
+        "handQuaternion": [
+          -0.673316,
+          -0.673316,
+          0.215977,
+          -0.215977
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.714271,
+        "time": 54,
+        "side": "left",
+        "pose": "pan_handle",
+        "angle": 79.773726,
+        "curl": 0,
+        "wristFreedom": 0.022131,
+        "wrist": [
+          -0.408275,
+          1.197608,
+          0.214204
+        ],
+        "elbow": [
+          -0.522591,
+          1.219156,
+          0.43549
+        ],
+        "shoulder": [
+          -0.284597,
+          1.36,
+          0.479328
+        ],
+        "handQuaternion": [
+          -0.25563,
+          0.701455,
+          -0.620093,
+          -0.241037
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.73883,
+        "time": 54.033333,
+        "side": "left",
+        "pose": "pan_handle",
+        "angle": 81.24383,
+        "curl": 0,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.449242,
+          1.186852,
+          0.183354
+        ],
+        "elbow": [
+          -0.552592,
+          1.22035,
+          0.408513
+        ],
+        "shoulder": [
+          -0.316693,
+          1.36,
+          0.465518
+        ],
+        "handQuaternion": [
+          -0.262978,
+          0.665178,
+          -0.648231,
+          -0.261106
+        ]
+      },
+      "maxElbowDelta": 0.156191,
+      "maxCameraDelta": 0.161432
+    },
+    "transfer_egg": {
+      "frames": 165,
+      "heldFrames": 226,
+      "freeFrames": 8,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "transfer_egg",
+        "progress": 0.632519,
+        "time": 57.866667,
+        "side": "right",
+        "pose": "turner",
+        "angle": 66.559222,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.253762,
+          1.188498,
+          0.193637
+        ],
+        "elbow": [
+          0.359709,
+          1.080871,
+          0.392864
+        ],
+        "shoulder": [
+          0.361815,
+          1.36,
+          0.41483
+        ],
+        "handQuaternion": [
+          -0.673316,
+          -0.673316,
+          0.215977,
+          -0.215977
+        ]
+      },
+      "maxFree": {
+        "order": 0,
+        "phase": "transfer_egg",
+        "progress": 0.990095,
+        "time": 59.833333,
+        "side": "right",
+        "pose": "turner",
+        "angle": 52.365462,
+        "curl": 0,
+        "wristFreedom": 0.037,
+        "wrist": [
+          0.245167,
+          1.26092,
+          0.261302
+        ],
+        "elbow": [
+          0.392002,
+          1.136766,
+          0.421068
+        ],
+        "shoulder": [
+          0.559955,
+          1.36,
+          0.439994
+        ],
+        "handQuaternion": [
+          -0.207641,
+          -0.975783,
+          0.066141,
+          0.01891
+        ]
+      },
+      "maxUnheld": {
+        "order": 0,
+        "phase": "transfer_egg",
+        "progress": 0.43858,
+        "time": 56.8,
+        "side": "left",
+        "pose": "pan_handle",
+        "angle": 69.422072,
+        "curl": 0,
+        "wristFreedom": 0,
+        "wrist": [
+          -0.552575,
+          1.120793,
+          0.055934
+        ],
+        "elbow": [
+          -0.589884,
+          1.205346,
+          0.288224
+        ],
+        "shoulder": [
+          -0.372999,
+          1.36,
+          0.374497
+        ],
+        "handQuaternion": [
+          0.263991,
+          -0.661669,
+          0.650729,
+          0.262783
+        ]
+      },
+      "maxElbowDelta": 0.0786,
+      "maxCameraDelta": 0.009549
+    },
+    "garnish": {
+      "frames": 849,
+      "heldFrames": 458,
+      "freeFrames": 157,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 2,
+        "phase": "garnish",
+        "progress": 0.519546,
+        "time": 228.3,
+        "side": "left",
+        "pose": "pepper_cap",
+        "angle": 50.182725,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.429906,
+          1.266242,
+          -0.020208
+        ],
+        "elbow": [
+          0.277565,
+          1.258217,
+          0.177852
+        ],
+        "shoulder": [
+          0.27606,
+          1.36,
+          0.438693
+        ],
+        "handQuaternion": [
+          -0.075658,
+          0.720446,
+          0.078299,
+          0.684911
+        ]
+      },
+      "maxFree": {
+        "order": 2,
+        "phase": "garnish",
+        "progress": 0.994175,
+        "time": 233.466667,
+        "side": "right",
+        "pose": "basil",
+        "angle": 50.507222,
+        "curl": 0,
+        "wristFreedom": 0.787544,
+        "wrist": [
+          0.534442,
+          1.273714,
+          0.243616
+        ],
+        "elbow": [
+          0.679419,
+          1.113014,
+          0.368745
+        ],
+        "shoulder": [
+          0.699638,
+          1.36,
+          0.499087
+        ],
+        "handQuaternion": [
+          0.001394,
+          0.993365,
+          0.013241,
+          -0.114235
+        ]
+      },
+      "maxUnheld": {
+        "order": 2,
+        "phase": "garnish",
+        "progress": 0.531795,
+        "time": 228.433333,
+        "side": "left",
+        "pose": "pepper_cap",
+        "angle": 50.842246,
+        "curl": 0.086342,
+        "wristFreedom": 0,
+        "wrist": [
+          0.42992,
+          1.266511,
+          -0.016332
+        ],
+        "elbow": [
+          0.282754,
+          1.24578,
+          0.184696
+        ],
+        "shoulder": [
+          0.268256,
+          1.36,
+          0.439928
+        ],
+        "handQuaternion": [
+          -0.075673,
+          0.720314,
+          0.078284,
+          0.68505
+        ]
+      },
+      "maxElbowDelta": 0.099133,
+      "maxCameraDelta": 0.089244
+    },
+    "lift_plate": {
+      "frames": 211,
+      "heldFrames": 298,
+      "freeFrames": 96,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 0,
+        "phase": "lift_plate",
+        "progress": 0.997186,
+        "time": 70.933333,
+        "side": "right",
+        "pose": "plate",
+        "angle": 32.102219,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.640055,
+          1.156416,
+          0.037521
+        ],
+        "elbow": [
+          0.730839,
+          1.104836,
+          0.264672
+        ],
+        "shoulder": [
+          0.729979,
+          1.36,
+          0.379956
+        ],
+        "handQuaternion": [
+          -0.107867,
+          0.99062,
+          -0.082983,
+          0.012289
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "lift_plate",
+        "progress": 0.125884,
+        "time": 150.733333,
+        "side": "left",
+        "pose": "plate",
+        "angle": 50.061719,
+        "curl": 0.00276,
+        "wristFreedom": 0.929952,
+        "wrist": [
+          0.201226,
+          1.236466,
+          -0.091634
+        ],
+        "elbow": [
+          0.050243,
+          1.102595,
+          0.055955
+        ],
+        "shoulder": [
+          0.154035,
+          1.36,
+          0.092964
+        ],
+        "handQuaternion": [
+          0.036882,
+          0.996415,
+          -0.023315,
+          0.072477
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "lift_plate",
+        "progress": 0.125884,
+        "time": 150.733333,
+        "side": "left",
+        "pose": "plate",
+        "angle": 50.061719,
+        "curl": 0.00276,
+        "wristFreedom": 0.929952,
+        "wrist": [
+          0.201226,
+          1.236466,
+          -0.091634
+        ],
+        "elbow": [
+          0.050243,
+          1.102595,
+          0.055955
+        ],
+        "shoulder": [
+          0.154035,
+          1.36,
+          0.092964
+        ],
+        "handQuaternion": [
+          0.036882,
+          0.996415,
+          -0.023315,
+          0.072477
+        ]
+      },
+      "maxElbowDelta": 0.037268,
+      "maxCameraDelta": 0.028425
+    },
+    "serve_plate": {
+      "frames": 332,
+      "heldFrames": 592,
+      "freeFrames": 24,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "serve_plate",
+        "progress": 0.030054,
+        "time": 152.866667,
+        "side": "right",
+        "pose": "plate",
+        "angle": 32.75649,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.645573,
+          1.163251,
+          0.035246
+        ],
+        "elbow": [
+          0.736394,
+          1.107832,
+          0.261476
+        ],
+        "shoulder": [
+          0.729328,
+          1.36,
+          0.382971
+        ],
+        "handQuaternion": [
+          -0.107867,
+          0.99062,
+          -0.082983,
+          0.012289
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "serve_plate",
+        "progress": 0.994203,
+        "time": 156.4,
+        "side": "right",
+        "pose": "plate",
+        "angle": 49.403529,
+        "curl": 0,
+        "wristFreedom": 0.940863,
+        "wrist": [
+          1.634055,
+          1.277616,
+          -0.160275
+        ],
+        "elbow": [
+          1.792329,
+          1.136345,
+          -0.028017
+        ],
+        "shoulder": [
+          1.67,
+          1.36,
+          0.087802
+        ],
+        "handQuaternion": [
+          -0.001752,
+          0.994167,
+          -0.001348,
+          -0.107825
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "serve_plate",
+        "progress": 0.994203,
+        "time": 156.4,
+        "side": "right",
+        "pose": "plate",
+        "angle": 49.403529,
+        "curl": 0,
+        "wristFreedom": 0.940863,
+        "wrist": [
+          1.634055,
+          1.277616,
+          -0.160275
+        ],
+        "elbow": [
+          1.792329,
+          1.136345,
+          -0.028017
+        ],
+        "shoulder": [
+          1.67,
+          1.36,
+          0.087802
+        ],
+        "handQuaternion": [
+          -0.001752,
+          0.994167,
+          -0.001348,
+          -0.107825
+        ]
+      },
+      "maxElbowDelta": 0.035912,
+      "maxCameraDelta": 0.021876
+    },
+    "cleanup": {
+      "frames": 281,
+      "heldFrames": 0,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": null,
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0,
+      "maxCameraDelta": 0.082722
+    },
+    "add_cheese": {
+      "frames": 81,
+      "heldFrames": 43,
+      "freeFrames": 17,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.16936,
+        "time": 116.566667,
+        "side": "right",
+        "pose": "cheese",
+        "angle": 58.367123,
+        "curl": 1,
+        "wristFreedom": 0.17464,
+        "wrist": [
+          0.658645,
+          1.04289,
+          -0.571261
+        ],
+        "elbow": [
+          0.661693,
+          1.185342,
+          -0.36584
+        ],
+        "shoulder": [
+          0.485733,
+          1.36,
+          -0.235715
+        ],
+        "handQuaternion": [
+          -0.133215,
+          0.827354,
+          -0.10647,
+          -0.535167
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.119983,
+        "time": 116.433333,
+        "side": "right",
+        "pose": "cheese",
+        "angle": 50,
+        "curl": 0.740226,
+        "wristFreedom": 1,
+        "wrist": [
+          0.287154,
+          1.151733,
+          -0.279905
+        ],
+        "elbow": [
+          0.220382,
+          1.248133,
+          -0.059114
+        ],
+        "shoulder": [
+          -0.010214,
+          1.36,
+          0.053632
+        ],
+        "handQuaternion": [
+          -0.168782,
+          0.906709,
+          -0.182605,
+          -0.340656
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.119983,
+        "time": 116.433333,
+        "side": "right",
+        "pose": "cheese",
+        "angle": 50,
+        "curl": 0.740226,
+        "wristFreedom": 1,
+        "wrist": [
+          0.287154,
+          1.151733,
+          -0.279905
+        ],
+        "elbow": [
+          0.220382,
+          1.248133,
+          -0.059114
+        ],
+        "shoulder": [
+          -0.010214,
+          1.36,
+          0.053632
+        ],
+        "handQuaternion": [
+          -0.168782,
+          0.906709,
+          -0.182605,
+          -0.340656
+        ]
+      },
+      "maxElbowDelta": 0.15591,
+      "maxCameraDelta": 0.16102
+    },
+    "assemble_cheese": {
+      "frames": 99,
+      "heldFrames": 66,
+      "freeFrames": 26,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "assemble_cheese",
+        "progress": 0.601386,
+        "time": 135.633333,
+        "side": "right",
+        "pose": "bread",
+        "angle": 32.775559,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.514418,
+          1.18262,
+          0.14008
+        ],
+        "elbow": [
+          0.618849,
+          1.150319,
+          0.364916
+        ],
+        "shoulder": [
+          0.776759,
+          1.36,
+          0.462375
+        ],
+        "handQuaternion": [
+          -0.44474,
+          0.893289,
+          -0.061191,
+          0.022264
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "assemble_cheese",
+        "progress": 0.967356,
+        "time": 136.833333,
+        "side": "right",
+        "pose": "bread",
+        "angle": 51.007636,
+        "curl": 0,
+        "wristFreedom": 0.772396,
+        "wrist": [
+          0.51958,
+          1.263487,
+          0.274478
+        ],
+        "elbow": [
+          0.657415,
+          1.100302,
+          0.404372
+        ],
+        "shoulder": [
+          0.700158,
+          1.36,
+          0.499923
+        ],
+        "handQuaternion": [
+          -0.080188,
+          0.991474,
+          0.014524,
+          -0.10168
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "assemble_cheese",
+        "progress": 0.967356,
+        "time": 136.833333,
+        "side": "right",
+        "pose": "bread",
+        "angle": 51.007636,
+        "curl": 0,
+        "wristFreedom": 0.772396,
+        "wrist": [
+          0.51958,
+          1.263487,
+          0.274478
+        ],
+        "elbow": [
+          0.657415,
+          1.100302,
+          0.404372
+        ],
+        "shoulder": [
+          0.700158,
+          1.36,
+          0.499923
+        ],
+        "handQuaternion": [
+          -0.080188,
+          0.991474,
+          0.014524,
+          -0.10168
+        ]
+      },
+      "maxElbowDelta": 0.117958,
+      "maxCameraDelta": 0.130042
+    },
+    "cut_cheese": {
+      "frames": 144,
+      "heldFrames": 219,
+      "freeFrames": 26,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.192098,
+        "time": 137.866667,
+        "side": "right",
+        "pose": "knife",
+        "angle": 69.564482,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.68457,
+          1.20012,
+          0.191011
+        ],
+        "elbow": [
+          0.819495,
+          1.095117,
+          0.37341
+        ],
+        "shoulder": [
+          0.729247,
+          1.36,
+          0.38302
+        ],
+        "handQuaternion": [
+          -0.673316,
+          -0.673316,
+          0.215977,
+          -0.215977
+        ]
+      },
+      "maxFree": {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.993978,
+        "time": 141.733333,
+        "side": "right",
+        "pose": "rest",
+        "angle": 50.289141,
+        "curl": 0,
+        "wristFreedom": 0.774822,
+        "wrist": [
+          0.61969,
+          1.274578,
+          0.124217
+        ],
+        "elbow": [
+          0.775228,
+          1.119032,
+          0.243017
+        ],
+        "shoulder": [
+          0.729442,
+          1.36,
+          0.378066
+        ],
+        "handQuaternion": [
+          -0.000943,
+          -0.989931,
+          -0.006859,
+          0.141382
+        ]
+      },
+      "maxUnheld": {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.212836,
+        "time": 137.966667,
+        "side": "left",
+        "pose": "pinch",
+        "angle": 61.021208,
+        "curl": 0.946346,
+        "wristFreedom": 0,
+        "wrist": [
+          0.35631,
+          1.061713,
+          -0.006895
+        ],
+        "elbow": [
+          0.235188,
+          1.16661,
+          0.185006
+        ],
+        "shoulder": [
+          0.28988,
+          1.36,
+          0.379965
+        ],
+        "handQuaternion": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ]
+      },
+      "maxElbowDelta": 0.086224,
+      "maxCameraDelta": 0.008405
+    },
+    "slice_tomato": {
+      "frames": 213,
+      "heldFrames": 273,
+      "freeFrames": 43,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 2,
+        "phase": "slice_tomato",
+        "progress": 0.439126,
+        "time": 213.7,
+        "side": "right",
+        "pose": "knife",
+        "angle": 69.714434,
+        "curl": 1,
+        "wristFreedom": 0,
+        "wrist": [
+          0.725281,
+          1.19762,
+          0.061283
+        ],
+        "elbow": [
+          0.843491,
+          1.083305,
+          0.249587
+        ],
+        "shoulder": [
+          0.803909,
+          1.36,
+          0.266116
+        ],
+        "handQuaternion": [
+          -0.673316,
+          -0.673316,
+          0.215977,
+          -0.215977
+        ]
+      },
+      "maxFree": {
+        "order": 2,
+        "phase": "slice_tomato",
+        "progress": 0.092936,
+        "time": 211.233333,
+        "side": "left",
+        "pose": "tomato",
+        "angle": 59.639967,
+        "curl": 0,
+        "wristFreedom": 0.260439,
+        "wrist": [
+          -0.029674,
+          1.179622,
+          -0.008547
+        ],
+        "elbow": [
+          0.182081,
+          1.22663,
+          0.115752
+        ],
+        "shoulder": [
+          0.423113,
+          1.36,
+          0.065594
+        ],
+        "handQuaternion": [
+          -0.575115,
+          0.817998,
+          0.011066,
+          -0.000613
+        ]
+      },
+      "maxUnheld": {
+        "order": 2,
+        "phase": "slice_tomato",
+        "progress": 0.092936,
+        "time": 211.233333,
+        "side": "left",
+        "pose": "tomato",
+        "angle": 59.639967,
+        "curl": 0,
+        "wristFreedom": 0.260439,
+        "wrist": [
+          -0.029674,
+          1.179622,
+          -0.008547
+        ],
+        "elbow": [
+          0.182081,
+          1.22663,
+          0.115752
+        ],
+        "shoulder": [
+          0.423113,
+          1.36,
+          0.065594
+        ],
+        "handQuaternion": [
+          -0.575115,
+          0.817998,
+          0.011066,
+          -0.000613
+        ]
+      },
+      "maxElbowDelta": 0.12952,
+      "maxCameraDelta": 0.133863
+    },
+    "assemble_tomato": {
+      "frames": 149,
+      "heldFrames": 85,
+      "freeFrames": 20,
+      "heldAbove70": 0,
+      "maxHeld": {
+        "order": 2,
+        "phase": "assemble_tomato",
+        "progress": 0.202842,
+        "time": 218.7,
+        "side": "left",
+        "pose": "slice",
+        "angle": 54.298666,
+        "curl": 0.98875,
+        "wristFreedom": 0,
+        "wrist": [
+          0.689304,
+          1.090931,
+          -0.148597
+        ],
+        "elbow": [
+          0.486322,
+          1.176648,
+          -0.030484
+        ],
+        "shoulder": [
+          0.430982,
+          1.36,
+          0.17377
+        ],
+        "handQuaternion": [
+          0.529082,
+          0.597064,
+          -0.378834,
+          0.469118
+        ]
+      },
+      "maxFree": {
+        "order": 2,
+        "phase": "assemble_tomato",
+        "progress": 0.984295,
+        "time": 222.566667,
+        "side": "left",
+        "pose": "slice",
+        "angle": 50.273808,
+        "curl": 0,
+        "wristFreedom": 0.734657,
+        "wrist": [
+          0.414134,
+          1.273929,
+          0.128748
+        ],
+        "elbow": [
+          0.260444,
+          1.11566,
+          0.246349
+        ],
+        "shoulder": [
+          0.29011,
+          1.36,
+          0.379833
+        ],
+        "handQuaternion": [
+          -0.003719,
+          0.989386,
+          0.009242,
+          0.144967
+        ]
+      },
+      "maxUnheld": {
+        "order": 2,
+        "phase": "assemble_tomato",
+        "progress": 0.169159,
+        "time": 218.533333,
+        "side": "left",
+        "pose": "slice",
+        "angle": 72.118144,
+        "curl": 0,
+        "wristFreedom": 0,
+        "wrist": [
+          0.649368,
+          1.170426,
+          -0.040825
+        ],
+        "elbow": [
+          0.446309,
+          1.173133,
+          0.104981
+        ],
+        "shoulder": [
+          0.31151,
+          1.36,
+          0.264072
+        ],
+        "handQuaternion": [
+          0.526553,
+          0.601552,
+          -0.377023,
+          0.467687
+        ]
+      },
+      "maxElbowDelta": 0.055793,
+      "maxCameraDelta": 0.042783
+    },
+    "waiting_service": {
+      "frames": 558,
+      "heldFrames": 0,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": null,
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0,
+      "maxCameraDelta": 0.111325
+    },
+    "closing": {
+      "frames": 91,
+      "heldFrames": 0,
+      "freeFrames": 0,
+      "heldAbove70": 0,
+      "maxHeld": null,
+      "maxFree": null,
+      "maxUnheld": null,
+      "maxElbowDelta": 0,
+      "maxCameraDelta": 0
+    }
+  },
+  "temporal": {
+    "elbow": [
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.19853,
+        "time": 53.3,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.156191,
+        "wristDelta": 0.14973,
+        "shoulderDelta": 0.161432,
+        "cameraDelta": 0.161432,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.119983,
+        "time": 116.433333,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.15591,
+        "wristDelta": 0.144503,
+        "shoulderDelta": 0.153112,
+        "cameraDelta": 0.153112,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.740226,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.144671,
+        "time": 116.5,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.154487,
+        "wristDelta": 0.143667,
+        "shoulderDelta": 0.16102,
+        "cameraDelta": 0.16102,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 1,
+        "held": true
+      },
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.059216,
+        "time": 35.666667,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.15362,
+        "wristDelta": 0.153405,
+        "shoulderDelta": 0.16635,
+        "cameraDelta": 0.16635,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.607921,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.132327,
+        "time": 116.466667,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.153572,
+        "wristDelta": 0.144513,
+        "shoulderDelta": 0.156835,
+        "cameraDelta": 0.156835,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.989833,
+        "held": true
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.107638,
+        "time": 116.4,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.151009,
+        "wristDelta": 0.144509,
+        "shoulderDelta": 0.14986,
+        "cameraDelta": 0.14986,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.340468,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.173971,
+        "time": 53.266667,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.15025,
+        "wristDelta": 0.152554,
+        "shoulderDelta": 0.156215,
+        "cameraDelta": 0.156215,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.157015,
+        "time": 116.533333,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.148639,
+        "wristDelta": 0.133843,
+        "shoulderDelta": 0.158209,
+        "cameraDelta": 0.158209,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 1,
+        "held": true
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.095294,
+        "time": 116.366667,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.144216,
+        "wristDelta": 0.144511,
+        "shoulderDelta": 0.146511,
+        "cameraDelta": 0.146511,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.038267,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.149412,
+        "time": 53.233333,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.143346,
+        "wristDelta": 0.152703,
+        "shoulderDelta": 0.149408,
+        "cameraDelta": 0.149408,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.08295,
+        "time": 116.333333,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.140561,
+        "wristDelta": 0.144476,
+        "shoulderDelta": 0.142565,
+        "cameraDelta": 0.142565,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.051176,
+        "time": 53.1,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.139022,
+        "wristDelta": 0.143254,
+        "shoulderDelta": 0.007594,
+        "cameraDelta": 0.007594,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      }
+    ],
+    "wrist": [
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.026983,
+        "time": 35.566667,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.093456,
+        "wristDelta": 0.15896,
+        "shoulderDelta": 0.006019,
+        "cameraDelta": 0.006019,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.01064,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.037727,
+        "time": 35.6,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.109339,
+        "wristDelta": 0.158902,
+        "shoulderDelta": 0.010598,
+        "cameraDelta": 0.010598,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.181043,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.048472,
+        "time": 35.633333,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.134584,
+        "wristDelta": 0.158759,
+        "shoulderDelta": 0.118101,
+        "cameraDelta": 0.118101,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.434466,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.059216,
+        "time": 35.666667,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.15362,
+        "wristDelta": 0.153405,
+        "shoulderDelta": 0.16635,
+        "cameraDelta": 0.16635,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.607921,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.100294,
+        "time": 53.166667,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.04088,
+        "wristDelta": 0.152741,
+        "shoulderDelta": 0.02368,
+        "cameraDelta": 0.02368,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.124853,
+        "time": 53.2,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.094451,
+        "wristDelta": 0.152727,
+        "shoulderDelta": 0.060369,
+        "cameraDelta": 0.060369,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.149412,
+        "time": 53.233333,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.143346,
+        "wristDelta": 0.152703,
+        "shoulderDelta": 0.149408,
+        "cameraDelta": 0.149408,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.075735,
+        "time": 53.133333,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.071861,
+        "wristDelta": 0.152597,
+        "shoulderDelta": 0.015018,
+        "cameraDelta": 0.015018,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.173971,
+        "time": 53.266667,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.15025,
+        "wristDelta": 0.152554,
+        "shoulderDelta": 0.156215,
+        "cameraDelta": 0.156215,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.19853,
+        "time": 53.3,
+        "beforePhase": "grip_turner",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.156191,
+        "wristDelta": 0.14973,
+        "shoulderDelta": 0.161432,
+        "cameraDelta": 0.161432,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.058262,
+        "time": 116.266667,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.104843,
+        "wristDelta": 0.144594,
+        "shoulderDelta": 0.094606,
+        "cameraDelta": 0.094606,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.132327,
+        "time": 116.466667,
+        "beforePhase": "add_cheese",
+        "side": "right",
+        "pose": "cheese",
+        "elbowDelta": 0.153572,
+        "wristDelta": 0.144513,
+        "shoulderDelta": 0.156835,
+        "cameraDelta": 0.156835,
+        "relativeExcess": 0,
+        "relativeSpeed": 0,
+        "curl": 0.989833,
+        "held": true
+      }
+    ],
+    "camera": [
+      {
+        "order": 0,
+        "phase": "flip_toast",
+        "progress": 0.059216,
+        "time": 35.666667,
+        "delta": 0.16635,
+        "before": [
+          -0.486662,
+          1.6,
+          0.246839
+        ],
+        "after": [
+          -0.653009,
+          1.6,
+          0.247767
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              -0.871799,
+              1.1357,
+              0.333549
+            ],
+            "elbow": [
+              -0.654054,
+              1.20988,
+              0.431451
+            ],
+            "held": false,
+            "pose": "tongs"
+          }
+        }
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.19853,
+        "time": 53.3,
+        "delta": 0.161432,
+        "before": [
+          -0.534964,
+          1.6,
+          0.415538
+        ],
+        "after": [
+          -0.373542,
+          1.6,
+          0.41375
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.291528,
+              1.149122,
+              0.49156
+            ],
+            "elbow": [
+              0.080685,
+              1.231545,
+              0.597636
+            ],
+            "held": false,
+            "pose": "turner"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.144671,
+        "time": 116.5,
+        "delta": 0.16102,
+        "before": [
+          -0.093176,
+          1.6,
+          -0.122643
+        ],
+        "after": [
+          0.045358,
+          1.6,
+          -0.204716
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.525318,
+              1.100614,
+              -0.433636
+            ],
+            "elbow": [
+              0.481137,
+              1.224874,
+              -0.221251
+            ],
+            "held": true,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.157015,
+        "time": 116.533333,
+        "delta": 0.158209,
+        "before": [
+          0.045358,
+          1.6,
+          -0.204716
+        ],
+        "after": [
+          0.177756,
+          1.6,
+          -0.291323
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.624299,
+              1.068017,
+              -0.517626
+            ],
+            "elbow": [
+              0.598541,
+              1.205293,
+              -0.310281
+            ],
+            "held": true,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.132327,
+        "time": 116.466667,
+        "delta": 0.156835,
+        "before": [
+          -0.230214,
+          1.6,
+          -0.046368
+        ],
+        "after": [
+          -0.093176,
+          1.6,
+          -0.122643
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.40893,
+              1.128636,
+              -0.35421
+            ],
+            "elbow": [
+              0.352087,
+              1.239887,
+              -0.137664
+            ],
+            "held": true,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.173971,
+        "time": 53.266667,
+        "delta": 0.156215,
+        "before": [
+          -0.691176,
+          1.6,
+          0.414752
+        ],
+        "after": [
+          -0.534964,
+          1.6,
+          0.415538
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.1489,
+              1.193638,
+              0.501285
+            ],
+            "elbow": [
+              -0.075021,
+              1.243464,
+              0.600667
+            ],
+            "held": false,
+            "pose": "turner"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.119983,
+        "time": 116.433333,
+        "delta": 0.153112,
+        "before": [
+          -0.364481,
+          1.6,
+          0.027222
+        ],
+        "after": [
+          -0.230214,
+          1.6,
+          -0.046368
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.287154,
+              1.151733,
+              -0.279905
+            ],
+            "elbow": [
+              0.220382,
+              1.248133,
+              -0.059114
+            ],
+            "held": false,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.107638,
+        "time": 116.4,
+        "delta": 0.14986,
+        "before": [
+          -0.495092,
+          1.6,
+          0.1007
+        ],
+        "after": [
+          -0.364481,
+          1.6,
+          0.027222
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.162727,
+              1.171476,
+              -0.209126
+            ],
+            "elbow": [
+              0.084751,
+              1.242409,
+              0.017563
+            ],
+            "held": false,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 0,
+        "phase": "grip_turner",
+        "progress": 0.149412,
+        "time": 53.233333,
+        "delta": 0.149408,
+        "before": [
+          -0.840499,
+          1.6,
+          0.419809
+        ],
+        "after": [
+          -0.691176,
+          1.6,
+          0.414752
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              -0.000424,
+              1.217487,
+              0.481125
+            ],
+            "elbow": [
+              -0.224571,
+              1.248973,
+              0.587269
+            ],
+            "held": false,
+            "pose": "turner"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.095294,
+        "time": 116.366667,
+        "delta": 0.146511,
+        "before": [
+          -0.620706,
+          1.6,
+          0.176109
+        ],
+        "after": [
+          -0.495092,
+          1.6,
+          0.1007
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              0.036579,
+              1.188902,
+              -0.14082
+            ],
+            "elbow": [
+              -0.048401,
+              1.239677,
+              0.088745
+            ],
+            "held": false,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.08295,
+        "time": 116.333333,
+        "delta": 0.142565,
+        "before": [
+          -0.739343,
+          1.6,
+          0.255166
+        ],
+        "after": [
+          -0.620706,
+          1.6,
+          0.176109
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              -0.090798,
+              1.204588,
+              -0.074395
+            ],
+            "elbow": [
+              -0.175013,
+              1.24411,
+              0.157652
+            ],
+            "held": false,
+            "pose": "cheese"
+          }
+        }
+      },
+      {
+        "order": 1,
+        "phase": "add_cheese",
+        "progress": 0.070606,
+        "time": 116.3,
+        "delta": 0.137486,
+        "before": [
+          -0.84822,
+          1.6,
+          0.339119
+        ],
+        "after": [
+          -0.739343,
+          1.6,
+          0.255166
+        ],
+        "hands": {
+          "right": {
+            "wrist": [
+              -0.219085,
+              1.218884,
+              -0.009499
+            ],
+            "elbow": [
+              -0.297757,
+              1.247617,
+              0.226054
+            ],
+            "held": false,
+            "pose": "cheese"
+          }
+        }
+      }
+    ],
+    "relative": [
+      {
+        "order": 1,
+        "phase": "flip_toast",
+        "progress": 0.99833,
+        "time": 116.1,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.043727,
+        "wristDelta": 0,
+        "shoulderDelta": 0.000659,
+        "cameraDelta": 0.000659,
+        "relativeExcess": 0.043068,
+        "relativeSpeed": 1.29205,
+        "curl": 0.084606,
+        "held": false
+      },
+      {
+        "order": 2,
+        "phase": "flip_toast",
+        "progress": 0.044455,
+        "time": 192.8,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.118147,
+        "wristDelta": 0.074558,
+        "shoulderDelta": 0.00254,
+        "cameraDelta": 0.00254,
+        "relativeExcess": 0.041049,
+        "relativeSpeed": 1.231468,
+        "curl": 0.340348,
+        "held": false
+      },
+      {
+        "order": 2,
+        "phase": "toast_plate",
+        "progress": 0.999162,
+        "time": 210.566667,
+        "beforePhase": "toast_plate",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.040482,
+        "wristDelta": 0,
+        "shoulderDelta": 0.005618,
+        "cameraDelta": 0.005618,
+        "relativeExcess": 0.034864,
+        "relativeSpeed": 1.045916,
+        "curl": 0.023241,
+        "held": false
+      },
+      {
+        "order": 0,
+        "phase": "transfer_egg",
+        "progress": 0.965852,
+        "time": 59.7,
+        "beforePhase": "transfer_egg",
+        "side": "right",
+        "pose": "turner",
+        "elbowDelta": 0.034385,
+        "wristDelta": 0.000304,
+        "shoulderDelta": 0.000016,
+        "cameraDelta": 0.000016,
+        "relativeExcess": 0.034065,
+        "relativeSpeed": 1.021937,
+        "curl": 0.338215,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "toast_plate",
+        "progress": 0.023116,
+        "time": 127.066667,
+        "beforePhase": "toast_plate",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.097329,
+        "wristDelta": 0.060312,
+        "shoulderDelta": 0.003391,
+        "cameraDelta": 0.003391,
+        "relativeExcess": 0.033626,
+        "relativeSpeed": 1.008767,
+        "curl": 0.224464,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "flip_toast",
+        "progress": 0.026967,
+        "time": 110.666667,
+        "beforePhase": "flip_toast",
+        "side": "right",
+        "pose": "tongs",
+        "elbowDelta": 0.107973,
+        "wristDelta": 0.071918,
+        "shoulderDelta": 0.00314,
+        "cameraDelta": 0.00314,
+        "relativeExcess": 0.032915,
+        "relativeSpeed": 0.987449,
+        "curl": 0.382766,
+        "held": false
+      },
+      {
+        "order": 2,
+        "phase": "slice_tomato",
+        "progress": 0.336205,
+        "time": 212.966667,
+        "beforePhase": "slice_tomato",
+        "side": "right",
+        "pose": "knife",
+        "elbowDelta": 0.113526,
+        "wristDelta": 0.051148,
+        "shoulderDelta": 0.030742,
+        "cameraDelta": 0.030742,
+        "relativeExcess": 0.031637,
+        "relativeSpeed": 0.949101,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.19901,
+        "time": 137.9,
+        "beforePhase": "cut_cheese",
+        "side": "right",
+        "pose": "knife",
+        "elbowDelta": 0.086224,
+        "wristDelta": 0.055149,
+        "shoulderDelta": 0.000585,
+        "cameraDelta": 0.000585,
+        "relativeExcess": 0.03049,
+        "relativeSpeed": 0.91471,
+        "curl": 1,
+        "held": true
+      },
+      {
+        "order": 0,
+        "phase": "heat_pan",
+        "progress": 0.135271,
+        "time": 8.133333,
+        "beforePhase": "heat_pan",
+        "side": "right",
+        "pose": "knob",
+        "elbowDelta": 0.116147,
+        "wristDelta": 0.071507,
+        "shoulderDelta": 0.018158,
+        "cameraDelta": 0.018158,
+        "relativeExcess": 0.026482,
+        "relativeSpeed": 0.794458,
+        "curl": 0,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.205923,
+        "time": 137.933333,
+        "beforePhase": "cut_cheese",
+        "side": "right",
+        "pose": "knife",
+        "elbowDelta": 0.075526,
+        "wristDelta": 0.04887,
+        "shoulderDelta": 0.000475,
+        "cameraDelta": 0.000475,
+        "relativeExcess": 0.026181,
+        "relativeSpeed": 0.785426,
+        "curl": 1,
+        "held": true
+      },
+      {
+        "order": 0,
+        "phase": "transfer_egg",
+        "progress": 0.414337,
+        "time": 56.666667,
+        "beforePhase": "transfer_egg",
+        "side": "left",
+        "pose": "pan_handle",
+        "elbowDelta": 0.029936,
+        "wristDelta": 0,
+        "shoulderDelta": 0.005212,
+        "cameraDelta": 0.005212,
+        "relativeExcess": 0.024724,
+        "relativeSpeed": 0.741712,
+        "curl": 0.503274,
+        "held": false
+      },
+      {
+        "order": 1,
+        "phase": "cut_cheese",
+        "progress": 0.192098,
+        "time": 137.866667,
+        "beforePhase": "cut_cheese",
+        "side": "right",
+        "pose": "knife",
+        "elbowDelta": 0.081482,
+        "wristDelta": 0.05661,
+        "shoulderDelta": 0.000721,
+        "cameraDelta": 0.000721,
+        "relativeExcess": 0.024151,
+        "relativeSpeed": 0.724538,
+        "curl": 1,
+        "held": true
+      }
+    ]
+  },
+  "strained": [
+    {
+      "order": 0,
+      "phase": "heat_pan",
+      "progress": 0.307185,
+      "time": 8.366667,
+      "side": "right",
+      "pose": "knob",
+      "angle": 82.77215,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.198994,
+        1.058271,
+        0.107025
+      ],
+      "elbow": [
+        0.05032,
+        1.059188,
+        0.125518
+      ],
+      "shoulder": [
+        0.00338,
+        1.333303,
+        0.093003
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "heat_pan",
+      "progress": 0.336043,
+      "time": 86.666667,
+      "side": "right",
+      "pose": "knob",
+      "angle": 79.130058,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.604798,
+        1.085517,
+        0.108136
+      ],
+      "shoulder": [
+        -0.496764,
+        1.342078,
+        0.138225
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "heat_pan",
+      "progress": 0.330621,
+      "time": 169.366667,
+      "side": "right",
+      "pose": "knob",
+      "angle": 78.431044,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.603759,
+        1.086434,
+        0.101608
+      ],
+      "shoulder": [
+        -0.498709,
+        1.34303,
+        0.140633
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 0,
+      "phase": "heat_pan",
+      "progress": 0.331744,
+      "time": 8.4,
+      "side": "right",
+      "pose": "knob",
+      "angle": 77.886254,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.198994,
+        1.058271,
+        0.107025
+      ],
+      "elbow": [
+        0.050262,
+        1.070859,
+        0.092423
+      ],
+      "shoulder": [
+        -0.014381,
+        1.34131,
+        0.125248
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "heat_pan",
+      "progress": 0.311354,
+      "time": 86.633333,
+      "side": "right",
+      "pose": "knob",
+      "angle": 77.782323,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.608276,
+        1.095454,
+        0.118348
+      ],
+      "shoulder": [
+        -0.462294,
+        1.334175,
+        0.108266
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "heat_pan",
+      "progress": 0.306561,
+      "time": 169.333333,
+      "side": "right",
+      "pose": "knob",
+      "angle": 77.416401,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.606979,
+        1.095107,
+        0.112741
+      ],
+      "shoulder": [
+        -0.463035,
+        1.335262,
+        0.11034
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "heat_pan",
+      "progress": 0.360731,
+      "time": 86.7,
+      "side": "right",
+      "pose": "knob",
+      "angle": 77.246659,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.602524,
+        1.08827,
+        0.091229
+      ],
+      "shoulder": [
+        -0.534293,
+        1.348842,
+        0.167691
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "heat_pan",
+      "progress": 0.35468,
+      "time": 169.4,
+      "side": "right",
+      "pose": "knob",
+      "angle": 76.065338,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.848994,
+        1.058271,
+        0.062025
+      ],
+      "elbow": [
+        -0.602176,
+        1.091277,
+        0.084193
+      ],
+      "shoulder": [
+        -0.53698,
+        1.349628,
+        0.170243
+      ],
+      "handQuaternion": [
+        -0.442198,
+        -0.391161,
+        0.620616,
+        -0.516032
+      ]
+    },
+    {
+      "order": 0,
+      "phase": "grip_turner",
+      "progress": 0.542357,
+      "time": 53.766667,
+      "side": "right",
+      "pose": "turner",
+      "angle": 74.764873,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        0.217126,
+        1.21938,
+        0.316255
+      ],
+      "elbow": [
+        0.345598,
+        1.091531,
+        0.488446
+      ],
+      "shoulder": [
+        0.302219,
+        1.36,
+        0.555099
+      ],
+      "handQuaternion": [
+        -0.673316,
+        -0.673316,
+        0.215977,
+        -0.215977
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "flip_toast",
+      "progress": 0.700366,
+      "time": 114.433333,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 74.273859,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.8862,
+        1.224973,
+        0.048147
+      ],
+      "elbow": [
+        -0.799585,
+        1.105027,
+        0.249667
+      ],
+      "shoulder": [
+        -0.716307,
+        1.36,
+        0.33
+      ],
+      "handQuaternion": [
+        -0.659154,
+        -0.659154,
+        0.255962,
+        -0.255962
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "flip_toast",
+      "progress": 0.433918,
+      "time": 194.033333,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 74.196778,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.9502,
+        1.224962,
+        0.048147
+      ],
+      "elbow": [
+        -0.86235,
+        1.10566,
+        0.249516
+      ],
+      "shoulder": [
+        -0.779736,
+        1.36,
+        0.332496
+      ],
+      "handQuaternion": [
+        -0.659154,
+        -0.659154,
+        0.25596,
+        -0.25596
+      ]
+    },
+    {
+      "order": 0,
+      "phase": "grip_turner",
+      "progress": 0.517798,
+      "time": 53.733333,
+      "side": "right",
+      "pose": "turner",
+      "angle": 74.086907,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        0.241872,
+        1.21938,
+        0.319045
+      ],
+      "elbow": [
+        0.389057,
+        1.10462,
+        0.485378
+      ],
+      "shoulder": [
+        0.301908,
+        1.36,
+        0.560119
+      ],
+      "handQuaternion": [
+        -0.673316,
+        -0.673316,
+        0.215977,
+        -0.215977
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "flip_toast",
+      "progress": 0.694407,
+      "time": 114.4,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 74.039102,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.8862,
+        1.223756,
+        0.048239
+      ],
+      "elbow": [
+        -0.799043,
+        1.104705,
+        0.250057
+      ],
+      "shoulder": [
+        -0.716378,
+        1.36,
+        0.33
+      ],
+      "handQuaternion": [
+        -0.659246,
+        -0.659246,
+        0.255725,
+        -0.255725
+      ]
+    },
+    {
+      "order": 0,
+      "phase": "flip_toast",
+      "progress": 0.435277,
+      "time": 36.833333,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 74.037408,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.9502,
+        1.224978,
+        0.048146
+      ],
+      "elbow": [
+        -0.863218,
+        1.106029,
+        0.2501
+      ],
+      "shoulder": [
+        -0.778954,
+        1.36,
+        0.33255
+      ],
+      "handQuaternion": [
+        -0.659153,
+        -0.659153,
+        0.255963,
+        -0.255963
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "flip_toast",
+      "progress": 0.241501,
+      "time": 111.866667,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.998122,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -1.0142,
+        1.22489,
+        0.048153
+      ],
+      "elbow": [
+        -0.927464,
+        1.106009,
+        0.250252
+      ],
+      "shoulder": [
+        -0.842872,
+        1.36,
+        0.332305
+      ],
+      "handQuaternion": [
+        -0.65916,
+        -0.65916,
+        0.255946,
+        -0.255946
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "flip_toast",
+      "progress": 0.444444,
+      "time": 194.066667,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.950914,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.9502,
+        1.223754,
+        0.048239
+      ],
+      "elbow": [
+        -0.862209,
+        1.105278,
+        0.250033
+      ],
+      "shoulder": [
+        -0.779785,
+        1.36,
+        0.332027
+      ],
+      "handQuaternion": [
+        -0.659246,
+        -0.659246,
+        0.255725,
+        -0.255725
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "flip_toast",
+      "progress": 0.706325,
+      "time": 114.466667,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.94301,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.8862,
+        1.223417,
+        0.048265
+      ],
+      "elbow": [
+        -0.799062,
+        1.104683,
+        0.250278
+      ],
+      "shoulder": [
+        -0.716249,
+        1.36,
+        0.33
+      ],
+      "handQuaternion": [
+        -0.659271,
+        -0.659271,
+        0.255659,
+        -0.255659
+      ]
+    },
+    {
+      "order": 2,
+      "phase": "flip_toast",
+      "progress": 0.423392,
+      "time": 194,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.815805,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.9502,
+        1.223134,
+        0.048287
+      ],
+      "elbow": [
+        -0.861338,
+        1.105349,
+        0.250104
+      ],
+      "shoulder": [
+        -0.779674,
+        1.36,
+        0.333074
+      ],
+      "handQuaternion": [
+        -0.659293,
+        -0.659293,
+        0.255603,
+        -0.255603
+      ]
+    },
+    {
+      "order": 1,
+      "phase": "flip_toast",
+      "progress": 0.235542,
+      "time": 111.833333,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.81267,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -1.0142,
+        1.2242,
+        0.048205
+      ],
+      "elbow": [
+        -0.927099,
+        1.106044,
+        0.250572
+      ],
+      "shoulder": [
+        -0.842611,
+        1.36,
+        0.332839
+      ],
+      "handQuaternion": [
+        -0.659212,
+        -0.659212,
+        0.255812,
+        -0.255812
+      ]
+    },
+    {
+      "order": 0,
+      "phase": "flip_toast",
+      "progress": 0.446022,
+      "time": 36.866667,
+      "side": "right",
+      "pose": "tongs",
+      "angle": 73.731069,
+      "curl": 1,
+      "wristFreedom": 0,
+      "wrist": [
+        -0.9502,
+        1.223314,
+        0.048273
+      ],
+      "elbow": [
+        -0.862729,
+        1.105467,
+        0.250661
+      ],
+      "shoulder": [
+        -0.779151,
+        1.36,
+        0.332071
+      ],
+      "handQuaternion": [
+        -0.659279,
+        -0.659279,
+        0.255638,
+        -0.255638
+      ]
+    }
+  ]
+}

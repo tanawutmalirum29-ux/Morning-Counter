@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "build": "5ff05a0a52125d90229a",
-  "totalBytes": 1791105,
+  "build": "5a5855976e4a500d9b4a",
+  "totalBytes": 1807409,
   "assets": [
     {
       "path": "./assets/cormorant-garamond-latin-500-italic-x2m7Zw48.woff2",
@@ -24,9 +24,9 @@
       "bytes": 9197
     },
     {
-      "path": "./assets/index-CV5k9Edl.js",
-      "sha256": "da299d9b5f0aa82b8005969d01a2c41203a7aee139fa50cd53e0eef8bd4e5b32",
-      "bytes": 293773
+      "path": "./assets/index-EW3e-lAM.js",
+      "sha256": "b5a2b7d8afe3a934d34ce6400f3708a2e893f415cd4a6f261d1200748d7c98c4",
+      "bytes": 294369
     },
     {
       "path": "./assets/index-ulS4ih9V.css",
@@ -35,18 +35,18 @@
     },
     {
       "path": "./assets/kitchen-landscape.webp",
-      "sha256": "e5db1b610f392c05712d88937584ba61ee3d59714b77e1b90f02a72c5320a235",
-      "bytes": 259878
+      "sha256": "b31e863ecc4ced772565ba13daf7e2762db75f769f61ce36979ea52609acb809",
+      "bytes": 265472
     },
     {
       "path": "./assets/kitchen-portrait.webp",
-      "sha256": "d7fc8981f3678de0249c6d5f8edf7d2c5f15c411709b408d8ace6f8a85bfc511",
-      "bytes": 285022
+      "sha256": "7ed41ac38c174cd445c0152f6c66ff8a985e193eea390e97b8afe1490ff3ca87",
+      "bytes": 289602
     },
     {
       "path": "./assets/kitchen-square.webp",
-      "sha256": "90b986ed281470d3c3428c6cbf4b3ac835bab8803a3dd3e41b325b446c1795c2",
-      "bytes": 244780
+      "sha256": "a07f4d8f5dc7e1dc1e8ccb66dfcb2df5b0519d1b28cf61098d169760693b5597",
+      "bytes": 250314
     },
     {
       "path": "./assets/noto-sans-thai-latin-400-normal-B4cg85oB.woff2",
@@ -90,7 +90,7 @@
     },
     {
       "path": "./index.html",
-      "sha256": "c1c0758cafd98bb61b6dcc7d0011cda5871eb8ba78be2f81b62c57c706232f6f",
+      "sha256": "51e7d897d1a1851723f2e599d774bf406c76b2f896e89c904e5af3b231818bcb",
       "bytes": 912
     },
     {

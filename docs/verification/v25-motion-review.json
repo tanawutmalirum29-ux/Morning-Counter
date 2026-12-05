@@ -1,0 +1,88 @@
+{
+  "scope": "Actual live Three.js transforms and skeletons; offline geometry review, not browser FPS evidence",
+  "sourceHashes": {
+    "src/audio.js": "6fc77a1a7ad302a8d6bb03dacafdb58f794b2bcc9b73b7abed7a0aaa7a6b6e42",
+    "src/cafe-world.js": "408d137d46917b7d0880b96dfeeb99b9ff2f2788fd323fb1e4c56eacbcd26cf8",
+    "src/chef-arm.js": "288587e28477a3cd18ceb101df4b1eef006c53e76b590c3a36ced6315d5130cd",
+    "src/chef-elbow.js": "cd6493c13248fddb8f833b9e1279564ba131027058f61316916dda87f098dbbf",
+    "src/chef-kitchen.js": "1449bb2a0dc72ea9dbd7b5e04d05e67fbb3ecaa74000b4da6bbaece1601b4f25",
+    "src/chef-view.js": "f79991d9ead1fdeb20fd23b40644f07e5e7b39c629fd3e36ebdda390e99718d0",
+    "src/fallback-scene.js": "77ad4d68ede635c0480f0b2ad78e3c05e698431e0f01854f3caee34e7189c3e9",
+    "src/game-copy.js": "0d8ea2a29daa6e9fe991582142cf04efc8b7f190a7c8da9c0850b5b6ea39a052",
+    "src/hand-grips.js": "d34c3478fa4065a3a732f1843072a1735c757e9ad6e56423111c71447807b562",
+    "src/hand-rig.js": "0effe6e75308502db12daa74473a19bc11a2809b2e40b8d87f1ad535b368a01d",
+    "src/hud.js": "3eac21a36c3d2528b6bb9350f75a36af1253fb523171d3725c827eec16fbeb90",
+    "src/ingredient-motion.js": "35583d3d3392dfd4eb13a97aedaf9bffd4b04fae761feec1cf43536af411ecaa",
+    "src/main.js": "f83fcf2de80764c09311b622be7396070db6148ecca442a37bd1a0c4b0dc85cc",
+    "src/recording-metadata.js": "c7f27ad48a0b6ff57be15b735984c4ec5a9c69d11d9a94821c156446a16886a8",
+    "src/scene.js": "fe52e5ab310502317322085e4d58e9ddd474afb0349557bea2f3eddc0cc20315",
+    "src/shift-controls.js": "9add14ba96a2fe371ababb52823a52bcc93d3424043083484a696ac589e3eb61",
+    "src/simulation.js": "e7c3de8cf8c4b6f88c30e80711aca2bb4f7c41bdd5579bcebbb1948fcb403eeb",
+    "src/studio.js": "33161516b912d28d4300cc1b2e81964c81589d399da447501101f9faae95cab5",
+    "src/ticket-art.js": "525c229a4c13da2f4061975266ae8bafdffa001f2b6f81544275857868ac957a",
+    "src/ticket-motion.js": "9689a52194c2f7f014db4b84e059bc1a5cdcda6f810ba424f63868ec18e1db0f",
+    "src/viewport.js": "624cf8815d9da979f5cef996a8277da4502b31120d92a93c7a3799a81868d21a"
+  },
+  "simulationHz": 60,
+  "captureFps": 12,
+  "frames": 118,
+  "renderedFrames": 59,
+  "validation": {
+    "frames": 118,
+    "checkedHandTransforms": 114,
+    "checkedFingerJoints": 342,
+    "checkedThumbnailFrames": 114,
+    "checkedWristSurfacePoints": 342,
+    "maxWorldErrorMeters": 2.682209014892578e-07,
+    "maxThumbnailAngleRadians": 0,
+    "validationOnly": true
+  },
+  "render": {
+    "frames": 118,
+    "checkedHandTransforms": 57,
+    "checkedFingerJoints": 171,
+    "checkedThumbnailFrames": 57,
+    "checkedWristSurfacePoints": 171,
+    "maxWorldErrorMeters": 2.682209014892578e-07,
+    "maxThumbnailAngleRadians": 0,
+    "validationOnly": false
+  },
+  "selectedFrames": [
+    {
+      "label": "Butter \u00b7 lift from dish",
+      "phase": "butter_pan",
+      "progress": 0.2130974112056457,
+      "frame": 11
+    },
+    {
+      "label": "Butter \u00b7 transfer in view",
+      "phase": "butter_pan",
+      "progress": 0.38278454582510535,
+      "frame": 19
+    },
+    {
+      "label": "Butter \u00b7 release above grill",
+      "phase": "butter_pan",
+      "progress": 0.5100498967896999,
+      "frame": 25
+    },
+    {
+      "label": "Bread \u00b7 first slice",
+      "phase": "toast_down",
+      "progress": 0.21070919082142214,
+      "frame": 63
+    },
+    {
+      "label": "Bread \u00b7 second slice",
+      "phase": "toast_down",
+      "progress": 0.6632082164733137,
+      "frame": 95
+    },
+    {
+      "label": "Bread \u00b7 supported release",
+      "phase": "toast_down",
+      "progress": 0.80461416198953,
+      "frame": 105
+    }
+  ]
+}

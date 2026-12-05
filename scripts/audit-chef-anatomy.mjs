@@ -27,6 +27,7 @@ if (!['calm', 'standard', 'rush'].includes(difficulty)) throw new Error('--diffi
 const dt = 1 / fps, stage = createKitchenStage(), simulation = new MorningSimulation({ seed: 29, difficulty });
 const sides = ['left', 'right'], point = new THREE.Vector3(), forward = new THREE.Vector3(), forearm = new THREE.Vector3();
 const previous = {}, phases = {}, temporal = { elbow: [], wrist: [], camera: [], relative: [] }, strained = [], failures = [];
+const ingredientWrists = Object.fromEntries(['butter', 'bread'].map(pose => [pose, { frames: 0, formedPinches: 0, orders: new Set(), maxFormed: null, maxAll: null }]));
 const compare = process.argv.includes('--compare'), optimal = { left: createChefElbowSolver(-1), right: createChefElbowSolver(1) }, alternative = { previous: {}, worstWrist: null, motion: [] };
 let frames = 0, heldFrames = 0, freeFrames = 0, limitFrames = 0, fallbackFrames = 0;
 let openKnobFrames = 0, worstOpenKnob = null;
@@ -70,6 +71,15 @@ while (simulation.state.status !== 'complete' && simulation.state.time < 400) {
     forward.set(0, 0, 1).applyQuaternion(hand.quaternion); forearm.copy(wrist).sub(elbow).normalize();
     const angle = THREE.MathUtils.radToDeg(forward.angleTo(forearm));
     const poseRecord = { ...context, side, pose, angle: round(angle), curl: round(curl), wristFreedom: round(freedom), wrist: compact(wrist), elbow: compact(elbow), shoulder: compact(shoulder), handQuaternion: hand.quaternion.toArray().map(round) };
+    const ingredient = ingredientWrists[pose];
+    if (ingredient) {
+      ingredient.frames++; ingredient.orders.add(state.index);
+      if (!ingredient.maxAll || angle > ingredient.maxAll.angle) ingredient.maxAll = poseRecord;
+      if (curl >= .98) {
+        ingredient.formedPinches++;
+        if (!ingredient.maxFormed || angle > ingredient.maxFormed.angle) ingredient.maxFormed = poseRecord;
+      }
+    }
     if (pose === 'knob' && phase === 'heat_pan' && state.phase.progress < .30 && curl < .05) {
       openKnobFrames++;
       if (!worstOpenKnob || angle > worstOpenKnob.angle) worstOpenKnob = poseRecord;
@@ -125,11 +135,17 @@ if (worstReach.depth > .002) failures.push('The shoulder detaches from the body'
 if (lowHandRaisedElbows) failures.push('A low working hand raises its elbow above the shoulder');
 if (strained.some(item => item.angle >= 90)) failures.push('A held wrist folds backwards');
 if (!openKnobFrames || worstOpenKnob?.angle >= 90) failures.push('An open knob approach folds the free wrist backwards');
+for (const [pose, record] of Object.entries(ingredientWrists)) {
+  record.orders = [...record.orders].sort();
+  if (record.orders.length !== 3 || !record.formedPinches) failures.push(`${pose} was not sampled across all three orders`);
+  if (record.maxFormed?.angle >= 45) failures.push(`A formed ${pose} pinch exceeds the 45-degree posture envelope`);
+  if (record.maxAll?.angle >= 60) failures.push(`An empty ${pose} approach or withdrawal exceeds the 60-degree posture envelope`);
+}
 if (temporal.relative[0]?.relativeSpeed > 2.7) failures.push('An elbow exceeds 2.7 m/s beyond wrist and shoulder movement (45 mm per 60 Hz frame)');
 for (const record of Object.values(phases)) { record.maxElbowDelta = round(record.maxElbowDelta); record.maxCameraDelta = round(record.maxCameraDelta); }
 const report = { sourceHashes, replay: { seed: 29, difficulty, fps, dt, status: simulation.state.status, frames, heldFrames, freeFrames }, failures,
   worstLengthError, worstReach, worstClearance, lowHandRaisedElbows, worstLowHandRaise, openKnobFrames, worstOpenKnob,
-  limitFrames, fallbackFrames, phases, temporal, strained };
+  limitFrames, fallbackFrames, ingredientWrists, phases, temporal, strained };
 if (compare) report.optimalComparison = { worstWrist: alternative.worstWrist, motion: alternative.motion };
 stage.kitchen.dispose(); stage.world.dispose();
 const output = process.argv.indexOf('--output');

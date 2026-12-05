@@ -182,7 +182,11 @@ export const GRIP_FITS = {
 };
 export const KNOB_GRIP_Q = new THREE.Quaternion(-0.44219800388572295, -0.39116094591991096, 0.620616353033084, -0.5160323459769136);
 export const KNOB_CONTACT = V(0, .00025, .01425);
-export const BREAD_GRIP_Q = new THREE.Quaternion(-0.342603077033,0.655534469575,0.303927725937,-0.60043786374);
+// Approach from the chef-facing edge. The metacarpals follow the incoming
+// forearm instead of pointing sideways across the counter during the carry.
+export const BUTTER_GRIP_Q = qEuler(0, Math.PI / 2).multiply(new THREE.Quaternion(-.5002939211858749, .5918078333755469, -.3535143202351394, .5239247142180733));
+export const BUTTER_CONTACT = V(.008, .0065, .0005);
+export const BREAD_GRIP_Q = new THREE.Quaternion(-0.444740497003,0.893289313454,-0.061191386865,0.022264477722);
 export const BREAD_ASSEMBLY_Q = new THREE.Quaternion(-0.444740497003,0.893289313454,-0.061191386865,0.022264477722);
 export const PEPPER_CAP_Q = new THREE.Quaternion(-.07567278173688519, .7203140426759816, .07828436658911858, .685049536877244);
 export const PEPPER_CAP_CONTACT = V(-.002, .013, -.005);
